@@ -119,6 +119,33 @@ h1 {
   font-size: 12px;
   margin: 0 2px 3px;
 }
+.fullscreen-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #8d795b;
+  border-radius: 4px;
+  color: #f5ead8;
+  background: #272d32;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fullscreen-button:hover {
+  background: #343938;
+}
+.fullscreen-button[aria-pressed="true"] {
+  border-color: #e4b570;
+  color: #e4b570;
+}
+.fullscreen-icon {
+  font-size: 18px;
+  line-height: 1;
+}
 .game-frame {
   position: relative;
   overflow: hidden;
@@ -486,6 +513,16 @@ footer {
     font-size: 8px;
     letter-spacing: 0.04em;
   }
+  .fullscreen-button {
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .fullscreen-label {
+    display: none;
+  }
 }
 @media (any-pointer: coarse) {
   .touch-controls {
@@ -499,6 +536,10 @@ footer {
     width: 44px;
     min-width: 44px;
     height: 44px;
+    min-height: 44px;
+  }
+  .fullscreen-button {
+    min-width: 44px;
     min-height: 44px;
   }
 }
@@ -581,6 +622,94 @@ footer {
   footer {
     padding-block: 6px;
   }
+}
+.game-column:fullscreen,
+.app-shell.game-immersive .game-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(6px, 1.5dvh, 12px);
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  overflow: auto;
+  background: #181d24;
+}
+.game-column:fullscreen .game-heading,
+.app-shell.game-immersive .game-heading,
+.game-column:fullscreen .touch-controls,
+.app-shell.game-immersive .touch-controls,
+.game-column:fullscreen .live-status,
+.app-shell.game-immersive .live-status {
+  width: min(100%, 1180px);
+  margin-right: auto;
+  margin-left: auto;
+}
+.game-column:fullscreen .game-heading,
+.app-shell.game-immersive .game-heading {
+  align-items: center;
+  margin-bottom: 0;
+}
+.game-column:fullscreen .route-note,
+.app-shell.game-immersive .route-note {
+  display: none;
+}
+.game-column:fullscreen .game-frame,
+.app-shell.game-immersive .game-frame {
+  width: min(100%, calc((100dvh - 220px) * 16 / 9));
+  min-height: 0;
+  margin-right: auto;
+  margin-left: auto;
+}
+.game-column:fullscreen .touch-controls,
+.app-shell.game-immersive .touch-controls {
+  padding-top: 0;
+}
+.game-column:fullscreen .live-status,
+.app-shell.game-immersive .live-status {
+  min-height: 14px;
+  margin-top: 0;
+}
+.app-shell.game-immersive .game-column {
+  min-height: 0;
+}
+.app-shell.game-immersive {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: auto;
+  background: #181d24;
+}
+body.game-immersive {
+  overflow: hidden;
+}
+.app-shell.game-immersive > .topbar,
+.app-shell.game-immersive > .game-layout > .route-card,
+.app-shell.game-immersive > footer {
+  display: none;
+}
+.app-shell.game-immersive .game-layout {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  min-height: 0;
+  padding: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
