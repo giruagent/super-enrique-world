@@ -1,0 +1,97 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f7ecd7;
+  background: #20251e;
+  font-synthesis: none;
+}
+
+body {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding: clamp(1.25rem, 5vw, 4rem);
+  box-sizing: border-box;
+}
+
+.foundation {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.75rem, 6vw, 5rem);
+  width: min(100%, 64rem);
+  margin-inline: auto;
+}
+
+h1 {
+  max-width: 9ch;
+  margin: 0;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.foundation-status {
+  max-width: 32ch;
+  margin: 1.35rem 0 0;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.55;
+  color: #dde0cb;
+}
+
+.version,
+figcaption {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #d8b993;
+}
+
+.version {
+  margin: 1rem 0 0;
+}
+
+.character-preview {
+  margin: 0;
+}
+
+.preview-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 10 / 7;
+  overflow: hidden;
+  border: 1px solid #807659;
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(ellipse at center, #5c5841 0%, transparent 72%),
+    radial-gradient(circle, #74705b 1px, transparent 1px) 0 0 / 1rem 1rem,
+    #34382c;
+}
+
+.preview-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.preview-status {
+  position: relative;
+  margin: 1rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.25rem;
+  background: #20251e;
+  text-align: center;
+}
+
+figcaption {
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 40rem) {
+  .foundation {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 27rem;
+  }
+}

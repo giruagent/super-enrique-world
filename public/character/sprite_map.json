@@ -1,0 +1,521 @@
+{
+ "format": "enrique-platformer-characters/v1",
+ "cell": {
+  "width": 256,
+  "height": 256,
+  "unit": "px",
+  "background": "transparent",
+  "channels": "RGBA"
+ },
+ "atlas": {
+  "game": {
+   "file": "atlas_game.webp",
+   "width": 1280,
+   "height": 1280,
+   "columns": 5,
+   "rows": 5,
+   "cell_width": 256,
+   "cell_height": 256,
+   "alpha": true
+  }
+ },
+ "total_animations": 7,
+ "total_frames": 23,
+ "animations": {
+  "idle": {
+   "name_es": "Reposo",
+   "frame_count": 4,
+   "fps": 5,
+   "loop": true,
+   "frames": [
+    "idle_00",
+    "idle_01",
+    "idle_02",
+    "idle_03"
+   ]
+  },
+  "run": {
+   "name_es": "Correr",
+   "frame_count": 8,
+   "fps": 12,
+   "loop": true,
+   "frames": [
+    "run_00",
+    "run_01",
+    "run_02",
+    "run_03",
+    "run_04",
+    "run_05",
+    "run_06",
+    "run_07"
+   ]
+  },
+  "jump_rise": {
+   "name_es": "Ascenso del salto",
+   "frame_count": 2,
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "jump_rise_00",
+    "jump_rise_01"
+   ]
+  },
+  "jump_apex": {
+   "name_es": "Punto más alto del salto",
+   "frame_count": 1,
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "jump_apex_00"
+   ]
+  },
+  "fall": {
+   "name_es": "Caída",
+   "frame_count": 2,
+   "fps": 10,
+   "loop": false,
+   "frames": [
+    "fall_00",
+    "fall_01"
+   ]
+  },
+  "hurt": {
+   "name_es": "Recibir daño",
+   "frame_count": 2,
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "hurt_00",
+    "hurt_01"
+   ]
+  },
+  "victory": {
+   "name_es": "Victoria",
+   "frame_count": 4,
+   "fps": 8,
+   "loop": false,
+   "frames": [
+    "victory_00",
+    "victory_01",
+    "victory_02",
+    "victory_03"
+   ]
+  }
+ },
+ "frames": {
+  "idle_00": {
+   "action": "idle",
+   "frame_index": 0,
+   "image": "sprites/idle/idle_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 0,
+     "y": 0,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 0,
+    "column": 0
+   }
+  },
+  "idle_01": {
+   "action": "idle",
+   "frame_index": 1,
+   "image": "sprites/idle/idle_01.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 256,
+     "y": 0,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 0,
+    "column": 1
+   }
+  },
+  "idle_02": {
+   "action": "idle",
+   "frame_index": 2,
+   "image": "sprites/idle/idle_02.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 512,
+     "y": 0,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 0,
+    "column": 2
+   }
+  },
+  "idle_03": {
+   "action": "idle",
+   "frame_index": 3,
+   "image": "sprites/idle/idle_03.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 768,
+     "y": 0,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 0,
+    "column": 3
+   }
+  },
+  "run_00": {
+   "action": "run",
+   "frame_index": 0,
+   "image": "sprites/run/run_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 1024,
+     "y": 0,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 0
+   }
+  },
+  "run_01": {
+   "action": "run",
+   "frame_index": 1,
+   "image": "sprites/run/run_01.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 0,
+     "y": 256,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 1
+   }
+  },
+  "run_02": {
+   "action": "run",
+   "frame_index": 2,
+   "image": "sprites/run/run_02.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 256,
+     "y": 256,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 2
+   }
+  },
+  "run_03": {
+   "action": "run",
+   "frame_index": 3,
+   "image": "sprites/run/run_03.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 512,
+     "y": 256,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 3
+   }
+  },
+  "run_04": {
+   "action": "run",
+   "frame_index": 4,
+   "image": "sprites/run/run_04.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 768,
+     "y": 256,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 4
+   }
+  },
+  "run_05": {
+   "action": "run",
+   "frame_index": 5,
+   "image": "sprites/run/run_05.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 1024,
+     "y": 256,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 5
+   }
+  },
+  "run_06": {
+   "action": "run",
+   "frame_index": 6,
+   "image": "sprites/run/run_06.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 0,
+     "y": 512,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 6
+   }
+  },
+  "run_07": {
+   "action": "run",
+   "frame_index": 7,
+   "image": "sprites/run/run_07.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 256,
+     "y": 512,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 1,
+    "column": 7
+   }
+  },
+  "jump_rise_00": {
+   "action": "jump_rise",
+   "frame_index": 0,
+   "image": "sprites/jump_rise/jump_rise_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 512,
+     "y": 512,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 2,
+    "column": 6
+   }
+  },
+  "jump_rise_01": {
+   "action": "jump_rise",
+   "frame_index": 1,
+   "image": "sprites/jump_rise/jump_rise_01.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 768,
+     "y": 512,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 2,
+    "column": 7
+   }
+  },
+  "jump_apex_00": {
+   "action": "jump_apex",
+   "frame_index": 0,
+   "image": "sprites/jump_apex/jump_apex_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 1024,
+     "y": 512,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 2,
+    "column": 8
+   }
+  },
+  "fall_00": {
+   "action": "fall",
+   "frame_index": 0,
+   "image": "sprites/fall/fall_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 0,
+     "y": 768,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 2,
+    "column": 9
+   }
+  },
+  "fall_01": {
+   "action": "fall",
+   "frame_index": 1,
+   "image": "sprites/fall/fall_01.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 256,
+     "y": 768,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 2,
+    "column": 10
+   }
+  },
+  "hurt_00": {
+   "action": "hurt",
+   "frame_index": 0,
+   "image": "sprites/hurt/hurt_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 512,
+     "y": 768,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 3,
+    "column": 2
+   }
+  },
+  "hurt_01": {
+   "action": "hurt",
+   "frame_index": 1,
+   "image": "sprites/hurt/hurt_01.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 768,
+     "y": 768,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 3,
+    "column": 3
+   }
+  },
+  "victory_00": {
+   "action": "victory",
+   "frame_index": 0,
+   "image": "sprites/victory/victory_00.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 1024,
+     "y": 768,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 3,
+    "column": 4
+   }
+  },
+  "victory_01": {
+   "action": "victory",
+   "frame_index": 1,
+   "image": "sprites/victory/victory_01.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 0,
+     "y": 1024,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 3,
+    "column": 5
+   }
+  },
+  "victory_02": {
+   "action": "victory",
+   "frame_index": 2,
+   "image": "sprites/victory/victory_02.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 256,
+     "y": 1024,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 3,
+    "column": 6
+   }
+  },
+  "victory_03": {
+   "action": "victory",
+   "frame_index": 3,
+   "image": "sprites/victory/victory_03.png",
+   "rects": {
+    "atlas_game.webp": {
+     "x": 512,
+     "y": 1024,
+     "w": 256,
+     "h": 256
+    }
+   },
+   "source": {
+    "sheet": "main",
+    "row": 3,
+    "column": 7
+   }
+  }
+ }
+}
