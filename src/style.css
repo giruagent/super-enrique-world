@@ -13,6 +13,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   background: radial-gradient(
     ellipse at 48% -20%,
     #37404a 0%,
@@ -28,6 +29,11 @@ button {
   width: min(1180px, 100% - 48px);
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
   display: flex;
   flex-direction: column;
 }
@@ -479,6 +485,101 @@ footer {
     flex: none;
     font-size: 8px;
     letter-spacing: 0.04em;
+  }
+}
+@media (any-pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+  .primary-button,
+  .quiet-button {
+    min-height: 44px;
+  }
+  .pause-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+@media (any-pointer: coarse) and (orientation: portrait) and (min-width: 761px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 25px 0 18px;
+  }
+  .game-column {
+    width: min(100%, 650px);
+    margin-inline: auto;
+    justify-self: center;
+  }
+  .route-card,
+  .route-note {
+    display: none;
+  }
+  .menu-panel {
+    margin-inline: auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (any-pointer: coarse) {
+  .topbar {
+    padding-block: 6px;
+  }
+  .game-layout {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 6px;
+    padding: 6px 0 4px;
+  }
+  .game-column {
+    width: min(100%, 80vh);
+    margin-inline: auto;
+    justify-self: center;
+  }
+  @supports (height: 100dvh) {
+    .game-column {
+      width: min(100%, 80dvh);
+    }
+  }
+  .route-card,
+  .route-note {
+    display: none;
+  }
+  .game-heading {
+    margin-bottom: 5px;
+  }
+  .game-heading h1 {
+    font-size: clamp(20px, 3vw, 24px);
+  }
+  .game-frame {
+    min-height: 0;
+  }
+  .screen .panel {
+    padding: 10px 12px;
+  }
+  .screen .panel h2 {
+    margin-bottom: 6px;
+    font-size: 18px;
+  }
+  .screen .panel p:not(.eyebrow) {
+    margin-bottom: 7px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .menu-panel p:not(.eyebrow),
+  .menu-panel .key-hint {
+    display: none;
+  }
+  .touch-controls {
+    padding-top: 6px;
+  }
+  .live-status {
+    min-height: 14px;
+    margin-top: 4px;
+    font-size: 10px;
+  }
+  footer {
+    padding-block: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
