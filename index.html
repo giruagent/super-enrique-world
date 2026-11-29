@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="The foundation preview for Super Enrique World, an original 2D platformer."
+    />
+    <title>Super Enrique World</title>
+  </head>
+  <body>
+    <main class="foundation">
+      <div class="foundation-copy">
+        <h1>Super Enrique World</h1>
+        <p class="foundation-status">
+          Foundation preview. Gameplay is not implemented yet.
+        </p>
+        <p class="version" id="version" hidden></p>
+      </div>
+      <figure class="character-preview">
+        <div class="preview-stage">
+          <div
+            id="preview-canvas"
+            class="preview-canvas"
+            aria-hidden="true"
+          ></div>
+          <p
+            id="preview-status"
+            class="preview-status"
+            role="status"
+            hidden
+          ></p>
+          <noscript
+            ><p class="preview-status">
+              Enable JavaScript to see Enrique.
+            </p></noscript
+          >
+        </div>
+        <figcaption>Enrique</figcaption>
+      </figure>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
