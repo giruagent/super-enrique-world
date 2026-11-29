@@ -20,6 +20,7 @@ import {
   type RunState,
 } from "./model.ts";
 import { InputController } from "./input.ts";
+import { supportsElementFullscreen } from "./fullscreen.ts";
 import { recordClear } from "./progress.ts";
 
 const BASE = import.meta.env.BASE_URL;
@@ -37,6 +38,10 @@ export function startGame(version: string) {
   };
   const hud = $("#hud");
   const live = $("#live-status");
+  const appShell = $(".app-shell");
+  const gameColumn = $(".game-column");
+  const fullscreenButton = $("#fullscreen-button") as HTMLButtonElement;
+  const fullscreenLabel = $("#fullscreen-label");
   const startButton = $("#start-button") as HTMLButtonElement;
   const status = $("#hud-status");
   const stampStatus = $("#stamp-status");
@@ -103,6 +108,74 @@ export function startGame(version: string) {
     live.textContent = message;
   };
 
+  let nativeFullscreenAvailable = supportsElementFullscreen(
+    document,
+    gameColumn,
+  );
+  let expandedView = false;
+  let wasNativeFullscreen = false;
+  const updateFullscreenButton = () => {
+    const nativeFullscreen = document.fullscreenElement === gameColumn;
+    const label = nativeFullscreenAvailable ? "Full screen" : "Expand game";
+    fullscreenButton.setAttribute(
+      "aria-pressed",
+      String(nativeFullscreen || expandedView),
+    );
+    fullscreenButton.setAttribute("aria-label", label);
+    fullscreenLabel.textContent = label;
+  };
+  const setExpandedView = (expanded: boolean) => {
+    expandedView = expanded;
+    appShell.classList.toggle("game-immersive", expanded);
+    document.body.classList.toggle("game-immersive", expanded);
+    updateFullscreenButton();
+  };
+  const toggleFullscreen = async () => {
+    if (document.fullscreenElement === gameColumn) {
+      try {
+        await document.exitFullscreen();
+      } catch {
+        live.textContent = "Use the browser control to exit full screen.";
+      }
+      return;
+    }
+    if (expandedView) {
+      setExpandedView(false);
+      live.textContent = "Returned to the full page.";
+      return;
+    }
+    if (nativeFullscreenAvailable) {
+      try {
+        await gameColumn.requestFullscreen();
+        return;
+      } catch {
+        nativeFullscreenAvailable = false;
+        // Fall back to an expanded in-page view if native fullscreen is denied.
+      }
+    }
+    setExpandedView(true);
+    const standalone =
+      matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    live.textContent = standalone
+      ? "Expanded game view."
+      : "Expanded game view. Browser controls remain visible; add this game to the Home Screen for app-style full-screen play.";
+  };
+  fullscreenButton.addEventListener("click", () => {
+    void toggleFullscreen();
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const nativeFullscreen = document.fullscreenElement === gameColumn;
+    if (nativeFullscreen !== wasNativeFullscreen) {
+      live.textContent = nativeFullscreen
+        ? "Game entered full screen."
+        : "Exited full screen.";
+    }
+    wasNativeFullscreen = nativeFullscreen;
+    updateFullscreenButton();
+  });
+  updateFullscreenButton();
+
   $("#version").textContent = `VERSION ${version}`;
   startButton.addEventListener("click", resetRoute);
   $("#resume-button").addEventListener("click", () => setMode("playing"));
@@ -135,6 +208,13 @@ export function startGame(version: string) {
     });
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
+    if (key === "escape" && document.fullscreenElement === gameColumn) return;
+    if (key === "escape" && expandedView && !event.repeat) {
+      event.preventDefault();
+      setExpandedView(false);
+      live.textContent = "Returned to the full page.";
+      return;
+    }
     if (
       ["arrowleft", "arrowright", " ", "z", "a", "d", "escape", "p"].includes(
         key,

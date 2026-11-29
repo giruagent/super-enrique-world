@@ -10,6 +10,8 @@ One complete handcrafted Dye Steps route; keyboard and simultaneous touch moveme
 
 ## 2 · Presentation and access
 
+Version 0.2.2 adds native fullscreen where the browser supports it and an expanded-view fallback for iPhone Safari. Physical-device playtesting on iPhone, iPad, and Android remains outstanding.
+
 Playtest the first route on physical Android and iPhone devices. Tune landing timing, mobile viewport behavior, color/shape cues, and screen-reader announcements. Create and document original environment art and sound if they improve the route.
 
 ## 3 · District progression

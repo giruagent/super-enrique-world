@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician crossing the terraced Dye Steps district to reconnect its night delivery signal.
 
-**Version 0.2.1** keeps the first playable route and adds iPhone/iPad-oriented Home Screen metadata, safe-area spacing, and touch controls on coarse-pointer devices at tablet widths. The route has keyboard and simultaneous touch controls, two relay checkpoints, three optional copper stamps, and offline play; it remains completable without stamps.
+**Version 0.2.2** adds a full-screen control to the first playable route. Browsers with the Fullscreen API use native full screen; unsupported browsers get an expanded game view. On iPhone Safari, that fallback does not hide browser chrome—add the game to the Home Screen for an app-style launch. The route retains keyboard and simultaneous touch controls, two relay checkpoints, three optional copper stamps, and offline play, and remains completable without stamps.
 
 ## Play
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. iPhone and iPad play has simultaneous move and jump buttons. Touch a relay flag to set a checkpoint. Falling returns Enrique to the latest relay and clears unbanked stamps. Reach the signal exchange to clear the stage. Progress is stored locally per browser and does not sync between devices.
+Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Use the Full screen / Expand game control beside the level title for an immersive view. iPhone and iPad play has simultaneous move and jump buttons. Touch a relay flag to set a checkpoint. Falling returns Enrique to the latest relay and clears unbanked stamps. Reach the signal exchange to clear the stage. Progress is stored locally per browser and does not sync between devices.
 
 | Command                | Purpose                                                       |
 | ---------------------- | ------------------------------------------------------------- |
