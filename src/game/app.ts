@@ -12,8 +12,9 @@ import {
   clearRun,
   collectStamp,
   makeRun,
+  playerTouchesExit,
   respawn,
-  stepMotion,
+  stepPlayer,
   validateLevel,
   type MotionState,
   type RunState,
@@ -172,42 +173,11 @@ export function startGame(version: string) {
   }
   resize();
 
-  function intersects(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    item: { x: number; y: number; w: number; h: number },
-  ) {
-    return (
-      x < item.x + item.w &&
-      x + w > item.x &&
-      y < item.y + item.h &&
-      y + h > item.y
-    );
-  }
-
   function update(dt: number) {
     elapsed += dt;
     if (mode !== "playing") return;
     const actions = input();
-    const previousBottom = player.y + PLAYER.height;
-    const next = stepMotion(player, actions, dt);
-    next.x = Math.max(0, Math.min(DYE_STEPS.width - PLAYER.width, next.x));
-    for (const platform of DYE_STEPS.platforms) {
-      const bottom = next.y + PLAYER.height;
-      if (
-        next.vy >= 0 &&
-        previousBottom <= platform.y + 3 &&
-        bottom >= platform.y &&
-        next.x + PLAYER.width > platform.x &&
-        next.x < platform.x + platform.w
-      ) {
-        next.y = platform.y - PLAYER.height;
-        next.vy = 0;
-        next.grounded = true;
-      }
-    }
+    const next = stepPlayer(player, actions, dt, DYE_STEPS);
     if (next.y > 300) {
       run = respawn(run);
       player = {
@@ -242,15 +212,7 @@ export function startGame(version: string) {
         showBanner("Copper stamp collected.");
       }
     }
-    if (
-      intersects(
-        player.x,
-        player.y,
-        PLAYER.width,
-        PLAYER.height,
-        DYE_STEPS.exit,
-      )
-    ) {
+    if (playerTouchesExit(player, DYE_STEPS)) {
       const collected = [...run.collected];
       run = clearRun(run);
       let saved: ReturnType<typeof recordClear>;

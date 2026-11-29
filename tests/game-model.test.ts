@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   DYE_STEPS,
+  PLAYER,
   activateCheckpoint,
   clearRun,
   collectStamp,
@@ -9,6 +10,9 @@ import {
   respawn,
   stepMotion,
   validateLevel,
+  rectanglesOverlap,
+  playerTouchesExit,
+  stepPlayer,
 } from "../src/game/model.ts";
 import { InputController } from "../src/game/input.ts";
 
@@ -114,4 +118,78 @@ test("route clear succeeds with zero stamps and banks only collected stamps", ()
   const one = clearRun(collectStamp(makeRun(DYE_STEPS), DYE_STEPS.stamps[0]!));
   assert.equal(one.banked, 1);
   assert.equal(one.collected.size, 0);
+});
+
+test("a grounded player can reach the exit from the final terrace without jumping", () => {
+  const finalPlatform = DYE_STEPS.platforms.find(
+    (platform) =>
+      platform.x <= DYE_STEPS.exit.x &&
+      platform.x + platform.w >= DYE_STEPS.exit.x + DYE_STEPS.exit.w,
+  );
+  assert.ok(finalPlatform);
+  const groundedPlayer = {
+    x: DYE_STEPS.exit.x,
+    y: finalPlatform.y - PLAYER.height,
+    w: PLAYER.width,
+    h: PLAYER.height,
+  };
+  assert.equal(rectanglesOverlap(groundedPlayer, DYE_STEPS.exit), true);
+});
+
+test("a deterministic run can cross every main terrace and reach the exit", () => {
+  const mainPlatforms = DYE_STEPS.platforms.filter(
+    (platform) => platform.h >= 38,
+  );
+  let player = {
+    x: DYE_STEPS.spawn.x,
+    y: DYE_STEPS.spawn.y,
+    vx: 0,
+    vy: 0,
+    grounded: false,
+    jumpHeld: false,
+  };
+  const idle = { left: false, right: false, jump: false };
+  const right = { left: false, right: true, jump: false };
+  const jumpRight = { left: false, right: true, jump: true };
+  for (let frame = 0; frame < 30 && !player.grounded; frame++) {
+    player = stepPlayer(player, idle, 1 / 60, DYE_STEPS);
+  }
+  assert.ok(player.grounded, "player lands on the route entrance");
+
+  for (const [index, platform] of mainPlatforms.entries()) {
+    if (index === mainPlatforms.length - 1) break;
+    const launchX = platform.x + platform.w - PLAYER.width - 3;
+    for (let frame = 0; frame < 240 && player.x < launchX; frame++) {
+      player = stepPlayer(player, right, 1 / 60, DYE_STEPS);
+    }
+    for (let frame = 0; frame < 36; frame++) {
+      player = stepPlayer(player, jumpRight, 1 / 60, DYE_STEPS);
+    }
+    for (let frame = 0; frame < 120 && !player.grounded; frame++) {
+      player = stepPlayer(player, right, 1 / 60, DYE_STEPS);
+    }
+    assert.ok(player.grounded, `player lands after terrace ${index + 1}`);
+    const next = mainPlatforms[index + 1]!;
+    assert.ok(
+      player.x + PLAYER.width > next.x && player.x < next.x + next.w,
+      `player reaches terrace ${index + 2}`,
+    );
+  }
+
+  const lastPlatform = mainPlatforms.at(-1)!;
+  assert.ok(
+    player.x >= lastPlatform.x &&
+      player.x + PLAYER.width <= lastPlatform.x + lastPlatform.w,
+  );
+  for (
+    let frame = 0;
+    frame < 120 && !playerTouchesExit(player, DYE_STEPS);
+    frame++
+  ) {
+    player = stepPlayer(player, right, 1 / 60, DYE_STEPS);
+  }
+  assert.ok(
+    playerTouchesExit(player, DYE_STEPS),
+    "grounded run reaches the exit",
+  );
 });

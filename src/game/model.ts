@@ -13,6 +13,17 @@ export type Level = {
   exit: { x: number; y: number; w: number; h: number };
 };
 
+export type Rectangle = { x: number; y: number; w: number; h: number };
+
+export function rectanglesOverlap(first: Rectangle, second: Rectangle) {
+  return (
+    first.x < second.x + second.w &&
+    first.x + first.w > second.x &&
+    first.y < second.y + second.h &&
+    first.y + first.h > second.y
+  );
+}
+
 export const DYE_STEPS: Level = {
   id: "dye-steps",
   width: 2240,
@@ -181,6 +192,44 @@ export function stepMotion(
     grounded: false,
     jumpHeld,
   };
+}
+
+export function stepPlayer(
+  state: MotionState,
+  input: InputState,
+  dt: number,
+  level: Level,
+): MotionState {
+  const previousBottom = state.y + PLAYER.height;
+  const next = stepMotion(state, input, dt);
+  next.x = Math.max(0, Math.min(level.width - PLAYER.width, next.x));
+  for (const platform of level.platforms) {
+    const bottom = next.y + PLAYER.height;
+    if (
+      next.vy >= 0 &&
+      previousBottom <= platform.y + 3 &&
+      bottom >= platform.y &&
+      next.x + PLAYER.width > platform.x &&
+      next.x < platform.x + platform.w
+    ) {
+      next.y = platform.y - PLAYER.height;
+      next.vy = 0;
+      next.grounded = true;
+    }
+  }
+  return next;
+}
+
+export function playerTouchesExit(player: MotionState, level: Level) {
+  return rectanglesOverlap(
+    {
+      x: player.x,
+      y: player.y,
+      w: PLAYER.width,
+      h: PLAYER.height,
+    },
+    level.exit,
+  );
 }
 
 export type RunState = {
