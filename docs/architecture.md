@@ -1,48 +1,28 @@
 # Architecture
 
-## Foundation
+## Shipped app
 
-The project is a static TypeScript app built with Vite. Phaser 4 owns the canvas and the preview scene. The [stack ADR](adr/0001-browser-game-stack.md) records the alternatives and trade-offs.
+The app is a static TypeScript/Vite PWA. A custom Canvas 2D renderer draws the 480×270 logical route; DOM elements own the accessible route menu, pause/clear screens, touch controls, and live status. The production build uses the GitHub Pages base path /super-enrique-world/; local development serves at /.
 
-1. `index.html` renders the heading, foundation status, and preview area. `src/main.ts` reads the version from `package.json` and loads the game module.
-2. `src/game/create-game.ts` starts Phaser with a fixed 320×224 logical canvas, aspect-preserving scaling, and the preview scene.
-3. `src/game/scenes/preview-scene.ts` loads the local WebP and JSON through Phaser, asks `src/game/assets/enrique.ts` for a frame rectangle, and registers a single texture frame. The scene reports loading failure back to the DOM.
+| Module                     | Responsibility                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| src/main.ts                | Version label, app startup, and production worker registration.                                         |
+| src/game/app.ts            | Canvas renderer, responsive camera, keyboard and multi-pointer adapters, scene flow, and DOM feedback.  |
+| src/game/model.ts          | Typed level data, bounds validation, movement step, checkpoint, pickup, retry, and clear rules.         |
+| src/game/assets/enrique.ts | Validates atlas rectangles and reads named animations from the unmodified map.                          |
+| src/game/progress.ts       | Versioned localStorage adapter. Unavailable storage never prevents play.                                |
+| vite.config.ts             | Sets the output base and generates a versioned service worker containing the complete built asset list. |
 
-Canvas rendering is sufficient for the static preview. The DOM owns readable text and load status. The canvas is decorative and stays out of the accessibility tree. Physics, audio, and player control are reserved for gameplay.
+The level uses a fixed 60 Hz physics step with elapsed time accumulated between frames. Collision uses the independent 14×22 player body. The visible character selects idle, run, jump-rise, and fall sequences from the supplied frame map. The stage has no moving machinery; retry therefore restores all run-local state and pickups.
 
-## Proposed gameplay boundaries
+## PWA lifecycle
 
-Create modules when their milestone needs them. A scene can use Phaser directly and pass plain data to rules that benefit from fast unit tests.
+The web manifest uses a stable relative identity and scope, and both app icons are derived from the user-created character atlas. The build-generated worker precaches every file in dist/, including the hashed shell, manifest, icons, map, and atlas. It handles only same-origin GETs under the configured base. Navigations use network-first and refresh the cached shell; offline navigation falls back to it. Hashed assets use cache-first. Versioned cache activation deletes old app caches. The production worker neither skips its waiting phase nor claims clients, so an active session is not replaced in the middle of play.
 
-| Boundary           | Responsibility                                                                                                                                                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Scenes             | A boot scene loads shared assets, a route menu starts a selected stage, and a play scene owns the active run and its lifetime.                                                                                                 |
-| Input              | Keyboard and multi-touch adapters feed shared actions. Clear held actions on blur, pause, and scene exit.                                                                                                                      |
-| Player and physics | A player controller consumes actions and updates an Arcade Physics body. Keep movement constants and visual animation separate from collision bounds.                                                                          |
-| Level data         | Data records describe stable stage IDs, collision, spawns, checkpoints, actors, and exits. Validate references before starting a stage. Start with a small typed fixture and reevaluate an editor when there are several maps. |
-| UI                 | DOM controls own menus, touch input, and accessibility settings. Expose a small set of run state and actions for HUD and pause.                                                                                                |
-| Audio              | Use Phaser's sound manager for cues and music once the player opts in through a gesture. Apply stored volumes and release stage-specific audio on scene exit.                                                                  |
-| Progress           | The play scene emits a completion result. A versioned storage adapter persists unlocks, stamps, and settings to browser storage and reports when it is unavailable.                                                            |
-
-The proposed play flow is route selection → validated stage data → per-step actions and movement → run events and HUD updates → completion → stored progress and route selection. Restart reconstructs stage state from checkpoint data. Keep entity state within the current run and progress within the storage adapter.
-
-## Asset pipeline
-
-Vite serves `public/character/` as-is and copies it to `dist/`. The scene resolves asset URLs through `import.meta.env.BASE_URL` so builds can be served at a path prefix. The [provenance notes](asset-provenance.md) record the source revision, checksums, and map convention. Keep the upstream files byte-for-byte and adapt their metadata in code. For future art or audio, record authorship, source, and any applicable permissions when adding each file. Give level-specific assets their own load scope once measurements warrant it.
+Progress stores completed route IDs and banked stamp IDs under a versioned key. Malformed records are ignored; blocked storage leaves the route playable and reports the limitation at clear.
 
 ## Verification
 
-- Node's test runner exercises the pure frame adapter against the vendored map and checks common failure cases. Run typecheck independently because Vite and Node's test runner strip types.
-- CI installs from the lockfile, runs the local quality scripts, and builds the static bundle. To smoke-test a production build, run `npm run preview`, open the page at desktop and narrow mobile widths, and verify the version, visible idle pose, and successful WebP and JSON requests. Block one character file and reload to verify the fallback.
-- During gameplay milestones, add focused tests for jump timing, input reset, level validation, and saved progress. Exercise scene lifecycle, keyboard and simultaneous touch, and pause/retry in real browsers.
+Node's test runner covers asset selection, level data, capped movement and jump release, checkpoint/death and pickup reset, zero-stamp completion, and progress read/write failure handling. Run npm ci, npm run check, and npm run build. Serve the build at the Pages subpath and test keyboard, 320 px touch emulation, simultaneous touch, a checkpoint fall, route clear, worker control, and offline reload. See the PWA/deployment runbook.
 
-## Proposed performance budgets and risks
-
-| Item                  | Target and measurement                                                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| First-screen transfer | ≤900 KiB compressed total, including engine and character. Check the production build in browser devtools with compression enabled and cache disabled. |
-| Gameplay frame time   | Aim for 60 fps and a 16.7 ms frame budget on a representative midrange phone. Profile one full stage, particularly the busiest screen.                 |
-| Texture memory        | Keep the scene's decoded textures within a provisional 32 MiB budget. The current 1280×1280 atlas is about 6.25 MiB at four bytes per pixel.           |
-| Boot and retry        | Target character display within 3 s on a throttled fast 4G profile and checkpoint retry within 1 s once stage assets are resident.                     |
-
-The engine chunk is the largest JavaScript risk. Measure it before adding plugins and keep game code behind the startup import. Check alpha edges of Enrique over real stage backgrounds and profile asset decode on mobile before repacking. Moving platforms, narrow viewports, and multi-touch are early playtest risks. Prototype each in the tuning room before committing to production stages.
+The shipped level is a concise hand-authored data fixture. Future stages should be added as validated data modules, not as conditional branches in rendering. Keep visual rendering in the canvas and preserve DOM ownership for controls, status, labels, and focus.

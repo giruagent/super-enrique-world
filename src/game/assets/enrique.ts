@@ -1,7 +1,7 @@
 export const ATLAS_FILE = "atlas_game.webp";
 export const SPRITE_MAP_FILE = "sprite_map.json";
 
-interface FrameRect {
+export interface FrameRect {
   x: number;
   y: number;
   w: number;
@@ -14,7 +14,7 @@ interface EnriqueSpriteMap {
     game?: { file: string; width: number; height: number };
   };
   animations?: {
-    idle?: { frames?: string[] };
+    [name: string]: { frames?: string[]; fps?: number } | undefined;
   };
   frames?: Record<string, { rects?: Record<string, FrameRect> }>;
 }
@@ -24,7 +24,11 @@ interface AtlasSize {
   height: number;
 }
 
-export function getIdleFrame(mapText: string | undefined, size: AtlasSize) {
+export function getFrame(
+  mapText: string | undefined,
+  size: AtlasSize,
+  frameId: string | undefined,
+) {
   if (!mapText) return undefined;
 
   let map: EnriqueSpriteMap | null;
@@ -44,7 +48,6 @@ export function getIdleFrame(mapText: string | undefined, size: AtlasSize) {
     return undefined;
   }
 
-  const frameId = map.animations?.idle?.frames?.[0];
   const rect = frameId && map.frames?.[frameId]?.rects?.[ATLAS_FILE];
   if (!rect) return undefined;
 
@@ -63,3 +66,37 @@ export function getIdleFrame(mapText: string | undefined, size: AtlasSize) {
 
   return rect;
 }
+
+export function getAnimation(
+  mapText: string | undefined,
+  size: AtlasSize,
+  name: string,
+) {
+  if (!mapText) return undefined;
+  try {
+    const map = JSON.parse(mapText) as EnriqueSpriteMap;
+    const animation = map.animations?.[name];
+    const frames = animation?.frames?.map((frame) =>
+      getFrame(mapText, size, frame),
+    );
+    if (!animation || !frames?.length || frames.some((frame) => !frame))
+      return undefined;
+    return {
+      frames: frames.filter((frame): frame is FrameRect => Boolean(frame)),
+      fps: animation.fps ?? 8,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+export const getIdleFrame = (mapText: string | undefined, size: AtlasSize) => {
+  let frameId: string | undefined;
+  try {
+    frameId = (JSON.parse(mapText ?? "") as EnriqueSpriteMap).animations?.idle
+      ?.frames?.[0];
+  } catch {
+    return undefined;
+  }
+  return getFrame(mapText, size, frameId);
+};

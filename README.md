@@ -1,44 +1,44 @@
 # Super Enrique World
 
-Super Enrique World is an original browser platformer starring Enrique from Enrique Dash. In the proposed story, Enrique crosses a hillside workshop district to reconnect the signal lines that guide its night deliveries.
+Super Enrique World is an original browser platformer starring Enrique, a relay technician crossing the terraced Dye Steps district to reconnect its night delivery signal.
 
-**Version 0.1.0** boots a foundation screen and displays one idle pose from Enrique's atlas. Gameplay is planned for a later phase.
+**Version 0.2.0** is the first playable release: one complete handcrafted route, keyboard and touch controls, two relay checkpoints, three optional copper stamps, route clear, and installable offline play. The route remains completable without stamps.
 
-## Getting started
+## Play
 
-Use Node.js 24.12 or newer in the 24.x line, the npm bundled with Node.js, and a modern browser. If you use nvm, run `nvm install` and `nvm use` to select Node.js 24.
+Use Node.js 24 from `.nvmrc` and a modern browser:
 
 ```sh
+nvm install
+nvm use
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Edit files under `src/` and use the same checks locally that CI runs. The production output is in `dist/`.
+Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Mobile play has simultaneous move and jump buttons. Touch a relay flag to set a checkpoint. Falling returns Enrique to the latest relay and clears unbanked stamps. Reach the signal exchange to clear the stage.
 
-| Command                | Purpose                                         |
-| ---------------------- | ----------------------------------------------- |
-| `npm test`             | Run the scaffold tests with Node's test runner. |
-| `npm run typecheck`    | Check TypeScript.                               |
-| `npm run lint`         | Lint code with ESLint.                          |
-| `npm run format:check` | Check formatting with Prettier.                 |
-| `npm run format`       | Apply project formatting.                       |
-| `npm run check`        | Run typecheck, lint, format check, and tests.   |
-| `npm run build`        | Build the static app.                           |
-| `npm run preview`      | Serve the previous production build locally.    |
+| Command                | Purpose                                                       |
+| ---------------------- | ------------------------------------------------------------- |
+| `npm test`             | Run Node's focused gameplay and asset tests.                  |
+| `npm run typecheck`    | Check TypeScript.                                             |
+| `npm run lint`         | Lint source and tests.                                        |
+| `npm run format:check` | Check Prettier formatting.                                    |
+| `npm run check`        | Run typecheck, lint, formatting, and tests.                   |
+| `npm run build`        | Build for `/super-enrique-world/`, the production Pages path. |
+| `npm run preview`      | Serve the production build locally.                           |
 
-## Repository layout
+See [the PWA and deployment runbook](docs/pwa-deployment.md) for path-prefixed preview, offline testing, worker updates, and GitHub Pages setup.
 
-| Path                        | Purpose                                          |
-| --------------------------- | ------------------------------------------------ |
-| `index.html`, `src/main.ts` | Page shell, version, and game startup.           |
-| `src/game/`                 | Phaser config, preview scene, and atlas adapter. |
-| `public/character/`         | Byte-for-byte character atlas and sprite map.    |
-| `tests/`                    | Atlas selection and validation tests.            |
-| `docs/`                     | Design proposals and technical decisions.        |
-| `.github/workflows/ci.yml`  | Lockfile install, quality checks, and build.     |
+## Project
 
-- [Game design brief](docs/game-design.md)
-- [Architecture overview](docs/architecture.md) and [toolchain ADR](docs/adr/0001-browser-game-stack.md)
-- [Development roadmap](docs/roadmap.md)
-- [Character asset provenance](docs/asset-provenance.md)
-- [Coding agent guide](AGENTS.md)
+| Path                          | Purpose                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `src/game/model.ts`           | Deterministic Dye Steps data, movement rules, validation, and run state.  |
+| `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls. |
+| `src/game/progress.ts`        | Versioned local progress storage with graceful failure.                   |
+| `public/character/`           | User-created atlas and map, preserved byte-for-byte.                      |
+| `public/icons/`               | Install icons composed from the supplied character atlas.                 |
+| `tests/`                      | Asset, movement, route, retry, completion, and persistence tests.         |
+| `.github/workflows/pages.yml` | Main-branch-only GitHub Pages build and deployment.                       |
+
+Read the [game design](docs/game-design.md), [architecture](docs/architecture.md), [stack decision](docs/adr/0001-browser-game-stack.md), [roadmap](docs/roadmap.md), and [asset provenance](docs/asset-provenance.md).

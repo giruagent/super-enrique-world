@@ -2,43 +2,164 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#181d24" />
     <meta
       name="description"
-      content="The foundation preview for Super Enrique World, an original 2D platformer."
+      content="Carry the signal through Dye Steps in an original short-form platform adventure."
     />
-    <title>Super Enrique World</title>
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="icon" href="%BASE_URL%icons/icon-192.png" type="image/png" />
+    <title>Super Enrique World — Dye Steps</title>
   </head>
   <body>
-    <main class="foundation">
-      <div class="foundation-copy">
-        <h1>Super Enrique World</h1>
-        <p class="foundation-status">
-          Foundation preview. Gameplay is not implemented yet.
-        </p>
-        <p class="version" id="version" hidden></p>
-      </div>
-      <figure class="character-preview">
-        <div class="preview-stage">
-          <div
-            id="preview-canvas"
-            class="preview-canvas"
-            aria-hidden="true"
-          ></div>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Super Enrique World home"
+          ><span class="brand-mark">SE</span
+          ><span>Super Enrique <b>World</b></span></a
+        >
+        <p id="version" class="version"></p>
+      </header>
+      <section class="game-layout" aria-label="Dye Steps platform game">
+        <div class="game-column">
+          <div class="game-heading">
+            <div>
+              <p class="eyebrow">DISTRICT 01 · NIGHT ROUTE</p>
+              <h1>Dye Steps</h1>
+            </div>
+            <p class="route-note">
+              Reconnect the relay line before the last delivery.
+            </p>
+          </div>
+          <div class="game-frame">
+            <canvas id="game-canvas" aria-hidden="true"></canvas>
+            <section
+              id="screen-menu"
+              class="screen"
+              aria-labelledby="menu-title"
+            >
+              <div class="panel menu-panel">
+                <p class="eyebrow">A SUPER ENRIQUE WORLD STORY</p>
+                <h2 id="menu-title">The route is still warm.</h2>
+                <p>
+                  Cross the cloth terraces, light the relay posts, and reach the
+                  exchange. Copper stamps are yours to find, but the route is
+                  open without them.
+                </p>
+                <div class="key-hint">
+                  <span>← → / A D</span> move <span>SPACE / Z</span> jump
+                </div>
+                <button id="start-button" class="primary-button">
+                  Start route <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </section>
+            <section
+              id="screen-pause"
+              class="screen"
+              hidden
+              aria-labelledby="pause-title"
+            >
+              <div class="panel">
+                <p class="eyebrow">ROUTE PAUSED</p>
+                <h2 id="pause-title">Take a breath.</h2>
+                <p id="pause-summary">Your relay is holding the line.</p>
+                <div class="panel-actions">
+                  <button id="resume-button" class="primary-button">
+                    Resume</button
+                  ><button id="restart-button" class="quiet-button">
+                    Restart route
+                  </button>
+                </div>
+              </div>
+            </section>
+            <section
+              id="screen-clear"
+              class="screen"
+              hidden
+              aria-labelledby="clear-title"
+            >
+              <div class="panel">
+                <p class="eyebrow">DYE STEPS · ROUTE RESTORED</p>
+                <h2 id="clear-title">The lights are home.</h2>
+                <p id="clear-summary">You carried the signal through.</p>
+                <button id="again-button" class="primary-button">
+                  Walk it again
+                </button>
+              </div>
+            </section>
+            <div id="hud" class="hud" hidden>
+              <div class="hud-chip">
+                <span class="signal-dot"></span
+                ><span id="hud-status" aria-live="polite"
+                  >Relay line: 0 / 2</span
+                >
+              </div>
+              <div class="hud-chip stamp-chip">
+                <span aria-hidden="true">◇</span
+                ><span id="stamp-status" aria-live="polite">Stamps 0 / 3</span>
+              </div>
+              <button
+                id="pause-button"
+                class="pause-button"
+                aria-label="Pause game"
+              >
+                Ⅱ
+              </button>
+            </div>
+          </div>
+          <div class="touch-controls" aria-label="Touch controls">
+            <div class="touch-move">
+              <button data-action="left" aria-label="Move left">←</button
+              ><button data-action="right" aria-label="Move right">→</button>
+            </div>
+            <button data-action="jump" class="jump-button" aria-label="Jump">
+              JUMP
+            </button>
+          </div>
           <p
-            id="preview-status"
-            class="preview-status"
+            id="live-status"
+            class="live-status"
             role="status"
-            hidden
-          ></p>
-          <noscript
-            ><p class="preview-status">
-              Enable JavaScript to see Enrique.
-            </p></noscript
+            aria-live="polite"
           >
+            Arrows/A-D move; hold Space/Z to jump higher. Touch: hold direction
+            + Jump.
+          </p>
         </div>
-        <figcaption>Enrique</figcaption>
-      </figure>
+        <aside class="route-card" aria-label="Route notes">
+          <p class="eyebrow">FIELD NOTES</p>
+          <h2>Read the cloth.</h2>
+          <p>
+            Painted bars mark safe landings. The orange stitch marks a drop. The
+            copper diamonds are optional route stamps.
+          </p>
+          <div class="legend">
+            <p><span class="legend-platform">▰</span> Terrace</p>
+            <p><span class="legend-hazard">⌁</span> Open shaft</p>
+            <p><span class="legend-stamp">◇</span> Copper stamp</p>
+          </div>
+          <div class="checkpoint-note">
+            <span class="relay-icon">⌁</span
+            ><span
+              >Touch a relay post to save your place. A fall clears only the
+              stamps you have not banked.</span
+            >
+          </div>
+          <p class="controls-copy">
+            <b>Keyboard</b> Arrows or A / D to move · Space or Z to jump ·
+            Escape or P to pause.
+          </p>
+        </aside>
+      </section>
+      <footer>
+        <span>AN ORIGINAL PLATFORM ADVENTURE</span
+        ><span>NO SIGNAL IS LOST FOREVER</span>
+      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
