@@ -127,11 +127,9 @@ export function startGame(version: string) {
   let wasNativeFullscreen = false;
   const updateFullscreenButton = () => {
     const nativeFullscreen = document.fullscreenElement === gameColumn;
-    const label = nativeFullscreenAvailable ? "Full screen" : "Expand game";
-    fullscreenButton.setAttribute(
-      "aria-pressed",
-      String(nativeFullscreen || expandedView),
-    );
+    const active = nativeFullscreen || expandedView;
+    const label = "Full screen";
+    fullscreenButton.setAttribute("aria-pressed", String(active));
     fullscreenButton.setAttribute("aria-label", label);
     fullscreenLabel.textContent = label;
   };
