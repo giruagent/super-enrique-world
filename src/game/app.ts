@@ -22,6 +22,11 @@ import {
 import { InputController } from "./input.ts";
 import { supportsElementFullscreen } from "./fullscreen.ts";
 import { recordClear } from "./progress.ts";
+import {
+  checkpointAnnouncement,
+  setTextIfChanged,
+  stageClearAnnouncement,
+} from "./status.ts";
 
 const BASE = import.meta.env.BASE_URL;
 const $ = <T extends HTMLElement>(selector: string) =>
@@ -76,6 +81,7 @@ export function startGame(version: string) {
   const input = () => controls.read();
   const clearInputs = () => controls.clear();
   const setMode = (next: Mode) => {
+    const previous = mode;
     mode = next;
     screens.menu.hidden = next !== "menu";
     screens.pause.hidden = next !== "paused";
@@ -86,6 +92,11 @@ export function startGame(version: string) {
     if (next === "paused") $("#resume-button").focus();
     if (next === "menu") $("#start-button").focus();
     if (next === "clear") $("#again-button").focus();
+    if (next === "paused" && previous === "playing") {
+      live.textContent = "Game paused.";
+    } else if (next === "playing" && previous === "paused") {
+      live.textContent = "Game resumed.";
+    }
   };
   const resetRoute = () => {
     clearInputs();
@@ -280,7 +291,12 @@ export function startGame(version: string) {
         run.checkpoint !== checkpoint.id
       ) {
         run = activateCheckpoint(run, checkpoint);
-        showBanner("Relay lit. Your place is saved.");
+        showBanner(
+          checkpointAnnouncement(
+            DYE_STEPS.checkpoints.indexOf(checkpoint) + 1,
+            DYE_STEPS.checkpoints.length,
+          ),
+        );
       }
     }
     for (const stamp of DYE_STEPS.stamps) {
@@ -289,7 +305,9 @@ export function startGame(version: string) {
         Math.hypot(player.x + 7 - stamp.x, player.y + 11 - stamp.y) < 19
       ) {
         run = collectStamp(run, stamp);
-        showBanner("Copper stamp collected.");
+        showBanner(
+          `Copper stamp collected. ${run.collected.size} of ${DYE_STEPS.stamps.length} stamps collected.`,
+        );
       }
     }
     if (playerTouchesExit(player, DYE_STEPS)) {
@@ -305,17 +323,26 @@ export function startGame(version: string) {
         };
       }
       $("#clear-summary").textContent = saved.available
-        ? `Route restored. ${saved.progress.bankedStamps.length} of 3 copper stamps banked · ${run.deaths} ${run.deaths === 1 ? "retry" : "retries"}.`
+        ? `Route restored. ${saved.progress.bankedStamps.length} of ${DYE_STEPS.stamps.length} copper stamps banked · ${run.deaths} ${run.deaths === 1 ? "retry" : "retries"}.`
         : `Route restored. ${run.deaths} ${run.deaths === 1 ? "retry" : "retries"}. Progress storage is unavailable in this browser.`;
-      live.textContent =
-        "Dye Steps complete. Your collected stamps are banked.";
+      live.textContent = stageClearAnnouncement(
+        collected.length,
+        DYE_STEPS.stamps.length,
+        saved.available ? saved.progress.bankedStamps.length : null,
+      );
       setMode("clear");
     }
     const latest = DYE_STEPS.checkpoints.filter(
       (item) => item.x <= player.x,
     ).length;
-    status.textContent = `Relay line: ${latest} / ${DYE_STEPS.checkpoints.length}`;
-    stampStatus.textContent = `Stamps ${run.collected.size} / 3`;
+    setTextIfChanged(
+      status,
+      `Relay line: ${latest} / ${DYE_STEPS.checkpoints.length}`,
+    );
+    setTextIfChanged(
+      stampStatus,
+      `Stamps ${run.collected.size} / ${DYE_STEPS.stamps.length}`,
+    );
   }
 
   function roundedRect(
