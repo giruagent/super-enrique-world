@@ -10,7 +10,7 @@ One complete handcrafted Dye Steps route; keyboard and simultaneous touch moveme
 
 ## 2 · Presentation and access
 
-Version 0.2.2 adds native fullscreen where the browser supports it and an expanded-view fallback for iPhone Safari. Physical-device playtesting on iPhone, iPad, and Android remains outstanding.
+Version 0.2.2 added native fullscreen where the browser supports it and an expanded-view fallback for iPhone Safari. Version 0.2.3 makes `#live-status` the sole polite live region, keeps HUD counts readable but non-live, and avoids unchanged HUD text writes. The status region announces pause and resume, relay checkpoint activation, stamp collection with the current count, and stage clear with collected and banked counts when storage succeeds. When storage is unavailable, the clear announcement reports collected stamps and the save failure without claiming they were banked. Physical-device playtesting on iPhone, iPad, and Android remains outstanding.
 
 Playtest the first route on physical Android and iPhone devices. Tune landing timing, mobile viewport behavior, color/shape cues, and screen-reader announcements. Create and document original environment art and sound if they improve the route.
 

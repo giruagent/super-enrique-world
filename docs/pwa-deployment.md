@@ -16,7 +16,7 @@ After one successful online load, allow the service worker to install and activa
 
 ## Updates
 
-The build versions its cache with app version 0.2.2. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
+The build versions its cache with app version 0.2.3. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
 
 ## Base path
 
