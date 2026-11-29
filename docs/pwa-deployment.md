@@ -4,11 +4,17 @@
 
 The app links manifest.webmanifest with stable relative identity, start URL, and scope, standalone display, project colors, and 192×192 / 512×512 PNG icons derived from Enrique's supplied atlas. Browsers that support installation provide their own install UI. The app does not display a pretend install button.
 
+## iOS and iPadOS
+
+The document includes `viewport-fit=cover`, Apple Home Screen metadata, and an `apple-touch-icon` link. The app shell pads the safe-area insets and uses `100dvh` with a `100vh` fallback for changing Safari chrome. Coarse-pointer devices always receive simultaneous move and jump controls, including iPads whose CSS viewport is wider than a phone breakpoint. The manifest allows either orientation; do not force portrait or landscape.
+
+To add the game from Safari, use Share → Add to Home Screen (the exact wording and “Open as Web App” option depend on the iOS/iPadOS version). The service worker provides the offline shell after one successful online load. Local progress remains in that browser's localStorage and does not synchronize between an iPhone and iPad. Automated WebKit/mobile emulation is not a substitute for testing on physical Apple devices; no physical iPhone/iPad validation is currently recorded.
+
 After one successful online load, allow the service worker to install and activate before testing offline. The worker precaches the entire build output: HTML, hashed JS/CSS, manifest, icons, character map, and character atlas. With the worker controlling the page, reload offline under the production path and complete the route. Same-origin static assets are served from the versioned shell cache; navigation is network-first and falls back to the cached app shell when offline. Runtime requests to other origins are not cached. There is no backend. Progress relies on browser localStorage and is not synchronized between devices.
 
 ## Updates
 
-The build versions its cache with app version 0.2.0. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
+The build versions its cache with app version 0.2.1. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
 
 ## Base path
 

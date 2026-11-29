@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician crossing the terraced Dye Steps district to reconnect its night delivery signal.
 
-**Version 0.2.0** is the first playable release: one complete handcrafted route, keyboard and touch controls, two relay checkpoints, three optional copper stamps, route clear, and installable offline play. The route remains completable without stamps.
+**Version 0.2.1** keeps the first playable route and adds iPhone/iPad-oriented Home Screen metadata, safe-area spacing, and touch controls on coarse-pointer devices at tablet widths. The route has keyboard and simultaneous touch controls, two relay checkpoints, three optional copper stamps, and offline play; it remains completable without stamps.
 
 ## Play
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Mobile play has simultaneous move and jump buttons. Touch a relay flag to set a checkpoint. Falling returns Enrique to the latest relay and clears unbanked stamps. Reach the signal exchange to clear the stage.
+Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. iPhone and iPad play has simultaneous move and jump buttons. Touch a relay flag to set a checkpoint. Falling returns Enrique to the latest relay and clears unbanked stamps. Reach the signal exchange to clear the stage. Progress is stored locally per browser and does not sync between devices.
 
 | Command                | Purpose                                                       |
 | ---------------------- | ------------------------------------------------------------- |
