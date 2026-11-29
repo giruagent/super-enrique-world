@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Super Enrique World",
+  "short_name": "Enrique World",
+  "description": "Carry the signal through Dye Steps in an original short-form platform adventure.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#181d24",
+  "theme_color": "#181d24",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

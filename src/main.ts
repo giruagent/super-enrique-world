@@ -1,23 +1,15 @@
 import { version } from "../package.json";
 import "./style.css";
+import { startGame } from "./game/app.ts";
 
-const versionLabel = document.getElementById("version");
-const previewParent = document.getElementById("preview-canvas");
-const previewStatus = document.getElementById("preview-status");
+document.querySelector<HTMLElement>("#version")!.textContent =
+  `Version ${version}`;
+startGame(version);
 
-if (versionLabel) {
-  versionLabel.textContent = `Version ${version}`;
-  versionLabel.hidden = false;
-}
-
-if (previewParent && previewStatus) {
-  const updateStatus = (message: string) => {
-    previewStatus.textContent = message;
-    previewStatus.hidden = message === "";
-  };
-
-  updateStatus("Loading Enrique…");
-  void import("./game/create-game.ts")
-    .then(({ createGame }) => createGame(previewParent, updateStatus))
-    .catch(() => updateStatus("Enrique preview is unavailable."));
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
+      scope: import.meta.env.BASE_URL,
+    });
+  });
 }
