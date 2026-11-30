@@ -107,8 +107,15 @@ export const getIdleFrame = (mapText: string | undefined, size: AtlasSize) => {
 export function getSpriteDestination(
   footX: number,
   footY: number,
+  facingLeft = false,
 ): [number, number, number, number] {
   const width = 26;
   const height = 32;
-  return [footX - width / 2, footY - height * (232 / 256), width, height];
+  const anchorX = facingLeft ? 256 - 128 : 128;
+  return [
+    footX - width * (anchorX / 256),
+    footY - height * (232 / 256),
+    width,
+    height,
+  ];
 }

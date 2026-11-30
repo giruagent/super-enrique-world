@@ -752,15 +752,16 @@ export function startGame(version: string) {
         Math.floor(elapsed * animation.fps) % animation.frames.length
       ];
     if (atlas && rect) {
-      context.save();
-      if (facingLeft) {
-        context.translate(x + PLAYER.width, 0);
-        context.scale(-1, 1);
-      }
       const destination = getSpriteDestination(
         x + PLAYER.width / 2,
         y + PLAYER.height,
+        facingLeft,
       );
+      context.save();
+      if (facingLeft) {
+        context.translate(destination[0] * 2 + destination[2], 0);
+        context.scale(-1, 1);
+      }
       context.drawImage(atlas, rect.x, rect.y, rect.w, rect.h, ...destination);
       context.restore();
     } else {

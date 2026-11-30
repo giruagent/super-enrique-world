@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import upstreamMap from "../public/character/sprite_map.json" with { type: "json" };
-import { ATLAS_FILE, getIdleFrame } from "../src/game/assets/enrique.ts";
+import {
+  ATLAS_FILE,
+  getIdleFrame,
+  getSpriteDestination,
+} from "../src/game/assets/enrique.ts";
 
 const atlasSize = { width: 1280, height: 1280 };
 const upstreamMapText = JSON.stringify(upstreamMap);
@@ -55,4 +59,13 @@ test("rejects an idle rectangle outside the atlas", () => {
   map.frames.idle_00.rects[ATLAS_FILE].x = atlasSize.width;
 
   assert.equal(getIdleFrame(JSON.stringify(map), atlasSize), undefined);
+});
+
+test("left and right facing sprites keep the same logical foot anchor", () => {
+  for (const facingLeft of [false, true]) {
+    const [x, y, width, height] = getSpriteDestination(43, 230, facingLeft);
+    const anchorX = facingLeft ? 256 - 128 : 128;
+    assert.equal(x + (width * anchorX) / 256, 43);
+    assert.ok(Math.abs(y + (height * 232) / 256 - 230) < 1e-9);
+  }
 });
