@@ -4,18 +4,21 @@
 
 The app is a static TypeScript/Vite PWA. A custom Canvas 2D renderer draws the 480×270 logical route; DOM elements own the accessible route menu, pause/clear screens, touch controls, and live status. The production build uses the GitHub Pages base path /super-enrique-world/; local development serves at /.
 
-| Module                     | Responsibility                                                                                                          |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| src/main.ts                | Version label, app startup, and production worker registration.                                                         |
-| src/game/app.ts            | Data-driven Canvas renderer, responsive camera, keyboard and multi-pointer adapters, campaign scenes, and DOM feedback. |
-| src/game/model.ts          | Shared typed level data, Dye Steps, bounds validation, movement, checkpoint, pickup, retry, and clear rules.            |
-| src/game/levels/index.ts   | Counterweight Yard and Roofline Exchange data, typed route catalog, and sequential unlock rules.                        |
-| src/game/assets/enrique.ts | Validates atlas rectangles and reads named animations from the unmodified map.                                          |
-| src/game/encounters.ts     | Deterministic patrols, contact classification, and stomp bounce.                                                        |
-| src/game/audio.ts          | Gesture-activated Web Audio, score sequencing, effects, and independent mute preference.                                |
-| src/game/workshop-art.ts   | District skyline, deck treatments, enemy sprites, and pickup glyphs.                                                    |
-| src/game/progress.ts       | Versioned localStorage adapter. Unavailable storage never prevents play.                                                |
-| vite.config.ts             | Sets the output base and generates a versioned service worker containing the complete built asset list.                 |
+| Module                       | Responsibility                                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| src/main.ts                  | Version label, app startup, and production worker registration.                                                         |
+| src/game/app.ts              | Data-driven Canvas renderer, responsive camera, keyboard and multi-pointer adapters, campaign scenes, and DOM feedback. |
+| src/game/model.ts            | Shared level types, bounds validation, movement, and progress rules.                                                    |
+| src/game/levels/index.ts     | District catalog and sequential unlock rules.                                                                           |
+| src/game/assets/enrique.ts   | Validates atlas rectangles and reads named animations from the unmodified map.                                          |
+| src/game/levels/dye-steps.ts | Authored Dye Steps geometry, patrols, props, and pickups.                                                               |
+| src/game/run.ts              | Fixed-step attempt state, retries, and events consumed by the browser UI.                                               |
+| src/game/dye-art.ts          | Dye Steps loom façades, masonry, awnings, and stitched cloth decks.                                                     |
+| src/game/encounters.ts       | Deterministic patrols, contact classification, and stomp bounce.                                                        |
+| src/game/audio.ts            | Gesture-activated Web Audio, score sequencing, effects, and independent mute preference.                                |
+| src/game/workshop-art.ts     | District skyline, deck treatments, enemy sprites, and pickup glyphs.                                                    |
+| src/game/progress.ts         | Versioned localStorage adapter. Unavailable storage never prevents play.                                                |
+| vite.config.ts               | Sets the output base and generates a versioned service worker containing the complete built asset list.                 |
 
 Fullscreen targets `.game-column`, which contains its heading and toggle, playfield, touch controls, and live status. Native standard and WebKit APIs are supported where available. The fallback fixes this wrapper over the viewport, hides page scrolling, and fills the viewport with the playfield. Fullscreen uses a uniform cover scale and derives a logical viewport from the canvas CSS size: portrait shows at least 176 logical units of horizontal space while keeping the world floor anchored, and wide landscape crops excess sky. Normal play remains 480×270. Gesture suppression is limited to game interaction surfaces so page zoom remains available elsewhere.
 
@@ -31,4 +34,4 @@ Progress stores completed route IDs and banked stamp IDs under the unchanged `su
 
 Node's test runner covers asset selection, route data and global IDs, sequential unlocking, geometry, deterministic zero-stamp completion, capped movement and jump release, checkpoint/death and pickup reset, and progress read/write failure handling. Run `npm ci`, `npm run check`, and `npm run build`. Serve the build at the Pages subpath and exercise each route, keyboard/touch input, checkpoint fall, route selection and clear actions, worker control, and offline reload. See the PWA/deployment runbook.
 
-Route definitions are hand-authored data. Validate new geometry and encounter placements alongside the simulation tests. Canvas owns visual rendering. The DOM owns controls, status, labels, and focus. The next architecture milestone moves encounter outcomes and checkpoint events into the same deterministic step as player motion.
+Route definitions are hand-authored data. Validate new geometry and encounter placements alongside the simulation tests. Canvas owns visual rendering. The DOM owns controls, status, labels, and focus. Production and campaign replay tests call the same deterministic attempt step. Only the browser adapter plays cues, updates focus, saves a clear, and draws the scene.

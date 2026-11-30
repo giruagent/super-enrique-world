@@ -18,17 +18,17 @@ The first upgrade adds buffered jumps, a short ledge grace period, stable relay 
 
 **Milestone gate.** Verify patrol and collision rules, optional progression, touch input, pause and restart, worker-controlled offline play, and sound in the production build. Record hardware gaps explicitly.
 
-## 0.5 · One finished showcase route
+## 0.5.0 · Dye Steps showcase
 
-Rework Dye Steps as three distinct beats. Teach stomping in a safe opening, combine winders with ledge timing after the first relay, and make the finale a short test of mechanics already introduced. Give the optional stamp route a readable entrance, a distinct risk, and an obvious return to the main path. Use route-specific geometry and adjust repeated terrace spacing based on recorded playtests.
+Dye Steps now opens with a wide loading deck and its first winder, offers an optional upper cloth walk after the first relay, and ends with a short combination of patrols and gap timing. It has original loom façades and stitched decks, a longer score, and the same saved route and stamp IDs.
 
-Create an original tile kit with cloth awnings, workshop façades, copper housings, terrain edges, and animated relay lighting. Commission or compose a longer musical arrangement with a restrained mix, recognizable action cues, and a clear finish sting. Keep the existing Canvas/Vite stack while extracting a deterministic encounter-and-run step and an environment renderer.
+The fixed-step attempt model now drives both production play and automated campaign replays. Solid decks block side entry, Enrique’s visible feet align with the collision floor, and touch players can slide a thumb between directions. Replays cover every route with enemies active and zero stamps, power-ups, or retries. An additional replay collects all three Dye Steps stamps.
 
-**Milestone gate.** Watch at least three first-time players complete the route on physical iPhone or iPad without coaching. Record where they miss jumps, misread an enemy, or lose sight of the landing. Aim for a visible landing zone before committing to each mandatory jump and a meaningful encounter or change of rhythm in each route segment. Verify reduced-motion play and offline restart.
+**Next milestone gate.** Watch at least three first-time players complete Dye Steps on physical iPhone or iPad without coaching. Record the location and conditions of each missed input, hard-to-read encounter, or hidden landing. Test Safari and Home Screen mode with simultaneous touches, rotation, and offline restart before using Dye Steps as the template for the Yard.
 
 ## 0.6 · District identity and replay
 
-Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Add a campaign overview that shows completed routes and banked stamps without gating the ending behind collection.
+Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Add a campaign overview that shows completed routes and banked stamps without gating the ending behind collection.
 
 **Milestone gate.** Verify a legal no-power-up, zero-stamp clear on every route with enemies active. Playtest optional routes for readability and rewarding detours. Confirm that pre-0.4.0 saves still unlock the same routes and retain all banked stamps.
 

@@ -872,12 +872,14 @@ body.fullscreen-active {
   visibility: hidden;
 }
 
-.touch-controls button:active {
+.touch-controls button:active,
+.touch-controls button.held {
   background: #594457;
   box-shadow: inset 0 3px 0 #0004;
 }
 
-.touch-controls .jump-button:active {
+.touch-controls .jump-button:active,
+.touch-controls .jump-button.held {
   color: #261c27;
   background: #f9d996;
 }

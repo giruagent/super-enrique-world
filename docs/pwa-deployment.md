@@ -35,6 +35,10 @@ npm run preview -- --host 127.0.0.1
 
 Open http://127.0.0.1:4173/super-enrique-world/. In browser devtools, verify the manifest and character requests use that prefix, the worker scope is /super-enrique-world/, the page becomes worker-controlled after activation, and no external request is needed for an offline run. For a cold offline reload, first load online, wait for navigator.serviceWorker.controller, switch the browser context offline, then reload.
 
+## Version 0.5.0 verification
+
+The production build cleared the full campaign in WebKit and Chromium using keyboard input and a controlled 60 Hz simulation clock. WebKit emulation also covered iPhone and iPad viewport sizes in both orientations, a direction slide with a second jump pointer held, native Space activation of Pause, pause/resume, and offline reload with the worker in control. Music scheduled notes offline. The physical-device gate remains open for Safari and the Home Screen app.
+
 ## Version 0.4.0 verification
 
 Production browser runs on the Pages subpath cleared all three districts with enemies active and zero stamps or retries in WebKit and Chromium. The WebKit run also exercised iPhone and iPad viewport sizes in both orientations, simulated simultaneous touch pointers, checked shield absorption and pause/resume, and reloaded with the service worker in control and the network disabled. Game audio scheduled notes offline and the sound preference survived reload. Physical Safari and Home Screen audio, gestures, and interruption recovery remain release checks.

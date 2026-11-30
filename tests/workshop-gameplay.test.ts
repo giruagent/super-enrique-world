@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getSpriteDestination } from "../src/game/assets/enrique.ts";
+import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   enemyBounds,
   enemyContact,
@@ -8,8 +10,8 @@ import {
   type Enemy,
 } from "../src/game/encounters.ts";
 import { InputController } from "../src/game/input.ts";
+import { DYE_STEPS } from "../src/game/levels/dye-steps.ts";
 import {
-  DYE_STEPS,
   PLAYER,
   activateCheckpoint,
   makeRun,
@@ -33,7 +35,7 @@ const playerAt = (x: number, y: number): MotionState => ({
 test("a quick touch tap survives between simulation ticks and consumes exactly once", () => {
   const input = new InputController();
   input.pressPointer("jump", 4);
-  input.releasePointer("jump", 4);
+  input.releasePointer(4);
   const tap = input.consume();
   assert.equal(tap.jump, false);
   assert.equal(tap.jumpPressed, true);
@@ -143,4 +145,72 @@ test("power-up contact and patrol validation use gameplay bounds", () => {
     validateLevel(invalid).some((error) => error.includes("Enemy patrol")),
   );
   assert.ok(validateLevel(invalid).some((error) => error.includes("Power-up")));
+});
+
+test("a cancelled pointer drops its queued jump, while capture loss after a tap does not", () => {
+  const input = new InputController();
+  input.pressPointer("jump", 7);
+  input.releasePointer(7, true);
+  assert.equal(input.consume().jumpPressed, false);
+  input.pressPointer("jump", 8);
+  input.releasePointer(8);
+  input.releasePointer(8, true);
+  assert.equal(input.consume().jumpPressed, true);
+});
+
+test("a direction pointer can cross between buttons without clearing a second thumb", () => {
+  const input = new InputController();
+  input.pressPointer("left", 3);
+  input.pressPointer("jump", 4);
+  input.moveDirectionPointer(3, null);
+  assert.deepEqual(input.read(), { left: false, right: false, jump: true });
+  input.moveDirectionPointer(3, "right");
+  assert.deepEqual(input.read(), { left: false, right: true, jump: true });
+  input.releasePointer(3);
+  input.moveDirectionPointer(3, "left");
+  assert.deepEqual(input.read(), { left: false, right: false, jump: true });
+});
+
+test("deck faces stop horizontal entry while upper cloth platforms allow rising through", () => {
+  const firstRaised = DYE_STEPS.platforms[1]!;
+  const deckFace = playerAt(
+    firstRaised.x - PLAYER.width - 1,
+    firstRaised.y + 5,
+  );
+  const right = { ...idle, right: true };
+  const blocked = stepPlayer(deckFace, right, 1 / 60, DYE_STEPS);
+  assert.equal(blocked.x + PLAYER.width, firstRaised.x);
+  assert.equal(blocked.vx, 0);
+
+  const cloth = DYE_STEPS.platforms.find((platform) => !platform.solid)!;
+  const rising = { ...playerAt(cloth.x + 12, cloth.y + 1), vy: -235 };
+  const through = stepPlayer(rising, idle, 1 / 60, DYE_STEPS);
+  assert.ok(through.y < cloth.y && through.vy < 0);
+});
+
+test("the sprite foot anchor meets the collision floor", () => {
+  const [x, y, width, height] = getSpriteDestination(43, 230);
+  assert.equal(x + width / 2, 43);
+  assert.equal(y + height * (232 / 256), 230);
+});
+
+test("a fall retries at the activated relay and resets the encounter and loose stamps", () => {
+  const checkpoint = DYE_STEPS.checkpoints[0]!;
+  const attempt = makeAttempt(
+    DYE_STEPS,
+    activateCheckpoint(makeRun(DYE_STEPS), checkpoint),
+  );
+  attempt.run.collected.add(DYE_STEPS.stamps[0]!.id);
+  attempt.time = 8;
+  attempt.guard = true;
+  attempt.player.y = 300;
+  const result = stepRun(attempt, DYE_STEPS, idle, 1 / 60);
+  assert.deepEqual(result.events, [{ kind: "retry" }]);
+  assert.equal(result.attempt.player.x, checkpoint.x);
+  assert.equal(result.attempt.player.y + PLAYER.height, checkpoint.y);
+  assert.equal(result.attempt.time, 0);
+  assert.equal(result.attempt.guard, false);
+  assert.equal(result.attempt.run.collected.size, 0);
+  assert.equal(result.attempt.run.deaths, 1);
+  assert.equal(attempt.run.collected.size, 1);
 });

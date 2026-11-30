@@ -83,7 +83,10 @@ export function getAnimation(
       return undefined;
     return {
       frames: frames.filter((frame): frame is FrameRect => Boolean(frame)),
-      fps: animation.fps ?? 8,
+      fps:
+        animation.fps && animation.fps > 0 && Number.isFinite(animation.fps)
+          ? animation.fps
+          : 8,
     };
   } catch {
     return undefined;
@@ -100,3 +103,12 @@ export const getIdleFrame = (mapText: string | undefined, size: AtlasSize) => {
   }
   return getFrame(mapText, size, frameId);
 };
+
+export function getSpriteDestination(
+  footX: number,
+  footY: number,
+): [number, number, number, number] {
+  const width = 26;
+  const height = 32;
+  return [footX - width / 2, footY - height * (232 / 256), width, height];
+}

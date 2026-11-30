@@ -1,7 +1,7 @@
+import { DYE_STEPS } from "../src/game/levels/dye-steps.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DYE_STEPS,
   PLAYER,
   activateCheckpoint,
   clearRun,
@@ -93,7 +93,7 @@ test("input clears every held source and preserves simultaneous multi-touch acti
   controls.pressPointer("jump", 12);
   controls.setKeyboard("left", true);
   assert.deepEqual(controls.read(), { left: true, right: true, jump: true });
-  controls.releasePointer("right", 11);
+  controls.releasePointer(11);
   assert.deepEqual(controls.read(), { left: true, right: false, jump: true });
   controls.clear();
   assert.deepEqual(controls.read(), { left: false, right: false, jump: false });

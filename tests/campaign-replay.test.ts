@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { LEVELS } from "../src/game/levels/index.ts";
+import { type Level } from "../src/game/model.ts";
+import { makeAttempt, stepRun } from "../src/game/run.ts";
+
+// Hold right throughout. Alternate frames of running and holding jump.
+const mainRoutes = [
+  [
+    16, 8, 44, 4, 92, 4, 116, 8, 184, 4, 60, 4, 28, 4, 72, 4, 116, 8, 44, 4, 20,
+    4, 32, 4, 108,
+  ],
+  [
+    116, 8, 84, 12, 40, 8, 36, 8, 92, 4, 96, 4, 52, 8, 136, 8, 60, 12, 60, 4,
+    100, 4, 36, 4, 84,
+  ],
+  [
+    36, 8, 60, 8, 132, 8, 56, 4, 64, 4, 156, 8, 56, 12, 64, 8, 20, 8, 56, 12,
+    36, 4, 112, 4, 44, 4, 92,
+  ],
+];
+const dyeStepsStampRoute = [
+  100, 12, 52, 4, 116, 8, 40, 8, 28, 8, 44, 4, 108, 8, 108, 4, 116, 8, 40, 8,
+  56, 4, 108,
+];
+
+function replay(level: Level, segments: readonly number[]) {
+  let attempt = makeAttempt(level);
+  for (const [segment, frames] of segments.entries()) {
+    const input = { left: false, right: true, jump: segment % 2 === 1 };
+    for (let frame = 0; frame < frames; frame++) {
+      const result = stepRun(attempt, level, input, 1 / 60);
+      attempt = result.attempt;
+      if (result.events.some(({ kind }) => kind === "clear")) return attempt;
+    }
+  }
+  assert.fail(`${level.id} replay did not reach the exchange`);
+}
+
+for (const [index, level] of LEVELS.entries()) {
+  test(`${level.title} clears with live enemies and no stamps, power-ups, or retries`, () => {
+    const attempt = replay(level, mainRoutes[index]!);
+    assert.equal(attempt.run.deaths, 0);
+    assert.equal(attempt.run.collected.size, 0);
+    assert.equal(attempt.taken.size, 0);
+  });
+}
+
+test("the Dye Steps cloth walk rejoins the exit path with all three legacy stamp IDs", () => {
+  const attempt = replay(LEVELS[0]!, dyeStepsStampRoute);
+  assert.deepEqual(
+    [...attempt.run.collected],
+    ["stamp-1", "stamp-2", "stamp-3"],
+  );
+  assert.equal(attempt.run.deaths, 0);
+});

@@ -18,3 +18,7 @@ The two PWA PNG icons in `public/icons/` were created for this project by compos
 ## Workshop upgrade (0.4.0)
 
 The skyline, deck detailing, winder and latch drone sprites, and pickup glyphs in `src/game/workshop-art.ts` were designed for this repository with Canvas primitives. The three district scores and action cues in `src/game/audio.ts` are original instrumental compositions synthesized with browser oscillators. The art and audio were produced for this project at the project owner’s request. They use no sampled audio, third-party artwork, or external runtime asset services. The supplied character atlas and map retain the attribution and reuse permission above.
+
+## Dye Steps showcase (0.5.0)
+
+The loom façades, awnings, masonry, and stitched walkway treatments in `src/game/dye-art.ts` are original Canvas artwork for this project. The longer Dye Steps arrangement and expanded completion sting in `src/game/audio.ts` use original synthesized notes. The supplied character atlas and map retain their original bytes and documented reuse permission.

@@ -68,7 +68,13 @@
               >
             </button>
           </div>
-          <div class="game-frame">
+          <div
+            class="game-frame"
+            id="playfield"
+            role="group"
+            aria-label="Playfield"
+            tabindex="-1"
+          >
             <canvas id="game-canvas" aria-hidden="true"></canvas>
             <section
               id="screen-menu"
@@ -94,9 +100,8 @@
                   </option>
                 </select>
                 <p id="menu-intro">
-                  Cross the cloth terraces, light the relay posts, and reach the
-                  exchange. Copper stamps are yours to find, but the route is
-                  open without them.
+                  Try a stomp on the loading deck. Follow the copper landing
+                  marks or take the higher cloth walk for stamps.
                 </p>
                 <div class="key-hint">
                   <span>← → / A D</span> move <span>SPACE / Z</span> jump

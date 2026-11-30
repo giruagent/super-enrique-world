@@ -1,6 +1,12 @@
 import type { Enemy, PowerUp } from "./encounters.ts";
 
-export type Platform = { x: number; y: number; w: number; h: number };
+export type Platform = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  solid?: boolean;
+};
 export type Pickup = { id: string; x: number; y: number };
 export type Checkpoint = { id: string; x: number; y: number };
 export type LevelPalette = {
@@ -22,7 +28,7 @@ export type LevelPalette = {
   stamp: string;
 };
 export type SceneryShape = {
-  kind: "circle" | "rect" | "line";
+  kind: "circle" | "rect" | "line" | "loom";
   x: number;
   y: number;
   w: number;
@@ -58,102 +64,6 @@ export function rectanglesOverlap(first: Rectangle, second: Rectangle) {
     first.y + first.h > second.y
   );
 }
-
-export const DYE_STEPS: Level = {
-  id: "dye-steps",
-  title: "Dye Steps",
-  intro:
-    "Cross the cloth terraces and jump on winders. A relay shield can absorb one hit. Copper stamps are optional.",
-  palette: {
-    skyTop: "#202d3b",
-    skyMiddle: "#46505a",
-    skyBottom: "#c17c4b",
-    sun: "#f1c884",
-    ridges: ["#36414b", "#303940", "#292f34"],
-    platform: "#383a3b",
-    platformTop: "#72705e",
-    platformMark: "#b1a17c",
-    platformSeam: "#474748",
-    cloth: "#41415d",
-    clothShadow: "#77718a",
-    hazard: "#d4834a",
-    checkpoint: "#efc776",
-    exit: "#e7c77b",
-    exitWindow: "#507569",
-    stamp: "#e5a85d",
-  },
-  scenery: [
-    {
-      kind: "circle",
-      x: 376,
-      y: 48,
-      w: 36,
-      h: 36,
-      color: "#f1c884",
-      parallax: 0.08,
-    },
-    {
-      kind: "line",
-      x: 80,
-      y: 113,
-      w: 42,
-      h: 12,
-      color: "#c17c4b",
-      parallax: 0.2,
-    },
-    {
-      kind: "line",
-      x: 250,
-      y: 132,
-      w: 34,
-      h: 10,
-      color: "#d4834a",
-      parallax: 0.34,
-    },
-  ],
-  width: 2240,
-  spawn: { x: 36, y: 204 },
-  platforms: [
-    { x: 0, y: 230, w: 280, h: 40 },
-    { x: 330, y: 210, w: 180, h: 60 },
-    { x: 565, y: 185, w: 175, h: 85 },
-    { x: 790, y: 220, w: 280, h: 50 },
-    { x: 1120, y: 192, w: 175, h: 78 },
-    { x: 1350, y: 164, w: 155, h: 106 },
-    { x: 1560, y: 210, w: 220, h: 60 },
-    { x: 1830, y: 185, w: 160, h: 85 },
-    { x: 2040, y: 220, w: 200, h: 50 },
-    { x: 395, y: 180, w: 82, h: 12 },
-    { x: 1180, y: 162, w: 72, h: 12 },
-    { x: 1630, y: 180, w: 86, h: 12 },
-  ],
-  hazards: [
-    { x: 280, w: 50 },
-    { x: 510, w: 55 },
-    { x: 740, w: 50 },
-    { x: 1070, w: 50 },
-    { x: 1295, w: 55 },
-    { x: 1505, w: 55 },
-    { x: 1780, w: 50 },
-    { x: 1990, w: 50 },
-  ],
-  checkpoints: [
-    { id: "relay-1", x: 850, y: 220 },
-    { id: "relay-2", x: 1605, y: 210 },
-  ],
-  stamps: [
-    { id: "stamp-1", x: 438, y: 156 },
-    { id: "stamp-2", x: 1216, y: 138 },
-    { id: "stamp-3", x: 1673, y: 156 },
-  ],
-  enemies: [
-    { kind: "winder", x: 170, y: 230, range: 37 },
-    { kind: "winder", x: 976, y: 220, range: 38 },
-    { kind: "winder", x: 1910, y: 185, range: 27 },
-  ],
-  powerUps: [{ kind: "guard", x: 108, y: 214 }],
-  exit: { x: 2168, y: 164, w: 34, h: 56 },
-};
 
 export function validateLevel(level: Level): string[] {
   const errors: string[] = [];
@@ -212,7 +122,7 @@ export function validateLevel(level: Level): string[] {
       shape.w <= 0 ||
       shape.h <= 0 ||
       !shape.color ||
-      !["circle", "rect", "line"].includes(shape.kind)
+      !["circle", "rect", "line", "loom"].includes(shape.kind)
     ) {
       errors.push("Scenery geometry is invalid.");
       break;
@@ -369,6 +279,27 @@ export function stepPlayer(
   const previousBottom = state.y + PLAYER.height;
   const next = stepMotion(state, input, dt, springActive);
   next.x = Math.max(0, Math.min(level.width - PLAYER.width, next.x));
+  for (const platform of level.platforms) {
+    if (
+      !platform.solid ||
+      Math.min(previousBottom, next.y + PLAYER.height) <= platform.y ||
+      Math.max(state.y, next.y) >= platform.y + platform.h
+    )
+      continue;
+    if (
+      state.x + PLAYER.width <= platform.x &&
+      next.x + PLAYER.width > platform.x
+    ) {
+      next.x = platform.x - PLAYER.width;
+      next.vx = 0;
+    } else if (
+      state.x >= platform.x + platform.w &&
+      next.x < platform.x + platform.w
+    ) {
+      next.x = platform.x + platform.w;
+      next.vx = 0;
+    }
+  }
   for (const platform of level.platforms) {
     const bottom = next.y + PLAYER.height;
     if (

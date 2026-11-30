@@ -1,4 +1,5 @@
-import { DYE_STEPS, type Level } from "../model.ts";
+import type { Level } from "../model.ts";
+import { DYE_STEPS } from "./dye-steps.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -64,14 +65,14 @@ const COUNTERWEIGHT_YARD: Level = {
     },
   ],
   platforms: [
-    { x: 0, y: 230, w: 260, h: 40 },
-    { x: 320, y: 210, w: 220, h: 60 },
-    { x: 600, y: 185, w: 220, h: 85 },
-    { x: 880, y: 215, w: 250, h: 55 },
-    { x: 1190, y: 190, w: 220, h: 80 },
-    { x: 1470, y: 165, w: 220, h: 105 },
-    { x: 1750, y: 205, w: 220, h: 65 },
-    { x: 2030, y: 220, w: 210, h: 50 },
+    { x: 0, y: 230, w: 260, h: 40, solid: true },
+    { x: 320, y: 210, w: 220, h: 60, solid: true },
+    { x: 600, y: 185, w: 220, h: 85, solid: true },
+    { x: 880, y: 215, w: 250, h: 55, solid: true },
+    { x: 1190, y: 190, w: 220, h: 80, solid: true },
+    { x: 1470, y: 165, w: 220, h: 105, solid: true },
+    { x: 1750, y: 205, w: 220, h: 65, solid: true },
+    { x: 2030, y: 220, w: 210, h: 50, solid: true },
     { x: 365, y: 180, w: 84, h: 12 },
     { x: 674, y: 124, w: 64, h: 12 },
     { x: 771, y: 148, w: 38, h: 12 },
@@ -188,14 +189,14 @@ const ROOFLINE_EXCHANGE: Level = {
     },
   ],
   platforms: [
-    { x: 0, y: 230, w: 230, h: 40 },
-    { x: 290, y: 210, w: 220, h: 60 },
-    { x: 565, y: 175, w: 205, h: 95 },
-    { x: 830, y: 215, w: 250, h: 55 },
-    { x: 1140, y: 190, w: 220, h: 80 },
-    { x: 1420, y: 158, w: 230, h: 112 },
-    { x: 1720, y: 205, w: 235, h: 65 },
-    { x: 2025, y: 220, w: 215, h: 50 },
+    { x: 0, y: 230, w: 230, h: 40, solid: true },
+    { x: 290, y: 210, w: 220, h: 60, solid: true },
+    { x: 565, y: 175, w: 205, h: 95, solid: true },
+    { x: 830, y: 215, w: 250, h: 55, solid: true },
+    { x: 1140, y: 190, w: 220, h: 80, solid: true },
+    { x: 1420, y: 158, w: 230, h: 112, solid: true },
+    { x: 1720, y: 205, w: 235, h: 65, solid: true },
+    { x: 2025, y: 220, w: 215, h: 50, solid: true },
     { x: 330, y: 180, w: 78, h: 12 },
     { x: 890, y: 185, w: 86, h: 12 },
     { x: 1477, y: 89, w: 89, h: 12 },

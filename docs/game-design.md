@@ -4,11 +4,11 @@ Enrique is a relay technician crossing a hillside workshop district built around
 
 ## Campaign
 
-| District           | Play                                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------------------- |
-| Dye Steps          | Learn variable-height jumps across cloth terraces. Pick up a relay shield before the first winder patrol. |
-| Counterweight Yard | Read dipping latch drones and use a spring coil to reach the optional upper service decks.                |
-| Roofline Exchange  | Read mixed patrols and choose between the main deck and a high detour toward the last stamp.              |
+| District           | Play                                                                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Dye Steps          | Practice stomping on the wide loading deck, take the optional upper cloth walk, and cross the final terraces to the exchange. |
+| Counterweight Yard | Read dipping latch drones and use a spring coil to reach the optional upper service decks.                                    |
+| Roofline Exchange  | Read mixed patrols and choose between the main deck and a high detour toward the last stamp.                                  |
 
 Dye Steps is available from the start. Each stored clear unlocks the next district. A copper stamp is an optional detour, and every route can be cleared without collecting stamps. Each route has two relays. Enrique must pass through a relay to activate it, and an earlier relay cannot replace a later one. Falls and enemy hits return Enrique to the latest relay and restore the enemies, power-ups, and loose stamps for the new attempt. Clearing a route banks its stamps and records completion when local storage is available.
 
@@ -30,6 +30,8 @@ Descend onto an enemy to stomp and bounce. Side and underside contact cause a hi
 | Pause or resume | P or Escape where fullscreen permits | Pause and Resume buttons                |
 | Sound           | Game sound button                    | Game sound button                       |
 
-Hold jump to rise higher. A jump just after stepping off a ledge is accepted for 100 ms. A jump pressed shortly before landing is buffered for up to 120 ms. Tap input is retained between simulation ticks. The 14×22 logical collision body is independent of the atlas frames.
+The Dye Steps opening puts a shield before a winder on a long, safe deck. After the first relay, the main route runs under a stitched cloth walk. The upper path climbs in steps, passes an optional stamp, then drops back to the main route. The finale combines a winder with now-familiar gap timing. Full-height decks stop side entry. Stitched upper platforms can be crossed from below and landed on from above.
+
+Hold jump to rise higher. Slide a direction thumb through the gap to switch direction while keeping the jump thumb held. A jump just after stepping off a ledge is accepted for 100 ms. A jump pressed shortly before landing is buffered for up to 120 ms. Tap input is retained between simulation ticks. The 14×22 logical collision body is independent of the atlas frames.
 
 Important state is visible without sound. The DOM owns controls, native route selection, focus, power status, and live announcements. Reduced motion removes camera easing, decorative parallax, and pickup bobbing. See the [roadmap](roadmap.md) for planned route redesigns, further art and music, and device release gates.

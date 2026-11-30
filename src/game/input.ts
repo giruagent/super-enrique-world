@@ -1,35 +1,43 @@
 import type { InputState } from "./model.ts";
 
 export type GameAction = "left" | "right" | "jump";
+export type Direction = Exclude<GameAction, "jump">;
 
 export class InputController {
   private readonly keyboard = new Map<string, GameAction>();
-  private jumpPressed = false;
-  private readonly pointers = new Map<GameAction, Set<number>>();
+  private readonly pointers = new Map<number, GameAction | null>();
+  private jumpPress: string | number | null = null;
 
   setKeyboard(action: GameAction, active: boolean, key: string = action) {
     if (active && !this.keyboard.has(key)) {
-      if (action === "jump" && !this.isActive(action)) this.jumpPressed = true;
+      if (action === "jump" && !this.isActive(action)) this.jumpPress = key;
       this.keyboard.set(key, action);
     } else if (!active) this.keyboard.delete(key);
   }
 
   pressPointer(action: GameAction, pointerId: number) {
-    if (action === "jump" && !this.isActive(action)) this.jumpPressed = true;
-    const active = this.pointers.get(action) ?? new Set<number>();
-    active.add(pointerId);
-    this.pointers.set(action, active);
+    if (action === "jump" && !this.isActive(action)) this.jumpPress = pointerId;
+    this.pointers.set(pointerId, action);
   }
 
-  releasePointer(action: GameAction, pointerId: number) {
-    const active = this.pointers.get(action);
-    active?.delete(pointerId);
-    if (active?.size === 0) this.pointers.delete(action);
+  moveDirectionPointer(pointerId: number, direction: Direction | null) {
+    const action = this.pointers.get(pointerId);
+    if (action !== undefined && action !== "jump") {
+      this.pointers.set(pointerId, direction);
+    }
+  }
+
+  releasePointer(pointerId: number, cancelled = false) {
+    const active = this.pointers.delete(pointerId);
+    if (cancelled && active && this.jumpPress === pointerId) {
+      this.jumpPress = null;
+    }
   }
 
   private isActive(action: GameAction) {
     for (const held of this.keyboard.values()) if (held === action) return true;
-    return (this.pointers.get(action)?.size ?? 0) > 0;
+    for (const held of this.pointers.values()) if (held === action) return true;
+    return false;
   }
 
   read(): InputState {
@@ -41,13 +49,13 @@ export class InputController {
   }
 
   consume(): InputState {
-    const input = { ...this.read(), jumpPressed: this.jumpPressed };
-    this.jumpPressed = false;
+    const input = { ...this.read(), jumpPressed: this.jumpPress !== null };
+    this.jumpPress = null;
     return input;
   }
 
   clear() {
-    this.jumpPressed = false;
+    this.jumpPress = null;
     this.keyboard.clear();
     this.pointers.clear();
   }

@@ -3,7 +3,12 @@ type Cue = "jump" | "stamp" | "relay" | "stomp" | "power" | "hit" | "clear";
 const melodies = [
   [
     76, 0, 79, 81, 79, 76, 74, 0, 72, 0, 76, 79, 81, 79, 76, 0, 77, 0, 81, 84,
-    81, 77, 76, 0, 74, 0, 77, 79, 76, 74, 72, 0,
+    81, 77, 76, 0, 74, 0, 77, 79, 76, 74, 72, 0, 84, 0, 83, 79, 81, 0, 76, 0,
+    77, 81, 84, 0, 86, 84, 81, 0, 79, 0, 76, 79, 83, 0, 81, 79, 77, 0, 74, 77,
+    79, 76, 74, 0, 72, 0, 76, 0, 79, 81, 84, 76, 77, 0, 81, 84, 88, 84, 81, 0,
+    83, 0, 79, 0, 76, 79, 83, 0, 86, 0, 83, 81, 79, 77, 74, 0, 76, 0, 79, 84,
+    81, 79, 76, 0, 72, 76, 79, 81, 84, 81, 79, 0, 77, 81, 84, 0, 81, 77, 76, 74,
+    72, 0, 76, 0, 72, 0, 0, 0,
   ],
   [
     69, 0, 72, 0, 76, 72, 79, 0, 74, 0, 77, 0, 81, 77, 76, 0, 72, 0, 76, 79, 84,
@@ -15,7 +20,7 @@ const melodies = [
   ],
 ] as const;
 const bass = [
-  [48, 45, 53, 55],
+  [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
   [45, 50, 48, 43],
   [48, 53, 52, 55],
 ];
@@ -84,15 +89,20 @@ export class GameAudio {
   }
 
   selectTrack(index: number) {
-    this.track = index;
+    this.track = melodies[index] ? index : 0;
     this.step = 0;
     this.nextNote = (this.context?.currentTime ?? 0) + 0.1;
   }
 
   private applyLevels() {
     if (this.music && this.effects) {
-      this.music.gain.value = this.playing && !this.muted ? 0.65 : 0;
-      this.effects.gain.value = this.muted ? 0 : 0.68;
+      const now = this.music.context.currentTime;
+      this.music.gain.setTargetAtTime(
+        this.playing && !this.muted ? 0.52 : 0,
+        now,
+        0.015,
+      );
+      this.effects.gain.setTargetAtTime(this.muted ? 0 : 0.68, now, 0.015);
     }
   }
 
@@ -179,8 +189,8 @@ export class GameAudio {
       this.note(
         this.effects!,
         pitch,
-        now + index * 0.048,
-        cue === "clear" ? 0.24 : 0.11,
+        now + index * (cue === "clear" ? 0.085 : 0.048),
+        cue === "clear" ? 0.34 : 0.11,
         0.13,
         "sine",
       ),
