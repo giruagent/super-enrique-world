@@ -46,7 +46,7 @@ const $ = <T extends HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 type Mode = "menu" | "playing" | "paused" | "clear";
 
-export function startGame(version: string) {
+export function startGame() {
   const canvas = $("#game-canvas") as HTMLCanvasElement;
   const playfield = $("#playfield");
   const context = canvas.getContext("2d")!;
@@ -132,17 +132,12 @@ export function startGame(version: string) {
     facingLeft = false;
     $("#district-title").textContent = level.title;
     document.title = `Super Enrique World — ${level.title}`;
-    $("#route-intro").textContent = level.intro;
-    $("#district-eyebrow").textContent =
-      `DISTRICT ${String(LEVELS.indexOf(level) + 1).padStart(2, "0")} · NIGHT ROUTE`;
     $("#game-layout").setAttribute(
       "aria-label",
       `${level.title} platform game`,
     );
-    $("#menu-title").textContent = level.title;
     $("#menu-intro").textContent = level.intro;
-    $("#clear-eyebrow").textContent =
-      `${level.title.toUpperCase()} · ROUTE RESTORED`;
+    $("#clear-eyebrow").textContent = level.title;
     $("#pause-summary").textContent = `${level.title} is holding the line.`;
     attempt = makeAttempt(level);
     updateRouteMenu();
@@ -176,7 +171,12 @@ export function startGame(version: string) {
     if (next === "playing") playfield.focus({ preventScroll: true });
     if (next === "paused") $("#resume-button").focus({ preventScroll: true });
     if (next === "menu") $("#start-button").focus({ preventScroll: true });
-    if (next === "clear") $("#again-button").focus({ preventScroll: true });
+    if (next === "clear") {
+      const nextRoute = $("#next-button");
+      (nextRoute.hidden ? $("#again-button") : nextRoute).focus({
+        preventScroll: true,
+      });
+    }
     if (next === "paused" && previous === "playing") {
       live.textContent = "Game paused.";
     } else if (next === "playing" && previous === "paused") {
@@ -295,7 +295,6 @@ export function startGame(version: string) {
   document.addEventListener("webkitfullscreenerror", onFullscreenError);
   updateFullscreenButton();
 
-  $("#version").textContent = `VERSION ${version}`;
   startButton.addEventListener("click", resetRoute);
   routeSelect.addEventListener("change", () => selectRoute(routeSelect.value));
   $("#resume-button").addEventListener("click", () => setMode("playing"));
@@ -414,24 +413,16 @@ export function startGame(version: string) {
     ) {
       return;
     }
-    const nextFullscreenMode =
-      gameColumn.classList.contains("fullscreen-mode") ||
-      getFullscreenElement(document) === gameColumn;
-    const nextViewport = getViewport(
-      rect.width,
-      rect.height,
-      nextFullscreenMode,
-    );
+    const nextViewport = getViewport(rect.width, rect.height, true);
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     viewport = nextViewport;
     cameraX = cameraTarget();
   }
-  const gameFrame = canvas.parentElement;
-  if (gameFrame && typeof ResizeObserver !== "undefined") {
+  if (typeof ResizeObserver !== "undefined") {
     const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(gameFrame);
+    resizeObserver.observe(canvas);
   }
   resize();
 

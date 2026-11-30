@@ -1,10 +1,7 @@
-import { version } from "../package.json";
 import "./style.css";
 import { startGame } from "./game/app.ts";
 
-document.querySelector<HTMLElement>("#version")!.textContent =
-  `Version ${version}`;
-startGame(version);
+startGame();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {

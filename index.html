@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#181d24" />
+    <meta name="theme-color" content="#100f1e" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Enrique World" />
     <meta
@@ -24,13 +24,6 @@
   </head>
   <body>
     <main class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="./" aria-label="Super Enrique World home"
-          ><span class="brand-mark">SE</span
-          ><span>Super Enrique <b>World</b></span></a
-        >
-        <p id="version" class="version"></p>
-      </header>
       <section
         id="game-layout"
         class="game-layout"
@@ -38,15 +31,7 @@
       >
         <div class="game-column">
           <div class="game-heading">
-            <div>
-              <p id="district-eyebrow" class="eyebrow">
-                DISTRICT 01 · NIGHT ROUTE
-              </p>
-              <h1 id="district-title">Dye Steps</h1>
-            </div>
-            <p id="route-intro" class="route-note">
-              Reconnect the relay line before the last delivery.
-            </p>
+            <span id="district-title" class="district-title">Dye Steps</span>
             <button
               id="sound-button"
               type="button"
@@ -82,33 +67,38 @@
               aria-labelledby="menu-title"
             >
               <div class="panel menu-panel">
-                <h2 id="menu-title">Dye Steps</h2>
-                <label class="route-select-label" for="route-select"
-                  >Campaign route</label
-                >
-                <select
-                  id="route-select"
-                  class="route-select"
-                  aria-describedby="menu-intro"
-                >
-                  <option value="dye-steps">Dye Steps</option>
-                  <option value="counterweight-yard" disabled>
-                    Counterweight Yard · Locked
-                  </option>
-                  <option value="roofline-exchange" disabled>
-                    Roofline Exchange · Locked
-                  </option>
-                </select>
-                <p id="menu-intro">
-                  Try a stomp on the loading deck. Follow the copper landing
-                  marks or take the higher cloth walk for stamps.
-                </p>
-                <div class="key-hint">
-                  <span>← → / A D</span> move <span>SPACE / Z</span> jump
+                <div class="title-art" aria-hidden="true"></div>
+                <div class="title-content">
+                  <h1 id="menu-title">
+                    <span>Super</span> Enrique <strong>World</strong>
+                  </h1>
+                  <label class="route-select-label" for="route-select"
+                    >Campaign route</label
+                  >
+                  <select
+                    id="route-select"
+                    class="route-select"
+                    aria-describedby="menu-intro"
+                  >
+                    <option value="dye-steps">Dye Steps</option>
+                    <option value="counterweight-yard" disabled>
+                      Counterweight Yard · Locked
+                    </option>
+                    <option value="roofline-exchange" disabled>
+                      Roofline Exchange · Locked
+                    </option>
+                  </select>
+                  <p id="menu-intro">
+                    Try a stomp on the loading deck. Follow the copper landing
+                    marks or take the higher cloth walk for stamps.
+                  </p>
+                  <button id="start-button" class="primary-button">
+                    <span aria-hidden="true">▶</span> Start route
+                  </button>
+                  <p class="key-hint">
+                    ← → Move <span>Space Jump</span> <span>P Pause</span>
+                  </p>
                 </div>
-                <button id="start-button" class="primary-button">
-                  Start route <span aria-hidden="true">↗</span>
-                </button>
               </div>
             </section>
             <section
@@ -139,10 +129,8 @@
               aria-labelledby="clear-title"
             >
               <div class="panel">
-                <p id="clear-eyebrow" class="eyebrow">
-                  DYE STEPS · ROUTE RESTORED
-                </p>
-                <h2 id="clear-title">The lights are home.</h2>
+                <p id="clear-eyebrow" class="eyebrow">Dye Steps</p>
+                <h2 id="clear-title">Route cleared</h2>
                 <p id="clear-summary">You carried the signal through.</p>
                 <div class="panel-actions panel-actions-wrap">
                   <button id="again-button" class="primary-button">
@@ -172,7 +160,7 @@
                 class="pause-button"
                 aria-label="Pause game"
               >
-                Ⅱ
+                ❚❚
               </button>
             </div>
             <p id="game-message" hidden aria-hidden="true"></p>
@@ -191,30 +179,6 @@
             + Jump.
           </p>
         </div>
-        <aside class="route-card" aria-label="Route notes">
-          <p class="eyebrow">FIELD NOTES</p>
-          <h2>Read the cloth.</h2>
-          <p>
-            Jump onto winders and latch drones from above. A relay shield
-            absorbs one hit. A spring coil raises your jump for five seconds.
-          </p>
-          <div class="legend">
-            <p><span class="legend-platform">▰</span> Terrace</p>
-            <p><span class="legend-hazard">⌁</span> Open shaft</p>
-            <p><span class="legend-stamp">◇</span> Copper stamp</p>
-          </div>
-          <div class="checkpoint-note">
-            <span class="relay-icon">⌁</span
-            ><span
-              >Touch a relay post to save your place. A retry clears loose
-              stamps and resets enemies and power-ups.</span
-            >
-          </div>
-          <p class="controls-copy">
-            <b>Keyboard</b> Arrows or A / D to move · Space or Z to jump ·
-            Escape or P to pause.
-          </p>
-        </aside>
       </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
