@@ -253,6 +253,30 @@ canvas {
   display: flex;
   gap: 9px;
 }
+.panel-actions-wrap {
+  flex-wrap: wrap;
+}
+.route-select-label {
+  display: block;
+  margin: 0 0 6px;
+  color: #d2b990;
+  font-size: 11px;
+}
+.route-select {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 10px;
+  border: 1px solid #8d795b;
+  border-radius: 4px;
+  color: #f5ead8;
+  background: #20272c;
+  font: inherit;
+  font-size: 12px;
+}
+.route-select option:disabled {
+  color: #85867f;
+}
 .hud {
   position: absolute;
   z-index: 3;
@@ -598,9 +622,26 @@ footer {
   .screen .panel {
     padding: 10px 12px;
   }
+  .screen .menu-panel {
+    padding: 6px 10px;
+  }
+  .menu-panel > .eyebrow {
+    display: none;
+  }
   .screen .panel h2 {
     margin-bottom: 6px;
     font-size: 18px;
+  }
+  .screen .menu-panel h2 {
+    margin-bottom: 3px;
+    font-size: 16px;
+  }
+  .screen .menu-panel .route-select-label {
+    margin-bottom: 2px;
+    font-size: 10px;
+  }
+  .screen .menu-panel .route-select {
+    margin-bottom: 4px;
   }
   .screen .panel p:not(.eyebrow) {
     margin-bottom: 7px;

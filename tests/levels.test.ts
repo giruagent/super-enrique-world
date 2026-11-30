@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  LEVELS,
+  getNextLevel,
+  getUnlockPrerequisite,
+  isLevelUnlocked,
+} from "../src/game/levels/index.ts";
+import {
+  PLAYER,
+  playerTouchesExit,
+  stepPlayer,
+  validateLevel,
+} from "../src/game/model.ts";
+
+test("campaign lists the planned districts and unlocks them in order", () => {
+  assert.deepEqual(
+    LEVELS.map(({ id }) => id),
+    ["dye-steps", "counterweight-yard", "roofline-exchange"],
+  );
+  assert.equal(isLevelUnlocked("dye-steps", []), true);
+  assert.equal(isLevelUnlocked("counterweight-yard", []), false);
+  assert.equal(isLevelUnlocked("counterweight-yard", ["dye-steps"]), true);
+  assert.equal(isLevelUnlocked("roofline-exchange", ["dye-steps"]), false);
+  assert.equal(
+    isLevelUnlocked("roofline-exchange", ["dye-steps", "counterweight-yard"]),
+    true,
+  );
+  assert.equal(getNextLevel("dye-steps")?.id, "counterweight-yard");
+  assert.equal(getNextLevel("counterweight-yard")?.id, "roofline-exchange");
+  assert.equal(getNextLevel("roofline-exchange"), undefined);
+  assert.equal(getUnlockPrerequisite("dye-steps"), undefined);
+  assert.equal(getUnlockPrerequisite("counterweight-yard")?.id, "dye-steps");
+  assert.equal(
+    getUnlockPrerequisite("roofline-exchange")?.id,
+    "counterweight-yard",
+  );
+  assert.equal(getUnlockPrerequisite("unknown-route"), undefined);
+});
+
+test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
+  assert.equal(LEVELS.length, 3);
+  for (const level of LEVELS) {
+    assert.ok(level.title.trim());
+    assert.ok(level.intro.trim());
+    assert.ok(
+      level.scenery.length > 0,
+      `${level.id} has original scenery data`,
+    );
+    assert.deepEqual(validateLevel(level), [], `${level.id} geometry is valid`);
+    assert.ok(
+      level.checkpoints.length >= 2,
+      `${level.id} has safe relay points`,
+    );
+    assert.equal(
+      level.stamps.length,
+      3,
+      `${level.id} has three optional stamps`,
+    );
+  }
+
+  const persistentIds = LEVELS.flatMap((level) => [
+    ...level.checkpoints.map((checkpoint) => checkpoint.id),
+    ...level.stamps.map((stamp) => stamp.id),
+  ]);
+  assert.equal(new Set(persistentIds).size, persistentIds.length);
+  assert.equal(
+    new Set(LEVELS.map((level) => level.palette.skyTop)).size,
+    LEVELS.length,
+    "each district has a distinct sky palette",
+  );
+});
+
+test("every route has a deterministic no-stamp path to its exit", () => {
+  const idle = { left: false, right: false, jump: false };
+  const right = { left: false, right: true, jump: false };
+  const jumpRight = { left: false, right: true, jump: true };
+
+  for (const level of LEVELS) {
+    const mainPlatforms = level.platforms.filter(
+      (platform) => platform.h >= 38,
+    );
+    assert.ok(mainPlatforms.length >= 2, `${level.id} has a traversable route`);
+    let player = {
+      x: level.spawn.x,
+      y: level.spawn.y,
+      vx: 0,
+      vy: 0,
+      grounded: false,
+      jumpHeld: false,
+    };
+    for (let frame = 0; frame < 30 && !player.grounded; frame++) {
+      player = stepPlayer(player, idle, 1 / 60, level);
+    }
+    assert.ok(player.grounded, `${level.id}: spawn lands on the entrance`);
+
+    for (let index = 0; index < mainPlatforms.length - 1; index++) {
+      const platform = mainPlatforms[index]!;
+      const launchX = platform.x + platform.w - PLAYER.width - 3;
+      for (let frame = 0; frame < 240 && player.x < launchX; frame++) {
+        player = stepPlayer(player, right, 1 / 60, level);
+      }
+      assert.ok(
+        player.grounded,
+        `${level.id}: reaches launch point ${index + 1}`,
+      );
+      for (let frame = 0; frame < 36; frame++) {
+        player = stepPlayer(player, jumpRight, 1 / 60, level);
+      }
+      for (let frame = 0; frame < 120 && !player.grounded; frame++) {
+        player = stepPlayer(player, right, 1 / 60, level);
+      }
+      const next = mainPlatforms[index + 1]!;
+      assert.ok(
+        player.grounded &&
+          player.x + PLAYER.width > next.x &&
+          player.x < next.x + next.w,
+        `${level.id}: lands on route terrace ${index + 2}`,
+      );
+    }
+
+    for (
+      let frame = 0;
+      frame < 180 && !playerTouchesExit(player, level);
+      frame++
+    ) {
+      player = stepPlayer(player, right, 1 / 60, level);
+    }
+    assert.ok(
+      playerTouchesExit(player, level),
+      `${level.id}: reaches the exit`,
+    );
+  }
+});

@@ -1,6 +1,6 @@
 # Game design brief
 
-**Shipped status.** Dye Steps is the first playable route in version 0.2.0. Later districts, the Signal Pulse, enemies, and advanced settings remain proposals.
+**Shipped status.** Version 0.3.0 contains three playable districts: Dye Steps, Counterweight Yard, and Roofline Exchange. Signal Pulse, spindle rollers, enemies, and advanced settings remain deferred proposals.
 
 ## Vision
 
@@ -10,7 +10,13 @@ Enrique is a relay technician crossing a hillside workshop district built around
 
 The first route teaches walking and variable-height jumps through a chain of visible stone-and-cloth terraces. Orange stitch marks show open shafts; narrow raised ledges reveal optional copper stamps. Two relay flags mark safe retry points. The route ends at a reachable signal exchange. The stage can be cleared without collecting stamps.
 
-The level is deterministic and defined in src/game/model.ts: entry platform at x=0, ledges spanning x=330–740, first relay at x=850, middle terraces at x=1120–1505, second relay at x=1605, and the exchange at x=2168. Gaps are finite and landing surfaces are visible before each jump. Falls below y=300 respawn at the latest relay, clear loose stamps, and leave the level hazards in their initial state. Completion banks this run's collected stamps in local progress.
+The level is deterministic and defined in `src/game/model.ts`: entry platform at x=0, ledges spanning x=330–740, first relay at x=850, middle terraces at x=1120–1505, second relay at x=1605, and the exchange at x=2168. Gaps are finite and landing surfaces are visible before each jump. Falls below y=300 respawn at the latest relay and clear loose stamps. Completion records the route and banks collected stamps in local progress.
+
+## Campaign routes
+
+The route catalog lives in `src/game/levels/index.ts`. Counterweight Yard uses broad iron service decks beneath hanging hoist weights. Roofline Exchange follows roof decks above the workshop skyline. Each district has hand-authored geometry, an introduction, a unique palette, and original code-drawn scenery. They share the existing 14×22 collision body and movement rules; no route adds new physics or moving hazards. Each route has two relay checkpoints and three globally unique optional stamp IDs. A deterministic simulation verifies a zero-stamp path through every route.
+
+The native select lists all routes and marks locked routes as disabled. Dye Steps is always available; clearing it unlocks Counterweight Yard, and clearing that route unlocks Roofline Exchange. Cleared routes remain replayable. Stamp totals never affect unlocks. The local progress key and version remain `super-enrique-world.progress.v1` and schema version 1. When storage is unavailable, the current run remains playable, while the UI does not claim that its clear or next-route unlock was saved.
 
 ## Controls and access
 
@@ -24,4 +30,4 @@ The logical world uses a narrow 14×22 collision body independent of Enrique's a
 
 ## Deferred design
 
-Signal Pulse, spindle rollers, latch drones, and the Counterweight Yard and Roofline Exchange remain future proposals. The larger design may add original audio and settings after playtesting. No later-stage feature should enter Dye Steps without its own milestone and verification.
+Signal Pulse, spindle rollers, latch drones/enemies, new movement physics, and advanced settings remain deferred. No later-stage feature should enter these routes without its own milestone and verification.

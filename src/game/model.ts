@@ -1,9 +1,40 @@
 export type Platform = { x: number; y: number; w: number; h: number };
 export type Pickup = { id: string; x: number; y: number };
 export type Checkpoint = { id: string; x: number; y: number };
+export type LevelPalette = {
+  skyTop: string;
+  skyMiddle: string;
+  skyBottom: string;
+  sun: string;
+  ridges: [string, string, string];
+  platform: string;
+  platformTop: string;
+  platformMark: string;
+  platformSeam: string;
+  cloth: string;
+  clothShadow: string;
+  hazard: string;
+  checkpoint: string;
+  exit: string;
+  exitWindow: string;
+  stamp: string;
+};
+export type SceneryShape = {
+  kind: "circle" | "rect" | "line";
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+  parallax: number;
+};
 
 export type Level = {
   id: string;
+  title: string;
+  intro: string;
+  palette: LevelPalette;
+  scenery: SceneryShape[];
   width: number;
   spawn: { x: number; y: number };
   platforms: Platform[];
@@ -26,6 +57,56 @@ export function rectanglesOverlap(first: Rectangle, second: Rectangle) {
 
 export const DYE_STEPS: Level = {
   id: "dye-steps",
+  title: "Dye Steps",
+  intro:
+    "Cross the cloth terraces, light the relay posts, and reach the exchange. Copper stamps are yours to find, but the route is open without them.",
+  palette: {
+    skyTop: "#202d3b",
+    skyMiddle: "#46505a",
+    skyBottom: "#c17c4b",
+    sun: "#f1c884",
+    ridges: ["#36414b", "#303940", "#292f34"],
+    platform: "#383a3b",
+    platformTop: "#72705e",
+    platformMark: "#b1a17c",
+    platformSeam: "#474748",
+    cloth: "#41415d",
+    clothShadow: "#77718a",
+    hazard: "#d4834a",
+    checkpoint: "#efc776",
+    exit: "#e7c77b",
+    exitWindow: "#507569",
+    stamp: "#e5a85d",
+  },
+  scenery: [
+    {
+      kind: "circle",
+      x: 376,
+      y: 48,
+      w: 36,
+      h: 36,
+      color: "#f1c884",
+      parallax: 0.08,
+    },
+    {
+      kind: "line",
+      x: 80,
+      y: 113,
+      w: 42,
+      h: 12,
+      color: "#c17c4b",
+      parallax: 0.2,
+    },
+    {
+      kind: "line",
+      x: 250,
+      y: 132,
+      w: 34,
+      h: 10,
+      color: "#d4834a",
+      parallax: 0.34,
+    },
+  ],
   width: 2240,
   spawn: { x: 36, y: 204 },
   platforms: [
@@ -69,6 +150,16 @@ export function validateLevel(level: Level): string[] {
   if (!level.id || !Number.isFinite(level.width) || level.width <= 0) {
     errors.push("Level needs an id and positive width.");
   }
+  if (
+    !level.title?.trim() ||
+    !level.intro?.trim() ||
+    !level.palette ||
+    !Array.isArray(level.scenery)
+  ) {
+    errors.push(
+      "Level needs a title, introduction, palette, and scenery data.",
+    );
+  }
   const ids = [
     ...level.checkpoints.map((item) => item.id),
     ...level.stamps.map((item) => item.id),
@@ -100,6 +191,20 @@ export function validateLevel(level: Level): string[] {
       hazard.x + hazard.w > level.width
     ) {
       errors.push("Hazard geometry is outside level bounds.");
+      break;
+    }
+  }
+  for (const shape of level.scenery) {
+    if (
+      ![shape.x, shape.y, shape.w, shape.h, shape.parallax].every(
+        Number.isFinite,
+      ) ||
+      shape.w <= 0 ||
+      shape.h <= 0 ||
+      !shape.color ||
+      !["circle", "rect", "line"].includes(shape.kind)
+    ) {
+      errors.push("Scenery geometry is invalid.");
       break;
     }
   }

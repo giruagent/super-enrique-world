@@ -1,3 +1,14 @@
+export function relayHudLabel(activeCount: number, totalCount: number): string {
+  return `Relay ${activeCount}/${totalCount}`;
+}
+
+export function stampHudLabel(
+  collectedCount: number,
+  stampCount: number,
+): string {
+  return `Stamps ${collectedCount}/${stampCount}`;
+}
+
 export function setTextIfChanged(
   target: Pick<HTMLElement, "textContent">,
   text: string,
@@ -18,10 +29,26 @@ export function stageClearAnnouncement(
   collectedCount: number,
   stampCount: number,
   bankedCount: number | null,
+  levelTitle = "Dye Steps",
 ): string {
   const collected = `You collected ${collectedCount} of ${stampCount} copper stamps.`;
   if (bankedCount === null) {
-    return `Dye Steps complete. ${collected} Progress could not be saved because storage is unavailable.`;
+    return `${levelTitle} complete. ${collected} Progress could not be saved because storage is unavailable.`;
   }
-  return `Dye Steps complete. ${collected} ${bankedCount} of ${stampCount} copper stamps are banked.`;
+  return `${levelTitle} complete. ${collected} ${bankedCount} of ${stampCount} copper stamps are banked.`;
+}
+
+export function routeClearSummary(
+  levelTitle: string,
+  nextTitle: string | null,
+  bankedCount: number,
+  stampCount: number,
+  saved: boolean,
+): string {
+  if (!saved)
+    return `${levelTitle} restored. Progress storage is unavailable; route unlock could not be confirmed.`;
+  const continuation = nextTitle
+    ? `${nextTitle} is now unlocked.`
+    : "Campaign complete.";
+  return `${levelTitle} restored. ${bankedCount} of ${stampCount} copper stamps banked. ${continuation}`;
 }
