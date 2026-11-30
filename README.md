@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across three hillside workshop districts.
 
-**Version 0.3.2** retains the three-district campaign introduced in 0.3.0, blocks pinch zoom over the game, and improves tap handling for controls in iPhone Safari. The fullscreen icon changes to × while active to make its exit action clear. Native fullscreen and expanded view fill the viewport with a uniform cover scale and responsive camera. Portrait fullscreen shows the full logical height and crops the horizontal view; wide landscape keeps the route floor visible. Sprites and world geometry retain their proportions. The expanded view leaves browser chrome visible and keeps its exit control, touch controls, and pause control available.
+**Version 0.3.3** retains the three-district campaign introduced in 0.3.0, blocks browser zoom gestures over the game during multi-touch play, and improves tap handling for controls in iPhone Safari. The fullscreen icon changes to × while active to make its exit action clear. Native fullscreen and expanded view fill the viewport with a uniform cover scale and responsive camera. Portrait fullscreen shows the full logical height and crops the horizontal view; wide landscape keeps the route floor visible. Sprites and world geometry retain their proportions. The expanded view leaves browser chrome visible and keeps its exit control, touch controls, and pause control available.
 
 ## Play
 

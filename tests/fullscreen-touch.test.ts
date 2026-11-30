@@ -6,6 +6,14 @@ const styles = await readFile(
   new URL("../src/style.css", import.meta.url),
   "utf8",
 );
+const gameApp = await readFile(
+  new URL("../src/game/app.ts", import.meta.url),
+  "utf8",
+);
+const documentShell = await readFile(
+  new URL("../index.html", import.meta.url),
+  "utf8",
+);
 
 function ruleFor(selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -61,4 +69,18 @@ test("start, fullscreen, and pause controls meet touch target sizing", () => {
   assert.match(fullscreenButton, /min-height:\s*44px/);
   assert.match(pauseButton, /width:\s*44px/);
   assert.match(pauseButton, /min-height:\s*44px/);
+});
+
+test("native multi-touch zoom suppression is scoped to the game column", () => {
+  assert.match(gameApp, /preventWebKitPinchZoom\(gameColumn\)/);
+  assert.doesNotMatch(gameApp, /preventWebKitPinchZoom\(document/);
+});
+
+test("viewport metadata leaves browser page zoom available", () => {
+  const viewport =
+    documentShell.match(/<meta\s+name="viewport"[^>]*>/s)?.[0] ?? "";
+
+  assert.match(viewport, /width=device-width/);
+  assert.doesNotMatch(viewport, /user-scalable\s*=\s*no/i);
+  assert.doesNotMatch(viewport, /maximum-scale\s*=\s*1(?:\.0+)?(?:\D|$)/i);
 });

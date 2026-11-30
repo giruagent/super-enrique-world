@@ -33,6 +33,7 @@ import {
   requestElementFullscreen,
   supportsElementFullscreen,
 } from "./fullscreen.ts";
+import { preventWebKitPinchZoom } from "./gesture-zoom.ts";
 import { readProgress, recordClear } from "./progress.ts";
 import { getViewport } from "./viewport.ts";
 import {
@@ -60,6 +61,7 @@ export function startGame(version: string) {
   const hud = $("#hud");
   const live = $("#live-status");
   const gameColumn = $(".game-column");
+  preventWebKitPinchZoom(gameColumn);
   const fullscreenButton = $("#fullscreen-button") as HTMLButtonElement;
   const fullscreenLabel = $("#fullscreen-label");
   const fullscreenIcon = $(".fullscreen-icon");
