@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across three hillside workshop districts.
 
-**Version 0.3.0** adds Counterweight Yard and Roofline Exchange to Dye Steps in a sequentially unlocked campaign. Each route has its own hand-authored platform layout, palette, and canvas scenery; all use the existing movement and 14×22 collision body. Clear routes in order to unlock the next one; stamps are optional, and every stage is completable with zero stamps. Keyboard and simultaneous touch controls, two relay checkpoints per route, local progress, fullscreen behavior, and offline play are retained. Native fullscreen and the expanded fallback center the playable 16:9 game at the largest size that fits the viewport. Non-16:9 screens show letterboxing; gameplay is never stretched or cropped. On iPhone Safari, the fallback leaves browser chrome visible.
+**Version 0.3.1** retains the three-district campaign introduced in 0.3.0 and fixes pinch zoom over the game in iPhone Safari. Native fullscreen and expanded view fill the viewport with a uniform cover scale and responsive camera. Portrait fullscreen shows the full logical height and crops the horizontal view; wide landscape keeps the route floor visible. Sprites and world geometry retain their proportions. The expanded view leaves browser chrome visible and keeps its exit control, touch controls, and pause control available.
 
 ## Play
 

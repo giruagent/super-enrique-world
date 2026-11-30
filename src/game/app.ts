@@ -27,8 +27,14 @@ import {
   isLevelUnlocked,
 } from "./levels/index.ts";
 import { InputController } from "./input.ts";
-import { supportsElementFullscreen } from "./fullscreen.ts";
+import {
+  exitElementFullscreen,
+  getFullscreenElement,
+  requestElementFullscreen,
+  supportsElementFullscreen,
+} from "./fullscreen.ts";
 import { readProgress, recordClear } from "./progress.ts";
+import { getViewport } from "./viewport.ts";
 import {
   checkpointAnnouncement,
   relayHudLabel,
@@ -53,7 +59,6 @@ export function startGame(version: string) {
   };
   const hud = $("#hud");
   const live = $("#live-status");
-  const appShell = $(".app-shell");
   const gameColumn = $(".game-column");
   const fullscreenButton = $("#fullscreen-button") as HTMLButtonElement;
   const fullscreenLabel = $("#fullscreen-label");
@@ -80,6 +85,8 @@ export function startGame(version: string) {
     jumpHeld: false,
   };
   let cameraX = 0;
+  let viewport = getViewport(480, 270, false);
+  let fullscreenMode = false;
   let elapsed = 0;
   let lastFrame = 0;
   let accumulator = 0;
@@ -190,7 +197,7 @@ export function startGame(version: string) {
   let expandedView = false;
   let wasNativeFullscreen = false;
   const updateFullscreenButton = () => {
-    const nativeFullscreen = document.fullscreenElement === gameColumn;
+    const nativeFullscreen = getFullscreenElement(document) === gameColumn;
     const active = nativeFullscreen || expandedView;
     const label = "Full screen";
     fullscreenButton.setAttribute("aria-pressed", String(active));
@@ -199,14 +206,22 @@ export function startGame(version: string) {
   };
   const setExpandedView = (expanded: boolean) => {
     expandedView = expanded;
-    appShell.classList.toggle("game-immersive", expanded);
-    document.body.classList.toggle("game-immersive", expanded);
+    const nativeFullscreen = getFullscreenElement(document) === gameColumn;
+    gameColumn.classList.toggle(
+      "fullscreen-mode",
+      expanded || nativeFullscreen,
+    );
+    document.body.classList.toggle(
+      "fullscreen-active",
+      expanded || nativeFullscreen,
+    );
+    resize();
     updateFullscreenButton();
   };
   const toggleFullscreen = async () => {
-    if (document.fullscreenElement === gameColumn) {
+    if (getFullscreenElement(document) === gameColumn) {
       try {
-        await document.exitFullscreen();
+        await exitElementFullscreen(document);
       } catch {
         live.textContent = "Use the browser control to exit full screen.";
       }
@@ -219,7 +234,7 @@ export function startGame(version: string) {
     }
     if (nativeFullscreenAvailable) {
       try {
-        await gameColumn.requestFullscreen();
+        await requestElementFullscreen(gameColumn, document);
         return;
       } catch {
         nativeFullscreenAvailable = false;
@@ -237,8 +252,17 @@ export function startGame(version: string) {
   fullscreenButton.addEventListener("click", () => {
     void toggleFullscreen();
   });
-  document.addEventListener("fullscreenchange", () => {
-    const nativeFullscreen = document.fullscreenElement === gameColumn;
+  const onFullscreenChange = () => {
+    const nativeFullscreen = getFullscreenElement(document) === gameColumn;
+    gameColumn.classList.toggle(
+      "fullscreen-mode",
+      nativeFullscreen || expandedView,
+    );
+    document.body.classList.toggle(
+      "fullscreen-active",
+      nativeFullscreen || expandedView,
+    );
+    resize();
     if (nativeFullscreen !== wasNativeFullscreen) {
       live.textContent = nativeFullscreen
         ? "Game entered full screen."
@@ -246,7 +270,19 @@ export function startGame(version: string) {
     }
     wasNativeFullscreen = nativeFullscreen;
     updateFullscreenButton();
-  });
+  };
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+  const onFullscreenError = () => {
+    if (getFullscreenElement(document) === gameColumn || expandedView) return;
+    nativeFullscreenAvailable = false;
+    setExpandedView(true);
+    resize();
+    live.textContent =
+      "Expanded game view. Browser controls remain visible; add this game to the Home Screen for app-style full-screen play.";
+  };
+  document.addEventListener("fullscreenerror", onFullscreenError);
+  document.addEventListener("webkitfullscreenerror", onFullscreenError);
   updateFullscreenButton();
 
   $("#version").textContent = `VERSION ${version}`;
@@ -293,7 +329,8 @@ export function startGame(version: string) {
     });
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
-    if (key === "escape" && document.fullscreenElement === gameColumn) return;
+    if (key === "escape" && getFullscreenElement(document) === gameColumn)
+      return;
     if (key === "escape" && expandedView && !event.repeat) {
       event.preventDefault();
       setExpandedView(false);
@@ -332,9 +369,33 @@ export function startGame(version: string) {
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
+    if (
+      !Number.isFinite(rect.width) ||
+      rect.width <= 0 ||
+      !Number.isFinite(rect.height) ||
+      rect.height <= 0
+    ) {
+      return;
+    }
+    const nextFullscreenMode =
+      gameColumn.classList.contains("fullscreen-mode") ||
+      getFullscreenElement(document) === gameColumn;
+    const nextViewport = getViewport(
+      rect.width,
+      rect.height,
+      nextFullscreenMode,
+    );
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    fullscreenMode = nextFullscreenMode;
+    viewport = nextViewport;
+    cameraX = Math.max(0, Math.min(level.width - viewport.width, cameraX));
+  }
+  const gameFrame = canvas.parentElement;
+  if (gameFrame && typeof ResizeObserver !== "undefined") {
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(gameFrame);
   }
   resize();
 
@@ -441,33 +502,63 @@ export function startGame(version: string) {
   function draw() {
     const w = canvas.width,
       h = canvas.height;
-    context.setTransform(w / 480, 0, 0, h / 270, 0, 0);
-    const sky = context.createLinearGradient(0, 0, 0, 270);
+    const rect = canvas.getBoundingClientRect();
+    if (
+      !Number.isFinite(rect.width) ||
+      rect.width <= 0 ||
+      !Number.isFinite(rect.height) ||
+      rect.height <= 0 ||
+      !Number.isFinite(w) ||
+      w <= 0 ||
+      !Number.isFinite(h) ||
+      h <= 0
+    ) {
+      return;
+    }
+    const scaleX = w / rect.width;
+    const scaleY = h / rect.height;
+    if (fullscreenMode) {
+      context.setTransform(
+        scaleX * viewport.scale,
+        0,
+        0,
+        scaleY * viewport.scale,
+        0,
+        0,
+      );
+    } else {
+      context.setTransform(w / 480, 0, 0, h / 270, 0, 0);
+    }
+    const viewWidth = viewport.width;
+    const viewHeight = viewport.height;
+    const sky = context.createLinearGradient(0, 0, 0, viewHeight);
     sky.addColorStop(0, level.palette.skyTop);
     sky.addColorStop(0.62, level.palette.skyMiddle);
     sky.addColorStop(1, level.palette.skyBottom);
     context.fillStyle = sky;
-    context.fillRect(0, 0, 480, 270);
+    context.fillRect(0, 0, viewWidth, viewHeight);
     for (let layer = 0; layer < 3; layer++) {
       const offset = (cameraX * (0.1 + layer * 0.13)) % 170;
       context.fillStyle = level.palette.ridges[layer]!;
-      for (let x = -180 - offset; x < 620; x += 170) {
+      const ridgeY = viewHeight * (0.55 + layer * 0.1);
+      for (let x = -180 - offset; x < viewWidth + 180; x += 170) {
         context.beginPath();
-        context.moveTo(x, 150 + layer * 27);
-        context.lineTo(x + 75, 83 + layer * 30);
-        context.lineTo(x + 160, 150 + layer * 22);
+        context.moveTo(x, ridgeY);
+        context.lineTo(x + 75, ridgeY - 67);
+        context.lineTo(x + 160, ridgeY);
         context.closePath();
         context.fill();
       }
     }
     for (const shape of level.scenery) {
       const x = shape.x - cameraX * shape.parallax;
+      const y = shape.y - viewport.cameraY;
       context.fillStyle = shape.color;
       if (shape.kind === "circle") {
         context.beginPath();
         context.ellipse(
           x + shape.w / 2,
-          shape.y + shape.h / 2,
+          y + shape.h / 2,
           shape.w / 2,
           shape.h / 2,
           0,
@@ -476,13 +567,13 @@ export function startGame(version: string) {
         );
         context.fill();
       } else if (shape.kind === "line") {
-        context.fillRect(x, shape.y, shape.w, shape.h);
+        context.fillRect(x, y, shape.w, shape.h);
       } else {
-        context.fillRect(x, shape.y, shape.w, shape.h);
+        context.fillRect(x, y, shape.w, shape.h);
       }
     }
     context.save();
-    context.translate(-cameraX, 0);
+    context.translate(-cameraX, -viewport.cameraY);
     context.fillStyle = level.palette.hazard;
     for (const gap of level.hazards) {
       context.beginPath();
@@ -577,12 +668,14 @@ export function startGame(version: string) {
     drawPlayer();
     context.restore();
     if (banner && elapsed < bannerUntil && mode === "playing") {
+      const bannerWidth = Math.min(240, viewWidth - 16);
+      const bannerX = (viewWidth - bannerWidth) / 2;
       context.fillStyle = "#182027dd";
-      roundedRect(context, 120, 18, 240, 29, 8);
+      roundedRect(context, bannerX, 18, bannerWidth, 29, 8);
       context.fillStyle = "#f6e5c6";
       context.font = "11px system-ui";
       context.textAlign = "center";
-      context.fillText(banner, 240, 36, 220);
+      context.fillText(banner, viewWidth / 2, 36, bannerWidth - 20);
     }
   }
   function drawPlayer() {
@@ -636,7 +729,13 @@ export function startGame(version: string) {
       update(1 / 60);
       accumulator -= 1 / 60;
     }
-    const target = Math.max(0, Math.min(level.width - 480, player.x - 185));
+    const target = Math.max(
+      0,
+      Math.min(
+        Math.max(0, level.width - viewport.width),
+        player.x - viewport.width * 0.3854,
+      ),
+    );
     cameraX = prefersReducedMotion.matches
       ? target
       : cameraX + (target - cameraX) * Math.min(1, dt * 5);

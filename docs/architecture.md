@@ -14,6 +14,8 @@ The app is a static TypeScript/Vite PWA. A custom Canvas 2D renderer draws the 4
 | src/game/progress.ts       | Versioned localStorage adapter. Unavailable storage never prevents play.                                                |
 | vite.config.ts             | Sets the output base and generates a versioned service worker containing the complete built asset list.                 |
 
+Fullscreen targets `.game-column`, which contains its heading and toggle, playfield, touch controls, and live status. Native standard and WebKit APIs are supported where available. The fallback fixes this wrapper over the viewport, hides page scrolling, and fills the viewport with the playfield. Fullscreen uses a uniform cover scale and derives a logical viewport from the canvas CSS size: portrait keeps all 270 logical vertical units visible and crops horizontal world view, while wide landscape anchors the viewport to the 270-unit world floor. Normal play remains 480×270. Gesture suppression is limited to game interaction surfaces so page zoom remains available elsewhere.
+
 All routes use a fixed 60 Hz physics step with elapsed time accumulated between frames. Collision uses the independent 14×22 player body. The visible character selects idle, run, jump-rise, and fall sequences from the supplied frame map. Each level supplies its geometry, palette, title, introduction, and generic canvas scenery primitives. No moving machinery or enemies exist; retry restores all run-local state and pickups. Signal Pulse, spindle rollers, enemies, and new movement physics remain deferred proposals.
 
 ## PWA lifecycle
