@@ -1,3 +1,5 @@
+import type { Enemy, PowerUp } from "./encounters.ts";
+
 export type Platform = { x: number; y: number; w: number; h: number };
 export type Pickup = { id: string; x: number; y: number };
 export type Checkpoint = { id: string; x: number; y: number };
@@ -42,6 +44,8 @@ export type Level = {
   checkpoints: Checkpoint[];
   stamps: Pickup[];
   exit: { x: number; y: number; w: number; h: number };
+  enemies: Enemy[];
+  powerUps: PowerUp[];
 };
 
 export type Rectangle = { x: number; y: number; w: number; h: number };
@@ -59,7 +63,7 @@ export const DYE_STEPS: Level = {
   id: "dye-steps",
   title: "Dye Steps",
   intro:
-    "Cross the cloth terraces, light the relay posts, and reach the exchange. Copper stamps are yours to find, but the route is open without them.",
+    "Cross the cloth terraces and jump on winders. A relay shield can absorb one hit. Copper stamps are optional.",
   palette: {
     skyTop: "#202d3b",
     skyMiddle: "#46505a",
@@ -142,6 +146,12 @@ export const DYE_STEPS: Level = {
     { id: "stamp-2", x: 1216, y: 138 },
     { id: "stamp-3", x: 1673, y: 156 },
   ],
+  enemies: [
+    { kind: "winder", x: 170, y: 230, range: 37 },
+    { kind: "winder", x: 976, y: 220, range: 38 },
+    { kind: "winder", x: 1910, y: 185, range: 27 },
+  ],
+  powerUps: [{ kind: "guard", x: 108, y: 214 }],
   exit: { x: 2168, y: 164, w: 34, h: 56 },
 };
 
@@ -252,10 +262,47 @@ export function validateLevel(level: Level): string[] {
   ) {
     errors.push("Exit is outside level bounds.");
   }
+  return [...errors, ...validateEncounters(level)];
+}
+
+function validateEncounters(level: Level) {
+  const errors: string[] = [];
+  for (const enemy of level.enemies) {
+    const left = enemy.x - enemy.range - 10;
+    const right = enemy.x + enemy.range + 10;
+    if (
+      ![enemy.x, enemy.y, enemy.range].every(Number.isFinite) ||
+      enemy.range <= 0 ||
+      left < 0 ||
+      right > level.width ||
+      enemy.y < 21 ||
+      enemy.y > 270 ||
+      (enemy.kind === "winder" &&
+        !level.platforms.some(
+          (p) => p.y === enemy.y && p.x <= left && p.x + p.w >= right,
+        ))
+    )
+      errors.push("Enemy patrol must be supported and within the route.");
+  }
+  for (const power of level.powerUps) {
+    if (
+      ![power.x, power.y].every(Number.isFinite) ||
+      power.x < 9 ||
+      power.x > level.width - 9 ||
+      power.y < 9 ||
+      power.y > 270 - 9
+    )
+      errors.push("Power-up must fit within the route.");
+  }
   return errors;
 }
 
-export type InputState = { left: boolean; right: boolean; jump: boolean };
+export type InputState = {
+  left: boolean;
+  right: boolean;
+  jump: boolean;
+  jumpPressed?: boolean;
+};
 export type MotionState = {
   x: number;
   y: number;
@@ -263,6 +310,8 @@ export type MotionState = {
   vy: number;
   grounded: boolean;
   jumpHeld: boolean;
+  coyote?: number;
+  jumpBuffer?: number;
 };
 export const PLAYER = {
   width: 14,
@@ -276,18 +325,27 @@ export function stepMotion(
   state: MotionState,
   input: InputState,
   dt: number,
+  springActive = false,
 ): MotionState {
   const seconds = Math.min(dt, 1 / 30);
   const direction = Number(input.right) - Number(input.left);
   const vx = direction * PLAYER.speed;
   let vy = state.vy + PLAYER.gravity * seconds;
-  let jumpHeld = state.jumpHeld;
-  if (input.jump && state.grounded && !jumpHeld) {
-    vy = PLAYER.jumpVelocity;
-    jumpHeld = true;
+  let coyote = state.grounded
+    ? 0.1
+    : Math.max(0, (state.coyote ?? 0) - seconds);
+  let jumpBuffer =
+    (input.jumpPressed ?? (input.jump && !state.jumpHeld))
+      ? 0.12
+      : Math.max(0, (state.jumpBuffer ?? 0) - seconds);
+  if (jumpBuffer > 0 && coyote > 0) {
+    vy = input.jump ? PLAYER.jumpVelocity : -174;
+    if (springActive) vy -= input.jump ? 55 : 30;
+    coyote = 0;
+    jumpBuffer = 0;
+  } else if (state.jumpHeld && state.vy < -40 && !input.jump) {
+    vy = Math.max(vy, -95);
   }
-  if (!input.jump) jumpHeld = false;
-  if (state.vy < -40 && !input.jump) vy = Math.max(vy, -95);
   return {
     ...state,
     x: state.x + vx * seconds,
@@ -295,7 +353,9 @@ export function stepMotion(
     vx,
     vy,
     grounded: false,
-    jumpHeld,
+    jumpHeld: input.jump,
+    coyote,
+    jumpBuffer,
   };
 }
 
@@ -304,9 +364,10 @@ export function stepPlayer(
   input: InputState,
   dt: number,
   level: Level,
+  springActive = false,
 ): MotionState {
   const previousBottom = state.y + PLAYER.height;
-  const next = stepMotion(state, input, dt);
+  const next = stepMotion(state, input, dt, springActive);
   next.x = Math.max(0, Math.min(level.width - PLAYER.width, next.x));
   for (const platform of level.platforms) {
     const bottom = next.y + PLAYER.height;
@@ -349,12 +410,30 @@ export function makeRun(level: Level): RunState {
   return {
     checkpoint: "entrance",
     checkpointX: level.spawn.x,
-    checkpointY: level.spawn.y,
+    checkpointY: level.spawn.y + PLAYER.height,
     collected: new Set(),
     banked: 0,
     deaths: 0,
   };
 }
+export function touchedCheckpoint(
+  level: Level,
+  run: RunState,
+  player: MotionState,
+) {
+  const active = level.checkpoints.findIndex(
+    (checkpoint) => checkpoint.id === run.checkpoint,
+  );
+  const center = player.x + PLAYER.width / 2;
+  return level.checkpoints.find(
+    (checkpoint, index) =>
+      index > active &&
+      Math.abs(center - checkpoint.x) < 14 &&
+      player.y + PLAYER.height > checkpoint.y - 44 &&
+      player.y < checkpoint.y,
+  );
+}
+
 export function activateCheckpoint(
   run: RunState,
   checkpoint: Checkpoint,

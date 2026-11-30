@@ -1,29 +1,43 @@
 # Roadmap
 
-## 0 · Foundation (0.1.0) — complete
+Super Enrique World should feel like a crafted side-scrolling platformer on an iPhone or iPad. Keep the fast retries, expressive jumps, and optional exploration associated with 16-bit platformers. Build the world around Enrique, the workshop districts, and their original machinery, music, and artwork.
 
-Static project shell, character atlas adapter, docs, and CI.
+## Project review
 
-## 1 · First playable PWA (0.2.0) — shipped on this branch
+| Finding                                                                                       | Impact                                                                                       | Response                                                                                                                               |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| All three MVP routes use roughly the same terrace cadence.                                    | Players learn the jump, then repeat it with little change in rhythm or strategy.             | Introduce distinct encounter patterns now. Rebuild a full route around one signature traversal mechanic before expanding the campaign. |
+| The MVP lacks enemy encounters, power-ups, and reaction sounds.                               | Movement has few decisions between ledges, and successful actions get little feedback.       | Ship readable stomp targets, two optional power-ups, and action cues in 0.4.0.                                                         |
+| The route geometry and presentation share the same template.                                  | The campaign reads as three palette variations.                                              | Add district silhouettes and surfaces now, then commission or produce an original environment tile and prop kit for each district.     |
+| Touch controls and fullscreen have emulator coverage. Physical Apple validation remains open. | Home Screen launch, Safari chrome, interruptions, and thumb comfort can differ on hardware.  | Treat physical iPhone and iPad runs as a release gate.                                                                                 |
+| Canvas orchestration mixes run events, DOM state, and drawing.                                | Route–enemy interactions are harder to exercise automatically than isolated collision logic. | Keep domain rules testable and extract a complete simulation step before adding moving terrain, branching paths, or bosses.            |
 
-One complete handcrafted Dye Steps route; keyboard and simultaneous touch movement/jump; variable jump; relays, optional stamps, fall retry, zero-stamp clear, and local progress. Includes install metadata, original project icons, a versioned offline shell worker, and a GitHub Pages workflow. Browser emulation and automated checks are recorded in the PR; physical-device testing is deferred.
+## 0.4.0 · Workshop encounters
 
-## 2 · Presentation and access
+The first upgrade adds buffered jumps, a short ledge grace period, stable relay checkpoints, winders, latch drones, a one-hit shield, and a timed spring coil. Counterweight Yard and Roofline Exchange gain upper routes. Every district gets original layered scenery, material details, an instrumental loop, and action cues. The build retains the version-1 campaign save. The sound toggle uses a separate local preference.
 
-Version 0.2.2 added native fullscreen where the browser supports it and an expanded-view fallback for iPhone Safari. Version 0.2.3 made `#live-status` the sole polite live region, kept HUD counts readable but non-live, and avoided unchanged HUD text writes. The status region announces pause and resume, relay checkpoint activation, stamp collection with the current count, and stage clear with collected and banked counts when storage succeeds. When storage is unavailable, the clear announcement reports collected stamps and the save failure without claiming they were banked. Version 0.2.4 gives native fullscreen and the fallback the same viewport-filling 16:9 game composition, with letterboxing on other screen ratios, hidden page-level content, an accessible overlaid toggle, and safe-area-aware touch controls on coarse-pointer devices. Physical-device playtesting on iPhone, iPad, and Android remains outstanding.
+**Milestone gate.** Verify patrol and collision rules, optional progression, touch input, pause and restart, worker-controlled offline play, and sound in the production build. Record hardware gaps explicitly.
 
-Playtest the first route on physical Android and iPhone devices. Tune landing timing, mobile viewport behavior, color/shape cues, and screen-reader announcements. Create and document original environment art and sound if they improve the route.
+## 0.5 · One finished showcase route
 
-## 3 · District progression (0.3.0) — shipped
+Rework Dye Steps as three distinct beats. Teach stomping in a safe opening, combine winders with ledge timing after the first relay, and make the finale a short test of mechanics already introduced. Give the optional stamp route a readable entrance, a distinct risk, and an obvious return to the main path. Use route-specific geometry and adjust repeated terrace spacing based on recorded playtests.
 
-Added Counterweight Yard and Roofline Exchange as distinct hand-authored routes using the existing movement and collision rules. A typed route catalog provides sequential unlocks after each prior route clear, route replay, a native accessible route selector, and next/replay/choose-route clear actions. Each route has two relays, three optional stamps, route-specific palette and scenery, and a deterministic zero-stamp completion simulation. Saves retain the existing storage key and version-1 schema; unavailable storage leaves play available without claiming an unlock. Version 0.3.0 retains the Pages base path, versioned same-origin worker cache, and offline-shell contract.
+Create an original tile kit with cloth awnings, workshop façades, copper housings, terrain edges, and animated relay lighting. Commission or compose a longer musical arrangement with a restrained mix, recognizable action cues, and a clear finish sting. Keep the existing Canvas/Vite stack while extracting a deterministic encounter-and-run step and an environment renderer.
 
-Signal Pulse, spindle rollers, enemies, and new movement physics remain deferred proposals. Continue playtesting all routes on physical Android and iPhone devices; physical-device playtesting remains outstanding.
+**Milestone gate.** Watch at least three first-time players complete the route on physical iPhone or iPad without coaching. Record where they miss jumps, misread an enemy, or lose sight of the landing. Aim for a visible landing zone before committing to each mandatory jump and a meaningful encounter or change of rhythm in each route segment. Verify reduced-motion play and offline restart.
 
-## 3.1 · iOS gesture-safe fullscreen (0.3.3) — shipped
+## 0.6 · District identity and replay
 
-The game wrapper blocks browser pinch and pan gestures across the play surface, while leaving page zoom available outside game interaction surfaces. A WebKit gesture fallback cancels multi-touch gesture events inside the game column, including events originating on nested controls. Pseudo-fullscreen fixes that wrapper over the viewport and hides page scrolling; native standard and WebKit-prefixed fullscreen APIs target the same wrapper. Touch controls and pause remain accessible with safe-area spacing. Fullscreen fills the screen using uniform scaling and a responsive logical camera: portrait reveals the full game height and crops horizontal world view, while wide landscape anchors the camera to the floor. Normal play retains 16:9. Browser emulation is not physical iPhone validation.
+Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Add a campaign overview that shows completed routes and banked stamps without gating the ending behind collection.
 
-## 4 · Release candidate
+**Milestone gate.** Verify a legal no-power-up, zero-stamp clear on every route with enemies active. Playtest optional routes for readability and rewarding detours. Confirm that pre-0.4.0 saves still unlock the same routes and retain all banked stamps.
 
-Complete all stages in supported desktop browsers and representative Android and iPhone hardware. Measure frame time, transfer size, and texture memory, record remaining issues, and rerun checks from a clean lockfile install.
+## 1.0 · Apple-device release
+
+Run the [PWA runbook](pwa-deployment.md) on a recent iPhone and iPad in portrait, landscape, Safari, and the Home Screen app. Cover simultaneous inputs, rotation while paused, mute persistence, an interruption and resume, offline relaunch, and an update while a session is open. Record model, OS, display mode, and outcome. Also cover desktop keyboard play.
+
+Target a 60 Hz simulation, approximately 16.7 ms per frame on the supported test devices, and a fully precached build of at most 2 MiB transferred. Investigate repeatable stalls before increasing texture or audio budgets. Finish when mandatory paths and relays are readable, each district plays differently, and all three routes can be completed with sound muted and the network disabled.
+
+## Earlier releases
+
+0.1.0 established the static foundation. 0.2.0 shipped Dye Steps and offline play. 0.3.0 added the three-district campaign with sequential unlocks. 0.3.3 added iOS gesture handling and uniform fullscreen scaling.

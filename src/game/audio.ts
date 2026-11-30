@@ -1,0 +1,189 @@
+type Cue = "jump" | "stamp" | "relay" | "stomp" | "power" | "hit" | "clear";
+
+const melodies = [
+  [
+    76, 0, 79, 81, 79, 76, 74, 0, 72, 0, 76, 79, 81, 79, 76, 0, 77, 0, 81, 84,
+    81, 77, 76, 0, 74, 0, 77, 79, 76, 74, 72, 0,
+  ],
+  [
+    69, 0, 72, 0, 76, 72, 79, 0, 74, 0, 77, 0, 81, 77, 76, 0, 72, 0, 76, 79, 84,
+    79, 76, 0, 71, 0, 74, 0, 77, 74, 76, 0,
+  ],
+  [
+    79, 0, 84, 81, 79, 0, 76, 79, 77, 0, 81, 84, 86, 0, 84, 81, 76, 0, 79, 83,
+    86, 83, 81, 0, 77, 0, 81, 79, 76, 74, 72, 0,
+  ],
+] as const;
+const bass = [
+  [48, 45, 53, 55],
+  [45, 50, 48, 43],
+  [48, 53, 52, 55],
+];
+const cues: Record<Cue, number[]> = {
+  jump: [64, 71],
+  stamp: [79, 86, 91],
+  relay: [60, 67, 72, 76],
+  stomp: [53, 67],
+  power: [65, 69, 72, 81],
+  hit: [55, 49, 42],
+  clear: [60, 64, 67, 72, 76, 79, 84],
+};
+
+const storageKey = "super-enrique-world.sound";
+
+export class GameAudio {
+  private context?: AudioContext;
+  private music?: GainNode;
+  private effects?: GainNode;
+  private playing = false;
+  private track = 0;
+  private step = 0;
+  private nextNote = 0;
+  muted = false;
+
+  constructor() {
+    try {
+      this.muted = localStorage.getItem(storageKey) === "off";
+    } catch {
+      // Sound remains available when storage is blocked.
+    }
+  }
+
+  toggle() {
+    this.muted = !this.muted;
+    try {
+      localStorage.setItem(storageKey, this.muted ? "off" : "on");
+    } catch {
+      // The current session still honors the setting.
+    }
+    this.applyLevels();
+  }
+
+  unlock() {
+    if (this.muted || typeof AudioContext === "undefined") return;
+    try {
+      if (!this.context) {
+        this.context = new AudioContext();
+        this.music = this.context.createGain();
+        this.effects = this.context.createGain();
+        this.music.connect(this.context.destination);
+        this.effects.connect(this.context.destination);
+        this.applyLevels();
+      }
+      if (this.context.state !== "running") {
+        void this.context.resume().catch(() => {});
+      }
+    } catch {
+      // A browser can restrict audio while gameplay remains available.
+    }
+  }
+
+  setPlaying(playing: boolean) {
+    this.playing = playing;
+    this.applyLevels();
+  }
+
+  selectTrack(index: number) {
+    this.track = index;
+    this.step = 0;
+    this.nextNote = (this.context?.currentTime ?? 0) + 0.1;
+  }
+
+  private applyLevels() {
+    if (this.music && this.effects) {
+      this.music.gain.value = this.playing && !this.muted ? 0.65 : 0;
+      this.effects.gain.value = this.muted ? 0 : 0.68;
+    }
+  }
+
+  private note(
+    target: GainNode,
+    pitch: number,
+    start: number,
+    duration: number,
+    volume: number,
+    voice: OscillatorType,
+  ) {
+    const context = target.context;
+    const oscillator = context.createOscillator();
+    const envelope = context.createGain();
+    oscillator.type = voice;
+    oscillator.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+    envelope.gain.setValueAtTime(0.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(envelope).connect(target);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+  }
+
+  tick() {
+    if (
+      !this.playing ||
+      this.muted ||
+      !this.music ||
+      this.context?.state !== "running"
+    )
+      return;
+    const now = this.context.currentTime;
+    const melody = melodies[this.track] ?? melodies[0];
+    const roots = bass[this.track] ?? bass[0]!;
+    const interval = 30 / [112, 126, 136][this.track]!;
+    if (this.nextNote < now) this.nextNote = now + 0.02;
+    while (this.nextNote < now + 0.09) {
+      const pitch = melody[this.step]!;
+      const root = roots[Math.floor(this.step / 8)]!;
+      if (pitch)
+        this.note(
+          this.music,
+          pitch,
+          this.nextNote,
+          interval * 0.85,
+          0.09,
+          "triangle",
+        );
+      if (this.step % 4 === 0)
+        this.note(this.music, root, this.nextNote, interval * 2, 0.12, "sine");
+      if (this.step % 4 === 2)
+        this.note(
+          this.music,
+          root + 19,
+          this.nextNote,
+          interval * 0.7,
+          0.042,
+          "triangle",
+        );
+      if (this.step % 2 === 0)
+        this.note(
+          this.music,
+          this.step % 4 === 0 ? 38 : 51,
+          this.nextNote,
+          0.09,
+          0.06,
+          "sine",
+        );
+      this.nextNote += interval;
+      this.step = (this.step + 1) % melody.length;
+    }
+  }
+
+  play(cue: Cue) {
+    if (this.muted || !this.effects || this.context?.state !== "running")
+      return;
+    const now = this.context.currentTime + 0.006;
+    cues[cue].forEach((pitch, index) =>
+      this.note(
+        this.effects!,
+        pitch,
+        now + index * 0.048,
+        cue === "clear" ? 0.24 : 0.11,
+        0.13,
+        "sine",
+      ),
+    );
+  }
+}

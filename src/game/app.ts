@@ -1,3 +1,17 @@
+import { GameAudio } from "./audio.ts";
+import {
+  enemyContact,
+  powerTouches,
+  SPRING_SECONDS,
+  stompBounce,
+} from "./encounters.ts";
+import {
+  drawDeckDetail,
+  drawEnemy,
+  drawExchange,
+  drawPowerUp,
+  drawWorkshopSkyline,
+} from "./workshop-art.ts";
 import {
   getAnimation,
   getFrame,
@@ -15,6 +29,7 @@ import {
   playerTouchesExit,
   respawn,
   stepPlayer,
+  touchedCheckpoint,
   validateLevel,
   type MotionState,
   type RunState,
@@ -60,6 +75,7 @@ export function startGame(version: string) {
   };
   const hud = $("#hud");
   const live = $("#live-status");
+  const gameMessage = $("#game-message");
   const gameColumn = $(".game-column");
   preventWebKitPinchZoom(gameColumn);
   const fullscreenButton = $("#fullscreen-button") as HTMLButtonElement;
@@ -77,6 +93,21 @@ export function startGame(version: string) {
   })();
   const status = $("#hud-status");
   const stampStatus = $("#stamp-status");
+  const powerStatus = $("#power-status");
+  const touchControls = $(".touch-controls");
+  const audio = new GameAudio();
+  const soundButton = $("#sound-button");
+  const soundState = $("#sound-state");
+  const syncSoundButton = () => {
+    soundButton.setAttribute("aria-pressed", String(!audio.muted));
+    soundState.textContent = audio.muted ? "off" : "on";
+  };
+  syncSoundButton();
+  soundButton.addEventListener("click", () => {
+    audio.toggle();
+    audio.unlock();
+    syncSoundButton();
+  });
   let mode: Mode = "menu";
   let run: RunState = makeRun(level);
   let player: MotionState = {
@@ -89,11 +120,25 @@ export function startGame(version: string) {
   };
   let cameraX = 0;
   let viewport = getViewport(480, 270, false);
-  let fullscreenMode = false;
   let elapsed = 0;
+  let facingLeft = false;
+  let encounterTime = 0;
+  let guard = false;
+  let springUntil = 0;
+  let hitGraceUntil = 0;
+  const defeated = new Set<Level["enemies"][number]>();
+  const taken = new Set<Level["powerUps"][number]>();
+  const resetEncounters = () => {
+    encounterTime = 0;
+    guard = false;
+    springUntil = 0;
+    hitGraceUntil = 0;
+    defeated.clear();
+    taken.clear();
+    powerStatus.hidden = true;
+  };
   let lastFrame = 0;
   let accumulator = 0;
-  let banner = "";
   let bannerUntil = 0;
   let atlas: HTMLImageElement | undefined;
   let spriteMap: string | undefined;
@@ -120,6 +165,9 @@ export function startGame(version: string) {
     const selected = LEVELS.find((item) => item.id === levelId);
     if (!selected || !isLevelUnlocked(levelId, progress.cleared)) return;
     level = selected;
+    resetEncounters();
+    cameraX = 0;
+    facingLeft = false;
     $("#district-title").textContent = level.title;
     document.title = `Super Enrique World — ${level.title}`;
     $("#route-intro").textContent = level.intro;
@@ -151,9 +199,13 @@ export function startGame(version: string) {
   };
   updateRouteMenu();
   selectRoute(level.id);
+  touchControls.inert = true;
+  gameColumn.dataset.mode = "menu";
 
-  const input = () => controls.read();
-  const clearInputs = () => controls.clear();
+  const clearInputs = () => {
+    controls.clear();
+    player = { ...player, jumpBuffer: 0, jumpHeld: false };
+  };
   const setMode = (next: Mode) => {
     const previous = mode;
     mode = next;
@@ -161,11 +213,15 @@ export function startGame(version: string) {
     screens.pause.hidden = next !== "paused";
     screens.clear.hidden = next !== "clear";
     hud.hidden = next !== "playing";
+    touchControls.inert = next !== "playing";
+    gameColumn.dataset.mode = next;
+    audio.setPlaying(next === "playing");
+    if (next === "playing") audio.unlock();
     if (next !== "playing") clearInputs();
-    if (next === "playing") $("#pause-button").focus();
-    if (next === "paused") $("#resume-button").focus();
-    if (next === "menu") $("#start-button").focus();
-    if (next === "clear") $("#again-button").focus();
+    if (next === "playing") $("#pause-button").focus({ preventScroll: true });
+    if (next === "paused") $("#resume-button").focus({ preventScroll: true });
+    if (next === "menu") $("#start-button").focus({ preventScroll: true });
+    if (next === "clear") $("#again-button").focus({ preventScroll: true });
     if (next === "paused" && previous === "playing") {
       live.textContent = "Game paused.";
     } else if (next === "playing" && previous === "paused") {
@@ -174,6 +230,8 @@ export function startGame(version: string) {
   };
   const resetRoute = () => {
     clearInputs();
+    resetEncounters();
+    audio.selectTrack(LEVELS.indexOf(level));
     run = makeRun(level);
     player = {
       x: level.spawn.x,
@@ -184,11 +242,15 @@ export function startGame(version: string) {
       jumpHeld: false,
     };
     cameraX = 0;
+    facingLeft = false;
+    stampStatus.textContent = stampHudLabel(0, level.stamps.length);
+    status.textContent = relayHudLabel(0, level.checkpoints.length);
+    bannerUntil = 0;
     setMode("playing");
     live.textContent = `${level.title} started. Painted bars mark safe landings.`;
   };
   const showBanner = (message: string) => {
-    banner = message;
+    gameMessage.textContent = message;
     bannerUntil = elapsed + 2.3;
     live.textContent = message;
   };
@@ -246,12 +308,7 @@ export function startGame(version: string) {
       }
     }
     setExpandedView(true);
-    const standalone =
-      matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    live.textContent = standalone
-      ? "Expanded game view."
-      : "Expanded game view. Browser controls remain visible; add this game to the Home Screen for app-style full-screen play.";
+    live.textContent = "Expanded game view.";
   };
   fullscreenButton.addEventListener("click", () => {
     void toggleFullscreen();
@@ -282,8 +339,7 @@ export function startGame(version: string) {
     nativeFullscreenAvailable = false;
     setExpandedView(true);
     resize();
-    live.textContent =
-      "Expanded game view. Browser controls remain visible; add this game to the Home Screen for app-style full-screen play.";
+    live.textContent = "Expanded game view.";
   };
   document.addEventListener("fullscreenerror", onFullscreenError);
   document.addEventListener("webkitfullscreenerror", onFullscreenError);
@@ -295,10 +351,13 @@ export function startGame(version: string) {
   $("#resume-button").addEventListener("click", () => setMode("playing"));
   $("#restart-button").addEventListener("click", resetRoute);
   $("#again-button").addEventListener("click", resetRoute);
-  $("#choose-route-button").addEventListener("click", () => {
+  const leaveRoute = () => {
+    selectRoute(level.id);
     setMode("menu");
-    routeSelect.focus();
-  });
+    routeSelect.focus({ preventScroll: true });
+  };
+  $("#choose-route-button").addEventListener("click", leaveRoute);
+  $("#leave-route-button").addEventListener("click", leaveRoute);
   $("#next-button").addEventListener("click", () => {
     const next = getNextLevel(level.id);
     if (next && isLevelUnlocked(next.id, progress.cleared)) {
@@ -314,6 +373,7 @@ export function startGame(version: string) {
     .forEach((button) => {
       const action = button.dataset.action!;
       button.addEventListener("pointerdown", (event) => {
+        if (mode !== "playing" || event.button !== 0) return;
         event.preventDefault();
         button.setPointerCapture(event.pointerId);
         controls.pressPointer(
@@ -341,31 +401,44 @@ export function startGame(version: string) {
       live.textContent = "Returned to the full page.";
       return;
     }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const focusedButton = event.target instanceof HTMLButtonElement;
+    if (key === " " && focusedButton && event.target !== $("#pause-button"))
+      return;
+    if (
+      (key === "escape" || key === "p") &&
+      !event.repeat &&
+      (mode === "playing" || mode === "paused")
+    ) {
+      event.preventDefault();
+      setMode(mode === "playing" ? "paused" : "playing");
+      return;
+    }
+    if (mode !== "playing") return;
     if (
       ["arrowleft", "arrowright", " ", "z", "a", "d", "escape", "p"].includes(
         key,
       )
     )
       event.preventDefault();
-    if ((key === "escape" || key === "p") && !event.repeat) {
-      if (mode === "playing") setMode("paused");
-      else if (mode === "paused") setMode("playing");
-      return;
-    }
-    if (mode !== "playing") return;
-    if (key === "arrowleft" || key === "a") controls.setKeyboard("left", true);
+    if (key === "arrowleft" || key === "a")
+      controls.setKeyboard("left", true, key);
     if (key === "arrowright" || key === "d")
-      controls.setKeyboard("right", true);
-    if (key === " " || key === "z") controls.setKeyboard("jump", true);
+      controls.setKeyboard("right", true, key);
+    if (key === " " || key === "z") controls.setKeyboard("jump", true, key);
   });
   window.addEventListener("keyup", (event) => {
     const key = event.key.toLowerCase();
-    if (key === "arrowleft" || key === "a") controls.setKeyboard("left", false);
+    if (key === "arrowleft" || key === "a")
+      controls.setKeyboard("left", false, key);
     if (key === "arrowright" || key === "d")
-      controls.setKeyboard("right", false);
-    if (key === " " || key === "z") controls.setKeyboard("jump", false);
+      controls.setKeyboard("right", false, key);
+    if (key === " " || key === "z") controls.setKeyboard("jump", false, key);
   });
   window.addEventListener("blur", clearInputs);
+  window.addEventListener("pagehide", () => {
+    if (mode === "playing") setMode("paused");
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && mode === "playing") setMode("paused");
   });
@@ -392,9 +465,8 @@ export function startGame(version: string) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    fullscreenMode = nextFullscreenMode;
     viewport = nextViewport;
-    cameraX = Math.max(0, Math.min(level.width - viewport.width, cameraX));
+    cameraX = cameraTarget();
   }
   const gameFrame = canvas.parentElement;
   if (gameFrame && typeof ResizeObserver !== "undefined") {
@@ -403,40 +475,102 @@ export function startGame(version: string) {
   }
   resize();
 
+  function retryRoute() {
+    audio.play("hit");
+    run = respawn(run);
+    clearInputs();
+    resetEncounters();
+    player = {
+      x: run.checkpointX,
+      y: run.checkpointY - PLAYER.height,
+      vx: 0,
+      vy: 0,
+      grounded: run.checkpoint !== "entrance",
+      jumpHeld: false,
+    };
+    cameraX = cameraTarget();
+    stampStatus.textContent = stampHudLabel(0, level.stamps.length);
+    showBanner(
+      `Back at ${run.checkpoint === "entrance" ? "the route entrance" : "your relay"}. Loose stamps reset.`,
+    );
+  }
+
   function update(dt: number) {
+    if (mode === "paused" || mode === "clear") return;
     elapsed += dt;
     if (mode !== "playing") return;
-    const actions = input();
-    const next = stepPlayer(player, actions, dt, level);
-    if (next.y > 300) {
-      run = respawn(run);
-      player = {
-        x: run.checkpointX,
-        y: run.checkpointY - PLAYER.height,
-        vx: 0,
-        vy: 0,
-        grounded: true,
-        jumpHeld: false,
-      };
-      showBanner(
-        `Back at ${run.checkpoint === "entrance" ? "the route entrance" : "your relay"}. Loose stamps reset.`,
-      );
+    const previous = player;
+    const previousTime = encounterTime;
+    encounterTime += dt;
+    player = stepPlayer(
+      player,
+      controls.consume(),
+      dt,
+      level,
+      springUntil > encounterTime,
+    );
+    if (player.vx !== 0) facingLeft = player.vx < 0;
+    if (player.vy < previous.vy - 150) audio.play("jump");
+    if (player.y > 300) {
+      retryRoute();
       return;
     }
-    player = next;
-    for (const checkpoint of level.checkpoints) {
-      if (
-        player.x + PLAYER.width / 2 >= checkpoint.x &&
-        run.checkpoint !== checkpoint.id
-      ) {
-        run = activateCheckpoint(run, checkpoint);
-        showBanner(
-          checkpointAnnouncement(
-            level.checkpoints.indexOf(checkpoint) + 1,
-            level.checkpoints.length,
-          ),
-        );
+    for (const power of level.powerUps) {
+      if (taken.has(power) || !powerTouches(player, power)) continue;
+      taken.add(power);
+      audio.play("power");
+      if (power.kind === "guard") {
+        guard = true;
+        showBanner("Relay shield ready");
+      } else {
+        springUntil = encounterTime + SPRING_SECONDS;
+        showBanner("Spring coil · Higher jumps");
       }
+    }
+    for (const enemy of level.enemies) {
+      if (defeated.has(enemy)) continue;
+      const contact = enemyContact(
+        previous,
+        player,
+        enemy,
+        previousTime,
+        encounterTime,
+      );
+      if (contact === "stomp") {
+        defeated.add(enemy);
+        player = stompBounce(player, enemy, encounterTime);
+        audio.play("stomp");
+        break;
+      }
+      if (contact !== "hit" || hitGraceUntil > encounterTime) continue;
+      if (!guard) {
+        retryRoute();
+        return;
+      }
+      guard = false;
+      hitGraceUntil = encounterTime + 1.2;
+      audio.play("hit");
+      showBanner("Relay shield absorbed the hit");
+      break;
+    }
+    const springSeconds = Math.ceil(springUntil - encounterTime);
+    powerStatus.hidden = !guard && springSeconds <= 0;
+    setTextIfChanged(
+      powerStatus,
+      [guard ? "Shield" : "", springSeconds > 0 ? `Coil ${springSeconds}s` : ""]
+        .filter(Boolean)
+        .join(" · "),
+    );
+    const checkpoint = touchedCheckpoint(level, run, player);
+    if (checkpoint) {
+      run = activateCheckpoint(run, checkpoint);
+      audio.play("relay");
+      showBanner(
+        checkpointAnnouncement(
+          level.checkpoints.indexOf(checkpoint) + 1,
+          level.checkpoints.length,
+        ),
+      );
     }
     for (const stamp of level.stamps) {
       if (
@@ -444,6 +578,7 @@ export function startGame(version: string) {
         Math.hypot(player.x + 7 - stamp.x, player.y + 11 - stamp.y) < 19
       ) {
         run = collectStamp(run, stamp);
+        audio.play("stamp");
         showBanner(
           `Copper stamp collected. ${run.collected.size} of ${level.stamps.length} stamps collected.`,
         );
@@ -479,11 +614,13 @@ export function startGame(version: string) {
         saved.available ? routeBankedCount : null,
         level.title,
       );
+      audio.play("clear");
       setMode("clear");
     }
-    const latest = level.checkpoints.filter(
-      (item) => item.x <= player.x,
-    ).length;
+    const latest =
+      level.checkpoints.findIndex(
+        (checkpoint) => checkpoint.id === run.checkpoint,
+      ) + 1;
     setTextIfChanged(status, relayHudLabel(latest, level.checkpoints.length));
     setTextIfChanged(
       stampStatus,
@@ -506,33 +643,7 @@ export function startGame(version: string) {
   function draw() {
     const w = canvas.width,
       h = canvas.height;
-    const rect = canvas.getBoundingClientRect();
-    if (
-      !Number.isFinite(rect.width) ||
-      rect.width <= 0 ||
-      !Number.isFinite(rect.height) ||
-      rect.height <= 0 ||
-      !Number.isFinite(w) ||
-      w <= 0 ||
-      !Number.isFinite(h) ||
-      h <= 0
-    ) {
-      return;
-    }
-    const scaleX = w / rect.width;
-    const scaleY = h / rect.height;
-    if (fullscreenMode) {
-      context.setTransform(
-        scaleX * viewport.scale,
-        0,
-        0,
-        scaleY * viewport.scale,
-        0,
-        0,
-      );
-    } else {
-      context.setTransform(w / 480, 0, 0, h / 270, 0, 0);
-    }
+    context.setTransform(w / viewport.width, 0, 0, h / viewport.height, 0, 0);
     const viewWidth = viewport.width;
     const viewHeight = viewport.height;
     const sky = context.createLinearGradient(0, 0, 0, viewHeight);
@@ -541,8 +652,9 @@ export function startGame(version: string) {
     sky.addColorStop(1, level.palette.skyBottom);
     context.fillStyle = sky;
     context.fillRect(0, 0, viewWidth, viewHeight);
+    const decorCamera = prefersReducedMotion.matches ? 0 : cameraX;
     for (let layer = 0; layer < 3; layer++) {
-      const offset = (cameraX * (0.1 + layer * 0.13)) % 170;
+      const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
       context.fillStyle = level.palette.ridges[layer]!;
       const ridgeY = viewHeight * (0.55 + layer * 0.1);
       for (let x = -180 - offset; x < viewWidth + 180; x += 170) {
@@ -554,32 +666,22 @@ export function startGame(version: string) {
         context.fill();
       }
     }
+    drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
-      const x = shape.x - cameraX * shape.parallax;
-      const y = shape.y - viewport.cameraY;
+      if (shape.kind === "circle") continue;
       context.fillStyle = shape.color;
-      if (shape.kind === "circle") {
-        context.beginPath();
-        context.ellipse(
-          x + shape.w / 2,
-          y + shape.h / 2,
-          shape.w / 2,
-          shape.h / 2,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        context.fill();
-      } else if (shape.kind === "line") {
-        context.fillRect(x, y, shape.w, shape.h);
-      } else {
-        context.fillRect(x, y, shape.w, shape.h);
-      }
+      context.fillRect(
+        shape.x - decorCamera * shape.parallax,
+        shape.y - viewport.cameraY,
+        shape.w,
+        shape.h,
+      );
     }
     context.save();
     context.translate(-cameraX, -viewport.cameraY);
     context.fillStyle = level.palette.hazard;
     for (const gap of level.hazards) {
+      if (gap.x + gap.w < cameraX || gap.x > cameraX + viewWidth) continue;
       context.beginPath();
       context.moveTo(gap.x, 244);
       context.lineTo(gap.x + 7, 235);
@@ -595,6 +697,8 @@ export function startGame(version: string) {
       context.fill();
     }
     for (const platform of level.platforms) {
+      if (platform.x + platform.w < cameraX || platform.x > cameraX + viewWidth)
+        continue;
       context.fillStyle = level.palette.platform;
       roundedRect(context, platform.x, platform.y, platform.w, platform.h, 3);
       context.fillStyle = level.palette.platformTop;
@@ -607,6 +711,7 @@ export function startGame(version: string) {
       }
       context.fillStyle = level.palette.hazard;
       context.fillRect(platform.x + 7, platform.y + 7, 12, 2);
+      drawDeckDetail(context, platform, level);
       if (platform.h >= 38 && platform.w > 100) {
         const panelX = platform.x + Math.round(platform.w * 0.38);
         const panelH = Math.min(25, platform.h - 14);
@@ -658,29 +763,39 @@ export function startGame(version: string) {
         context.fillRect(-2, -2, 4, 4);
         context.restore();
       }
-    context.fillStyle = level.palette.exit;
-    context.fillRect(level.exit.x, level.exit.y, level.exit.w, level.exit.h);
-    context.fillStyle = level.palette.exitWindow;
-    context.fillRect(
-      level.exit.x + 7,
-      level.exit.y + 8,
-      level.exit.w - 14,
-      level.exit.h - 8,
-    );
-    context.fillStyle = level.palette.sun;
-    context.fillRect(level.exit.x + 14, level.exit.y + 4, 6, 6);
-    drawPlayer();
-    context.restore();
-    if (banner && elapsed < bannerUntil && mode === "playing") {
-      const bannerWidth = Math.min(240, viewWidth - 16);
-      const bannerX = (viewWidth - bannerWidth) / 2;
-      context.fillStyle = "#182027dd";
-      roundedRect(context, bannerX, 18, bannerWidth, 29, 8);
-      context.fillStyle = "#f6e5c6";
-      context.font = "11px system-ui";
-      context.textAlign = "center";
-      context.fillText(banner, viewWidth / 2, 36, bannerWidth - 20);
+    if (
+      level.exit.x + level.exit.w > cameraX &&
+      level.exit.x < cameraX + viewWidth
+    ) {
+      drawExchange(context, level, mode === "clear");
     }
+    for (const enemy of level.enemies) {
+      if (
+        !defeated.has(enemy) &&
+        enemy.x + enemy.range + 10 > cameraX &&
+        enemy.x - enemy.range - 10 < cameraX + viewWidth
+      )
+        drawEnemy(context, enemy, encounterTime);
+    }
+    for (const power of level.powerUps) {
+      if (!taken.has(power))
+        drawPowerUp(
+          context,
+          power,
+          prefersReducedMotion.matches ? 0 : encounterTime,
+        );
+    }
+    drawPlayer();
+    if (guard || encounterTime < hitGraceUntil || encounterTime < springUntil) {
+      context.strokeStyle =
+        guard || encounterTime < hitGraceUntil ? "#95fff3b0" : "#ffe49bb0";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.ellipse(player.x + 7, player.y + 8, 15, 20, 0, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+    gameMessage.hidden = elapsed >= bannerUntil || mode !== "playing";
   }
   function drawPlayer() {
     const x = player.x,
@@ -702,7 +817,7 @@ export function startGame(version: string) {
       getFrame(spriteMap, spriteSize, "idle_00");
     if (atlas && rect) {
       context.save();
-      if (player.vx < 0) {
+      if (facingLeft) {
         context.translate(x + PLAYER.width, 0);
         context.scale(-1, 1);
       }
@@ -725,6 +840,15 @@ export function startGame(version: string) {
       context.fillRect(x + 8, y + 4, 3, 3);
     }
   }
+  function cameraTarget() {
+    return Math.max(
+      0,
+      Math.min(
+        Math.max(0, level.width - viewport.width),
+        player.x - viewport.width * 0.3854,
+      ),
+    );
+  }
   function frame(now: number) {
     const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.25) : 1 / 60;
     lastFrame = now;
@@ -733,17 +857,12 @@ export function startGame(version: string) {
       update(1 / 60);
       accumulator -= 1 / 60;
     }
-    const target = Math.max(
-      0,
-      Math.min(
-        Math.max(0, level.width - viewport.width),
-        player.x - viewport.width * 0.3854,
-      ),
-    );
+    const target = cameraTarget();
     cameraX = prefersReducedMotion.matches
       ? target
       : cameraX + (target - cameraX) * Math.min(1, dt * 5);
     draw();
+    audio.tick();
     requestAnimationFrame(frame);
   }
 

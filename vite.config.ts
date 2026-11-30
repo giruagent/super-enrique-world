@@ -30,7 +30,7 @@ function pagesServiceWorker(base: string): Plugin {
   };
 }
 
-export default defineConfig(({ command }) => {
-  const base = command === "build" ? "/super-enrique-world/" : "/";
+export default defineConfig(({ command, isPreview }) => {
+  const base = command === "build" || isPreview ? "/super-enrique-world/" : "/";
   return { base, plugins: [pagesServiceWorker(base)] };
 });

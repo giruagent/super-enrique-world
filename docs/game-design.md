@@ -1,33 +1,35 @@
-# Game design brief
+# Game design
 
-**Shipped status.** Version 0.3.3 contains three playable districts: Dye Steps, Counterweight Yard, and Roofline Exchange. Its fullscreen wrapper blocks browser zoom gestures over the game while preserving normal page zoom elsewhere, and a WebKit gesture fallback cancels multi-touch pinch gestures only inside the game area. Controls explicitly allow manipulation gestures for reliable taps, and the fullscreen icon becomes × while active to make exit discoverable. Fullscreen fills the viewport with uniform scaling: portrait shows the full logical height with a narrower horizontal camera view, while wide landscape anchors the camera at the route floor. Normal play retains the 480×270 view. Signal Pulse, spindle rollers, enemies, and advanced settings remain deferred proposals.
+Enrique is a relay technician crossing a hillside workshop district built around late-night deliveries. After a storm severs the district's signal line, he follows maintenance routes toward the Roofline Exchange. Indigo textiles, worn copper, and warm workshop light define its visual identity.
 
-## Vision
+## Campaign
 
-Enrique is a relay technician crossing a hillside workshop district built around late-night deliveries. After a storm severs the district's signal lines, he follows old maintenance routes from Dye Steps toward the Roofline Exchange. The visual language uses indigo fabrics, worn copper, painted route markings, and warm workshop light.
+| District           | Play                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| Dye Steps          | Learn variable-height jumps across cloth terraces. Pick up a relay shield before the first winder patrol. |
+| Counterweight Yard | Read dipping latch drones and use a spring coil to reach the optional upper service decks.                |
+| Roofline Exchange  | Read mixed patrols and choose between the main deck and a high detour toward the last stamp.              |
 
-## Dye Steps route
+Dye Steps is available from the start. Each stored clear unlocks the next district. A copper stamp is an optional detour, and every route can be cleared without collecting stamps. Each route has two relays. Enrique must pass through a relay to activate it, and an earlier relay cannot replace a later one. Falls and enemy hits return Enrique to the latest relay and restore the enemies, power-ups, and loose stamps for the new attempt. Clearing a route banks its stamps and records completion when local storage is available.
 
-The first route teaches walking and variable-height jumps through a chain of visible stone-and-cloth terraces. Orange stitch marks show open shafts; narrow raised ledges reveal optional copper stamps. Two relay flags mark safe retry points. The route ends at a reachable signal exchange. The stage can be cleared without collecting stamps.
+## Encounters
 
-The level is deterministic and defined in `src/game/model.ts`: entry platform at x=0, ledges spanning x=330–740, first relay at x=850, middle terraces at x=1120–1505, second relay at x=1605, and the exchange at x=2168. Gaps are finite and landing surfaces are visible before each jump. Falls below y=300 respawn at the latest relay and clear loose stamps. Completion records the route and banks collected stamps in local progress.
+- **Winders** patrol a bounded section of a deck. Their orange housings and moving feet show their route.
+- **Latch drones** dip as they fly. Their lavender housings and rotor distinguish them from ground patrols.
+- **Relay shield** absorbs one enemy hit and gives Enrique a short grace period to move through the threat. Falls still cause a retry.
+- **Spring coil** increases jump height for five seconds of active play. The remaining time appears in the HUD.
 
-## Campaign routes
-
-The route catalog lives in `src/game/levels/index.ts`. Counterweight Yard uses broad iron service decks beneath hanging hoist weights. Roofline Exchange follows roof decks above the workshop skyline. Each district has hand-authored geometry, an introduction, a unique palette, and original code-drawn scenery. They share the existing 14×22 collision body and movement rules; no route adds new physics or moving hazards. Each route has two relay checkpoints and three globally unique optional stamp IDs. A deterministic simulation verifies a zero-stamp path through every route.
-
-The native select lists all routes and marks locked routes as disabled. Dye Steps is always available; clearing it unlocks Counterweight Yard, and clearing that route unlocks Roofline Exchange. Cleared routes remain replayable. Stamp totals never affect unlocks. The local progress key and version remain `super-enrique-world.progress.v1` and schema version 1. When storage is unavailable, the current run remains playable, while the UI does not claim that its clear or next-route unlock was saved.
+Descend onto an enemy to stomp and bounce. Side and underside contact cause a hit. Winders and drones use fixed-step patrols, and pause freezes the encounter and power-up timers.
 
 ## Controls and access
 
-| Action       | Keyboard                                    | Touch                                              |
-| ------------ | ------------------------------------------- | -------------------------------------------------- |
-| Move         | Left/Right or A/D                           | Hold the two lower-left buttons.                   |
-| Jump         | Hold Space or Z; release for a shorter jump | Hold Jump with a direction for simultaneous input. |
-| Pause/resume | Escape or P                                 | Pause button above the playfield.                  |
+| Action          | Keyboard                             | Touch                                   |
+| --------------- | ------------------------------------ | --------------------------------------- |
+| Move            | Left/Right or A/D                    | Left and right buttons                  |
+| Jump            | Space or Z                           | Jump button, simultaneous with movement |
+| Pause or resume | P or Escape where fullscreen permits | Pause and Resume buttons                |
+| Sound           | Game sound button                    | Game sound button                       |
 
-The logical world uses a narrow 14×22 collision body independent of Enrique's atlas frames. A capped movement step keeps frame hitches from producing long teleports. Direction changes are immediate and jump height responds to release. Blur, visibility pause, and scene state changes clear held actions. Menus and status live in the DOM; the canvas is decorative to assistive technology. Touch targets are at least 54 CSS pixels, and reduced-motion preference disables camera easing.
+Hold jump to rise higher. A jump just after stepping off a ledge is accepted for 100 ms. A jump pressed shortly before landing is buffered for up to 120 ms. Tap input is retained between simulation ticks. The 14×22 logical collision body is independent of the atlas frames.
 
-## Deferred design
-
-Signal Pulse, spindle rollers, latch drones/enemies, new movement physics, and advanced settings remain deferred. No later-stage feature should enter these routes without its own milestone and verification.
+Important state is visible without sound. The DOM owns controls, native route selection, focus, power status, and live announcements. Reduced motion removes camera easing, decorative parallax, and pickup bobbing. See the [roadmap](roadmap.md) for planned route redesigns, further art and music, and device release gates.

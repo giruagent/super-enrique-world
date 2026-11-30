@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across three hillside workshop districts.
 
-**Version 0.3.3** retains the three-district campaign introduced in 0.3.0, blocks browser zoom gestures over the game during multi-touch play, and improves tap handling for controls in iPhone Safari. The fullscreen icon changes to × while active to make its exit action clear. Native fullscreen and expanded view fill the viewport with a uniform cover scale and responsive camera. Portrait fullscreen shows the full logical height and crops the horizontal view; wide landscape keeps the route floor visible. Sprites and world geometry retain their proportions. The expanded view leaves browser chrome visible and keeps its exit control, touch controls, and pause control available.
+**Version 0.4.0** adds stompable enemies, a one-hit relay shield, a timed spring coil, more forgiving jumps, original district music and action sounds, and layered workshop art. The first three districts remain available as an offline-capable campaign.
 
 ## Play
 
@@ -15,7 +15,9 @@ npm ci
 npm run dev
 ```
 
-Choose an available district with the native campaign selector. Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Touch controls support simultaneous move and jump. Touch a relay flag to set a checkpoint. Falling returns Enrique to the latest relay and clears unbanked stamps. Reach the signal exchange to clear the stage. Progress is stored locally per browser and does not sync between devices. If storage is unavailable, play continues but the game does not claim the clear or a route unlock was saved.
+Choose an available district and start the route. Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Touch controls support simultaneous movement and jumping. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+
+Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 
 | Command                | Purpose                                                       |
 | ---------------------- | ------------------------------------------------------------- |
@@ -29,7 +31,7 @@ Choose an available district with the native campaign selector. Use Left/Right o
 
 See [the PWA and deployment runbook](docs/pwa-deployment.md) for path-prefixed preview, offline testing, worker updates, and GitHub Pages setup.
 
-Signal Pulse, spindle rollers, enemies, and new movement physics remain deferred proposals.
+The [roadmap](docs/roadmap.md) records the MVP review, next route and art milestones, and physical iPhone/iPad release gates.
 
 ## Project
 
@@ -38,6 +40,9 @@ Signal Pulse, spindle rollers, enemies, and new movement physics remain deferred
 | `src/game/model.ts`           | Shared level types, Dye Steps data, movement rules, validation, and run state. |
 | `src/game/levels/index.ts`    | Typed three-route catalog, district data, and sequential unlock rules.         |
 | `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls.      |
+| `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.                |
+| `src/game/audio.ts`           | Original synthesized music, game cues, and sound preference.                   |
+| `src/game/workshop-art.ts`    | Original district scenery, deck materials, and encounter art.                  |
 | `src/game/progress.ts`        | Versioned local progress storage with graceful failure.                        |
 | `public/character/`           | User-created atlas and map, preserved byte-for-byte.                           |
 | `public/icons/`               | Install icons composed from the supplied character atlas.                      |

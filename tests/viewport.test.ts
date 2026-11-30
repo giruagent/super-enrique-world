@@ -9,14 +9,20 @@ function close(actual: number, expected: number) {
   );
 }
 
-test("portrait fullscreen uses a uniform cover scale and reveals the full logical height", () => {
+test("narrow fullscreen keeps room ahead and anchors the extended view to the floor", () => {
   const viewport = getViewport(390, 844, true);
 
-  assert.equal(viewport.scale, 844 / 270);
-  assert.equal(viewport.width, 390 / viewport.scale);
-  assert.equal(viewport.height, 270);
-  assert.equal(viewport.cameraY, 0);
+  assert.equal(viewport.scale, 390 / 176);
+  close(viewport.width, 176);
+  assert.ok(viewport.height > 270);
+  close(viewport.cameraY + viewport.height, 270);
   close(viewport.width / viewport.height, 390 / 844);
+});
+
+test("portrait tablet fullscreen displays the complete world height", () => {
+  const viewport = getViewport(820, 1180, true);
+  close(viewport.height, 270);
+  close(viewport.cameraY, 0);
 });
 
 test("normal play retains the 480 by 270 logical viewport", () => {

@@ -48,6 +48,14 @@
               Reconnect the relay line before the last delivery.
             </p>
             <button
+              id="sound-button"
+              type="button"
+              aria-label="Game sound"
+              aria-pressed="true"
+            >
+              Sound <span id="sound-state" aria-hidden="true">on</span>
+            </button>
+            <button
               id="fullscreen-button"
               class="fullscreen-button"
               type="button"
@@ -68,7 +76,6 @@
               aria-labelledby="menu-title"
             >
               <div class="panel menu-panel">
-                <p class="eyebrow">CHOOSE A NIGHT ROUTE</p>
                 <h2 id="menu-title">Dye Steps</h2>
                 <label class="route-select-label" for="route-select"
                   >Campaign route</label
@@ -106,14 +113,16 @@
               aria-labelledby="pause-title"
             >
               <div class="panel">
-                <p class="eyebrow">ROUTE PAUSED</p>
-                <h2 id="pause-title">Take a breath.</h2>
+                <h2 id="pause-title">Route paused</h2>
                 <p id="pause-summary">Your relay is holding the line.</p>
                 <div class="panel-actions">
                   <button id="resume-button" class="primary-button">
                     Resume</button
                   ><button id="restart-button" class="quiet-button">
                     Restart route
+                  </button>
+                  <button id="leave-route-button" class="quiet-button">
+                    Choose route
                   </button>
                 </div>
               </div>
@@ -152,6 +161,7 @@
                 <span aria-hidden="true">◇</span
                 ><span id="stamp-status">Stamps 0 / 3</span>
               </div>
+              <span id="power-status" class="hud-chip power-chip" hidden></span>
               <button
                 id="pause-button"
                 class="pause-button"
@@ -160,6 +170,7 @@
                 Ⅱ
               </button>
             </div>
+            <p id="game-message" hidden aria-hidden="true"></p>
           </div>
           <div class="touch-controls" aria-label="Touch controls">
             <div class="touch-move">
@@ -179,8 +190,8 @@
           <p class="eyebrow">FIELD NOTES</p>
           <h2>Read the cloth.</h2>
           <p>
-            Painted bars mark safe landings. The orange stitch marks a drop. The
-            copper diamonds are optional route stamps.
+            Jump onto winders and latch drones from above. A relay shield
+            absorbs one hit. A spring coil raises your jump for five seconds.
           </p>
           <div class="legend">
             <p><span class="legend-platform">▰</span> Terrace</p>
@@ -190,8 +201,8 @@
           <div class="checkpoint-note">
             <span class="relay-icon">⌁</span
             ><span
-              >Touch a relay post to save your place. A fall clears only the
-              stamps you have not banked.</span
+              >Touch a relay post to save your place. A retry clears loose
+              stamps and resets enemies and power-ups.</span
             >
           </div>
           <p class="controls-copy">
@@ -200,10 +211,6 @@
           </p>
         </aside>
       </section>
-      <footer>
-        <span>AN ORIGINAL PLATFORM ADVENTURE</span
-        ><span>NO SIGNAL IS LOST FOREVER</span>
-      </footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

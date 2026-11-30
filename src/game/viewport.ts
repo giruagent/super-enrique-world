@@ -7,6 +7,7 @@ export type GameViewport = {
 
 const LOGICAL_WIDTH = 480;
 const LOGICAL_HEIGHT = 270;
+const MIN_FULLSCREEN_WIDTH = 176;
 
 export function getViewport(
   cssWidth: number,
@@ -31,9 +32,12 @@ export function getViewport(
     };
   }
 
-  const scale = Math.max(cssWidth / LOGICAL_WIDTH, cssHeight / LOGICAL_HEIGHT);
+  const scale = Math.max(
+    cssWidth / LOGICAL_WIDTH,
+    Math.min(cssHeight / LOGICAL_HEIGHT, cssWidth / MIN_FULLSCREEN_WIDTH),
+  );
   const width = cssWidth / scale;
   const height = cssHeight / scale;
-  const cameraY = Math.max(0, LOGICAL_HEIGHT - height);
+  const cameraY = LOGICAL_HEIGHT - height;
   return { scale, width, height, cameraY };
 }

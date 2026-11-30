@@ -4,7 +4,7 @@ const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
   title: "Counterweight Yard",
   intro:
-    "Cross the old hoist yard by its iron service walks. The hanging counterweights are part of the skyline; the marked terraces carry you safely through.",
+    "Watch for dipping latch drones above the old hoist yard. A spring coil gives you a higher jump for five seconds.",
   width: 2240,
   spawn: { x: 36, y: 204 },
   palette: {
@@ -73,6 +73,8 @@ const COUNTERWEIGHT_YARD: Level = {
     { x: 1750, y: 205, w: 220, h: 65 },
     { x: 2030, y: 220, w: 210, h: 50 },
     { x: 365, y: 180, w: 84, h: 12 },
+    { x: 674, y: 124, w: 64, h: 12 },
+    { x: 771, y: 148, w: 38, h: 12 },
     { x: 1245, y: 160, w: 78, h: 12 },
     { x: 1815, y: 175, w: 76, h: 12 },
   ],
@@ -94,6 +96,13 @@ const COUNTERWEIGHT_YARD: Level = {
     { id: "counterweight-yard-stamp-2", x: 1284, y: 136 },
     { id: "counterweight-yard-stamp-3", x: 1852, y: 151 },
   ],
+  enemies: [
+    { kind: "drone", x: 460, y: 194, range: 39 },
+    { kind: "winder", x: 1038, y: 215, range: 36 },
+    { kind: "drone", x: 1594, y: 144, range: 33 },
+    { kind: "winder", x: 1927, y: 205, range: 22 },
+  ],
+  powerUps: [{ kind: "spring", x: 670, y: 169 }],
   exit: { x: 2166, y: 164, w: 34, h: 56 },
 };
 
@@ -101,7 +110,7 @@ const ROOFLINE_EXCHANGE: Level = {
   id: "roofline-exchange",
   title: "Roofline Exchange",
   intro:
-    "Follow the rooftop service path above the sleeping workshops. Keep to the wide roof decks and carry the last signal to the exchange mast.",
+    "The rooftop crews are out in force. Watch the patrols, use the spring coil to reach the high deck, and carry the signal to the mast.",
   width: 2240,
   spawn: { x: 36, y: 204 },
   palette: {
@@ -189,7 +198,8 @@ const ROOFLINE_EXCHANGE: Level = {
     { x: 2025, y: 220, w: 215, h: 50 },
     { x: 330, y: 180, w: 78, h: 12 },
     { x: 890, y: 185, w: 86, h: 12 },
-    { x: 1480, y: 133, w: 86, h: 12 },
+    { x: 1477, y: 89, w: 89, h: 12 },
+    { x: 1580, y: 119, w: 50, h: 12 },
   ],
   hazards: [
     { x: 230, w: 60 },
@@ -207,7 +217,18 @@ const ROOFLINE_EXCHANGE: Level = {
   stamps: [
     { id: "roofline-exchange-stamp-1", x: 370, y: 156 },
     { id: "roofline-exchange-stamp-2", x: 930, y: 161 },
-    { id: "roofline-exchange-stamp-3", x: 1522, y: 109 },
+    { id: "roofline-exchange-stamp-3", x: 1522, y: 67 },
+  ],
+  enemies: [
+    { kind: "drone", x: 380, y: 164, range: 42 },
+    { kind: "winder", x: 667, y: 175, range: 46 },
+    { kind: "drone", x: 1260, y: 171, range: 54 },
+    { kind: "drone", x: 1593, y: 136, range: 28 },
+    { kind: "winder", x: 1874, y: 205, range: 39 },
+  ],
+  powerUps: [
+    { kind: "guard", x: 146, y: 214 },
+    { kind: "spring", x: 1458, y: 142 },
   ],
   exit: { x: 2166, y: 164, w: 34, h: 56 },
 };
