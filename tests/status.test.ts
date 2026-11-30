@@ -2,9 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   checkpointAnnouncement,
+  relayHudLabel,
   setTextIfChanged,
+  stampHudLabel,
+  routeClearSummary,
   stageClearAnnouncement,
 } from "../src/game/status.ts";
+
+test("route HUD labels stay compact for narrow game frames", () => {
+  assert.equal(relayHudLabel(0, 2), "Relay 0/2");
+  assert.equal(stampHudLabel(0, 3), "Stamps 0/3");
+});
 
 test("HUD text only changes when its displayed value changes", () => {
   let writes = 0;
@@ -45,4 +53,19 @@ test("stage clear announcement does not claim stamps were banked after storage f
   assert.match(announcement, /You collected 2 of 3 copper stamps/);
   assert.match(announcement, /Progress could not be saved/);
   assert.doesNotMatch(announcement, /banked/);
+});
+
+test("route clear feedback names the district and only reports a saved unlock", () => {
+  assert.equal(
+    routeClearSummary("Counterweight Yard", "Roofline Exchange", 1, 3, true),
+    "Counterweight Yard restored. 1 of 3 copper stamps banked. Roofline Exchange is now unlocked.",
+  );
+  assert.equal(
+    routeClearSummary("Counterweight Yard", "Roofline Exchange", 1, 3, false),
+    "Counterweight Yard restored. Progress storage is unavailable; route unlock could not be confirmed.",
+  );
+  assert.equal(
+    routeClearSummary("Roofline Exchange", null, 0, 3, true),
+    "Roofline Exchange restored. 0 of 3 copper stamps banked. Campaign complete.",
+  );
 });

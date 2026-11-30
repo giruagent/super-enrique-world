@@ -1,0 +1,241 @@
+import { DYE_STEPS, type Level } from "../model.ts";
+
+const COUNTERWEIGHT_YARD: Level = {
+  id: "counterweight-yard",
+  title: "Counterweight Yard",
+  intro:
+    "Cross the old hoist yard by its iron service walks. The hanging counterweights are part of the skyline; the marked terraces carry you safely through.",
+  width: 2240,
+  spawn: { x: 36, y: 204 },
+  palette: {
+    skyTop: "#182d38",
+    skyMiddle: "#37616a",
+    skyBottom: "#c38255",
+    sun: "#f6cc87",
+    ridges: ["#294b51", "#244149", "#1d343b"],
+    platform: "#343d3b",
+    platformTop: "#87906e",
+    platformMark: "#d1a86e",
+    platformSeam: "#48534b",
+    cloth: "#766044",
+    clothShadow: "#a38a5c",
+    hazard: "#d47b55",
+    checkpoint: "#f1cb7d",
+    exit: "#efc985",
+    exitWindow: "#557d72",
+    stamp: "#f0bd6d",
+  },
+  scenery: [
+    {
+      kind: "rect",
+      x: 94,
+      y: 68,
+      w: 10,
+      h: 88,
+      color: "#c49364",
+      parallax: 0.12,
+    },
+    {
+      kind: "line",
+      x: 90,
+      y: 74,
+      w: 210,
+      h: 4,
+      color: "#e0bb82",
+      parallax: 0.12,
+    },
+    {
+      kind: "rect",
+      x: 215,
+      y: 90,
+      w: 16,
+      h: 48,
+      color: "#b47d58",
+      parallax: 0.17,
+    },
+    {
+      kind: "circle",
+      x: 355,
+      y: 47,
+      w: 30,
+      h: 30,
+      color: "#f6cc87",
+      parallax: 0.08,
+    },
+  ],
+  platforms: [
+    { x: 0, y: 230, w: 260, h: 40 },
+    { x: 320, y: 210, w: 220, h: 60 },
+    { x: 600, y: 185, w: 220, h: 85 },
+    { x: 880, y: 215, w: 250, h: 55 },
+    { x: 1190, y: 190, w: 220, h: 80 },
+    { x: 1470, y: 165, w: 220, h: 105 },
+    { x: 1750, y: 205, w: 220, h: 65 },
+    { x: 2030, y: 220, w: 210, h: 50 },
+    { x: 365, y: 180, w: 84, h: 12 },
+    { x: 1245, y: 160, w: 78, h: 12 },
+    { x: 1815, y: 175, w: 76, h: 12 },
+  ],
+  hazards: [
+    { x: 260, w: 60 },
+    { x: 540, w: 60 },
+    { x: 820, w: 60 },
+    { x: 1130, w: 60 },
+    { x: 1410, w: 60 },
+    { x: 1690, w: 60 },
+    { x: 1970, w: 60 },
+  ],
+  checkpoints: [
+    { id: "counterweight-yard-relay-1", x: 940, y: 215 },
+    { id: "counterweight-yard-relay-2", x: 1540, y: 165 },
+  ],
+  stamps: [
+    { id: "counterweight-yard-stamp-1", x: 405, y: 156 },
+    { id: "counterweight-yard-stamp-2", x: 1284, y: 136 },
+    { id: "counterweight-yard-stamp-3", x: 1852, y: 151 },
+  ],
+  exit: { x: 2166, y: 164, w: 34, h: 56 },
+};
+
+const ROOFLINE_EXCHANGE: Level = {
+  id: "roofline-exchange",
+  title: "Roofline Exchange",
+  intro:
+    "Follow the rooftop service path above the sleeping workshops. Keep to the wide roof decks and carry the last signal to the exchange mast.",
+  width: 2240,
+  spawn: { x: 36, y: 204 },
+  palette: {
+    skyTop: "#292544",
+    skyMiddle: "#675477",
+    skyBottom: "#dc9863",
+    sun: "#f8d9a2",
+    ridges: ["#51445e", "#403a55", "#302e47"],
+    platform: "#393746",
+    platformTop: "#9b7c79",
+    platformMark: "#e0b988",
+    platformSeam: "#514552",
+    cloth: "#514766",
+    clothShadow: "#89718b",
+    hazard: "#d98565",
+    checkpoint: "#f5d395",
+    exit: "#f1d294",
+    exitWindow: "#6a7f83",
+    stamp: "#f4c784",
+  },
+  scenery: [
+    {
+      kind: "circle",
+      x: 379,
+      y: 47,
+      w: 32,
+      h: 32,
+      color: "#f8d9a2",
+      parallax: 0.08,
+    },
+    {
+      kind: "rect",
+      x: 42,
+      y: 112,
+      w: 38,
+      h: 36,
+      color: "#55465c",
+      parallax: 0.22,
+    },
+    {
+      kind: "rect",
+      x: 89,
+      y: 91,
+      w: 53,
+      h: 57,
+      color: "#62516a",
+      parallax: 0.22,
+    },
+    {
+      kind: "line",
+      x: 74,
+      y: 107,
+      w: 12,
+      h: 4,
+      color: "#e0b988",
+      parallax: 0.22,
+    },
+    {
+      kind: "rect",
+      x: 188,
+      y: 119,
+      w: 63,
+      h: 29,
+      color: "#493e57",
+      parallax: 0.31,
+    },
+    {
+      kind: "line",
+      x: 206,
+      y: 128,
+      w: 9,
+      h: 4,
+      color: "#dc9863",
+      parallax: 0.31,
+    },
+  ],
+  platforms: [
+    { x: 0, y: 230, w: 230, h: 40 },
+    { x: 290, y: 210, w: 220, h: 60 },
+    { x: 565, y: 175, w: 205, h: 95 },
+    { x: 830, y: 215, w: 250, h: 55 },
+    { x: 1140, y: 190, w: 220, h: 80 },
+    { x: 1420, y: 158, w: 230, h: 112 },
+    { x: 1720, y: 205, w: 235, h: 65 },
+    { x: 2025, y: 220, w: 215, h: 50 },
+    { x: 330, y: 180, w: 78, h: 12 },
+    { x: 890, y: 185, w: 86, h: 12 },
+    { x: 1480, y: 133, w: 86, h: 12 },
+  ],
+  hazards: [
+    { x: 230, w: 60 },
+    { x: 510, w: 55 },
+    { x: 770, w: 60 },
+    { x: 1080, w: 60 },
+    { x: 1360, w: 60 },
+    { x: 1650, w: 70 },
+    { x: 1955, w: 70 },
+  ],
+  checkpoints: [
+    { id: "roofline-exchange-relay-1", x: 900, y: 215 },
+    { id: "roofline-exchange-relay-2", x: 1490, y: 158 },
+  ],
+  stamps: [
+    { id: "roofline-exchange-stamp-1", x: 370, y: 156 },
+    { id: "roofline-exchange-stamp-2", x: 930, y: 161 },
+    { id: "roofline-exchange-stamp-3", x: 1522, y: 109 },
+  ],
+  exit: { x: 2166, y: 164, w: 34, h: 56 },
+};
+
+export const LEVELS: readonly Level[] = [
+  DYE_STEPS,
+  COUNTERWEIGHT_YARD,
+  ROOFLINE_EXCHANGE,
+];
+
+export function getNextLevel(levelId: string): Level | undefined {
+  const index = LEVELS.findIndex((level) => level.id === levelId);
+  return index >= 0 ? LEVELS[index + 1] : undefined;
+}
+
+export function getUnlockPrerequisite(levelId: string): Level | undefined {
+  const index = LEVELS.findIndex((level) => level.id === levelId);
+  return index > 0 ? LEVELS[index - 1] : undefined;
+}
+
+export function isLevelUnlocked(
+  levelId: string,
+  cleared: readonly string[],
+): boolean {
+  const index = LEVELS.findIndex((level) => level.id === levelId);
+  return index === 0 || (index > 0 && cleared.includes(LEVELS[index - 1]!.id));
+}
+
+export function unlockedLevels(cleared: readonly string[]): Level[] {
+  return LEVELS.filter((level) => isLevelUnlocked(level.id, cleared));
+}

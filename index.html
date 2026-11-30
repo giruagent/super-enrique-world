@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="Enrique World" />
     <meta
       name="description"
-      content="Carry the signal through Dye Steps in an original short-form platform adventure."
+      content="Carry the signal across three original districts in a short-form platform adventure."
     />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="icon" href="%BASE_URL%icons/icon-192.png" type="image/png" />
@@ -20,7 +20,7 @@
       sizes="192x192"
       href="%BASE_URL%icons/icon-192.png"
     />
-    <title>Super Enrique World — Dye Steps</title>
+    <title>Super Enrique World — Campaign</title>
   </head>
   <body>
     <main class="app-shell">
@@ -31,14 +31,20 @@
         >
         <p id="version" class="version"></p>
       </header>
-      <section class="game-layout" aria-label="Dye Steps platform game">
+      <section
+        id="game-layout"
+        class="game-layout"
+        aria-label="Dye Steps platform game"
+      >
         <div class="game-column">
           <div class="game-heading">
             <div>
-              <p class="eyebrow">DISTRICT 01 · NIGHT ROUTE</p>
-              <h1>Dye Steps</h1>
+              <p id="district-eyebrow" class="eyebrow">
+                DISTRICT 01 · NIGHT ROUTE
+              </p>
+              <h1 id="district-title">Dye Steps</h1>
             </div>
-            <p class="route-note">
+            <p id="route-intro" class="route-note">
               Reconnect the relay line before the last delivery.
             </p>
             <button
@@ -62,9 +68,25 @@
               aria-labelledby="menu-title"
             >
               <div class="panel menu-panel">
-                <p class="eyebrow">A SUPER ENRIQUE WORLD STORY</p>
-                <h2 id="menu-title">The route is still warm.</h2>
-                <p>
+                <p class="eyebrow">CHOOSE A NIGHT ROUTE</p>
+                <h2 id="menu-title">Dye Steps</h2>
+                <label class="route-select-label" for="route-select"
+                  >Campaign route</label
+                >
+                <select
+                  id="route-select"
+                  class="route-select"
+                  aria-describedby="menu-intro"
+                >
+                  <option value="dye-steps">Dye Steps</option>
+                  <option value="counterweight-yard" disabled>
+                    Counterweight Yard · Locked
+                  </option>
+                  <option value="roofline-exchange" disabled>
+                    Roofline Exchange · Locked
+                  </option>
+                </select>
+                <p id="menu-intro">
                   Cross the cloth terraces, light the relay posts, and reach the
                   exchange. Copper stamps are yours to find, but the route is
                   open without them.
@@ -103,12 +125,22 @@
               aria-labelledby="clear-title"
             >
               <div class="panel">
-                <p class="eyebrow">DYE STEPS · ROUTE RESTORED</p>
+                <p id="clear-eyebrow" class="eyebrow">
+                  DYE STEPS · ROUTE RESTORED
+                </p>
                 <h2 id="clear-title">The lights are home.</h2>
                 <p id="clear-summary">You carried the signal through.</p>
-                <button id="again-button" class="primary-button">
-                  Walk it again
-                </button>
+                <div class="panel-actions panel-actions-wrap">
+                  <button id="again-button" class="primary-button">
+                    Replay route
+                  </button>
+                  <button id="next-button" class="primary-button" hidden>
+                    Next route
+                  </button>
+                  <button id="choose-route-button" class="quiet-button">
+                    Choose route
+                  </button>
+                </div>
               </div>
             </section>
             <div id="hud" class="hud" hidden>

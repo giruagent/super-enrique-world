@@ -14,9 +14,11 @@ Version 0.2.2 added native fullscreen where the browser supports it and an expan
 
 Playtest the first route on physical Android and iPhone devices. Tune landing timing, mobile viewport behavior, color/shape cues, and screen-reader announcements. Create and document original environment art and sound if they improve the route.
 
-## 3 · District progression
+## 3 · District progression (0.3.0) — shipped
 
-Add the Counterweight Yard and Roofline Exchange, Signal Pulse, and enemy patterns only after safe tutorials and route-specific tests. Continue using local saves with graceful storage failure. Each future feature must retain the PWA base-path, worker cache, and offline-shell guarantees.
+Added Counterweight Yard and Roofline Exchange as distinct hand-authored routes using the existing movement and collision rules. A typed route catalog provides sequential unlocks after each prior route clear, route replay, a native accessible route selector, and next/replay/choose-route clear actions. Each route has two relays, three optional stamps, route-specific palette and scenery, and a deterministic zero-stamp completion simulation. Saves retain the existing storage key and version-1 schema; unavailable storage leaves play available without claiming an unlock. Version 0.3.0 retains the Pages base path, versioned same-origin worker cache, and offline-shell contract.
+
+Signal Pulse, spindle rollers, enemies, and new movement physics remain deferred proposals. Continue playtesting all routes on physical Android and iPhone devices; physical-device playtesting remains outstanding.
 
 ## 4 · Release candidate
 

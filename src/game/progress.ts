@@ -52,11 +52,36 @@ export function readProgress(storage: StorageLike): {
   };
 }
 
-export function recordClear(storage: StorageLike, stampIds: Iterable<string>) {
+export function recordClear(
+  storage: StorageLike,
+  stampIds: Iterable<string>,
+): ReturnType<typeof saveClear>;
+export function recordClear(
+  storage: StorageLike,
+  levelId: string,
+  stampIds: Iterable<string>,
+): ReturnType<typeof saveClear>;
+export function recordClear(
+  storage: StorageLike,
+  levelOrStamps: string | Iterable<string>,
+  routeStamps: Iterable<string> = [],
+) {
+  const levelId =
+    typeof levelOrStamps === "string" ? levelOrStamps : "dye-steps";
+  const stampIds =
+    typeof levelOrStamps === "string" ? routeStamps : levelOrStamps;
+  return saveClear(storage, levelId, stampIds);
+}
+
+function saveClear(
+  storage: StorageLike,
+  levelId: string,
+  stampIds: Iterable<string>,
+) {
   const current = readProgress(storage);
   const progress: Progress = {
     version: 1,
-    cleared: [...new Set([...current.progress.cleared, "dye-steps"])],
+    cleared: [...new Set([...current.progress.cleared, levelId])],
     bankedStamps: [...new Set([...current.progress.bankedStamps, ...stampIds])],
   };
   try {
