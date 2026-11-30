@@ -16,7 +16,7 @@ After one successful online load, allow the service worker to install and activa
 
 ## Updates
 
-The build versions its cache with app version 0.3.1. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
+The build versions its cache with the app version declared in `package.json`. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
 
 The 0.3.0 campaign routes, palette data, and scenery are included in the local hashed application bundle; they add no external asset or runtime request. All three routes remain playable offline. Route unlocks use the unchanged local progress record, and unavailable storage does not report that a clear or unlock was saved.
 

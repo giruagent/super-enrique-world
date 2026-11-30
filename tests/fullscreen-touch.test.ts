@@ -30,3 +30,35 @@ test("fullscreen game frame fills the viewport in both dimensions", () => {
   assert.match(fullscreenFrame, /height:\s*100dvh/);
   assert.doesNotMatch(fullscreenFrame, /aspect-ratio/);
 });
+
+test("native button controls use touch-action manipulation for normal taps", () => {
+  assert.match(ruleFor("button"), /touch-action:\s*manipulation/);
+});
+
+test("route selector uses touch-action manipulation for normal taps", () => {
+  assert.match(ruleFor(".route-select"), /touch-action:\s*manipulation/);
+});
+
+test("touch-control buttons use touch-action manipulation for normal taps", () => {
+  assert.match(
+    ruleFor(".touch-controls button"),
+    /touch-action:\s*manipulation/,
+  );
+});
+
+test("start, fullscreen, and pause controls meet touch target sizing", () => {
+  const primaryButtons =
+    styles.match(/\.primary-button,\s*\.quiet-button\s*\{([^}]*)\}/s)?.[1] ??
+    "";
+  const fullscreenButton = ruleFor(".fullscreen-button");
+  const pauseButtonRules = Array.from(
+    styles.matchAll(/\.pause-button\s*\{([^}]*)\}/gs),
+  );
+  const pauseButton = pauseButtonRules[pauseButtonRules.length - 1]?.[1] ?? "";
+
+  assert.match(primaryButtons, /min-height:\s*44px/);
+  assert.match(fullscreenButton, /min-width:\s*44px/);
+  assert.match(fullscreenButton, /min-height:\s*44px/);
+  assert.match(pauseButton, /width:\s*44px/);
+  assert.match(pauseButton, /min-height:\s*44px/);
+});

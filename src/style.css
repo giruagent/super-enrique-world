@@ -24,6 +24,7 @@ body {
 button {
   color: inherit;
   font: inherit;
+  touch-action: manipulation;
 }
 .app-shell {
   width: min(1180px, 100% - 48px);
@@ -132,8 +133,8 @@ h1 {
   display: flex;
   align-items: center;
   gap: 7px;
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 10px;
   border: 1px solid #8d795b;
   border-radius: 4px;
@@ -243,7 +244,7 @@ canvas {
 }
 .primary-button,
 .quiet-button {
-  min-height: 43px;
+  min-height: 44px;
   padding: 0 15px;
   border-radius: 4px;
   font-weight: 700;
@@ -291,6 +292,7 @@ canvas {
   background: #20272c;
   font: inherit;
   font-size: 12px;
+  touch-action: manipulation;
 }
 .route-select option:disabled {
   color: #85867f;
@@ -333,7 +335,8 @@ canvas {
 }
 .pause-button {
   justify-content: center;
-  width: 38px;
+  width: 44px;
+  min-height: 44px;
   padding: 0;
   cursor: pointer;
   font-size: 15px;
@@ -357,7 +360,7 @@ canvas {
   color: #f2dfbc;
   background: #343938;
   font-size: 23px;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
