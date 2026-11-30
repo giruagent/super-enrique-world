@@ -62,6 +62,7 @@ export function startGame(version: string) {
   const gameColumn = $(".game-column");
   const fullscreenButton = $("#fullscreen-button") as HTMLButtonElement;
   const fullscreenLabel = $("#fullscreen-label");
+  const fullscreenIcon = $(".fullscreen-icon");
   const startButton = $("#start-button") as HTMLButtonElement;
   const routeSelect = $("#route-select") as HTMLSelectElement;
   let level: Level = DYE_STEPS;
@@ -203,6 +204,7 @@ export function startGame(version: string) {
     fullscreenButton.setAttribute("aria-pressed", String(active));
     fullscreenButton.setAttribute("aria-label", label);
     fullscreenLabel.textContent = label;
+    fullscreenIcon.textContent = active ? "×" : "⛶";
   };
   const setExpandedView = (expanded: boolean) => {
     expandedView = expanded;
