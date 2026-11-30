@@ -1,6 +1,6 @@
 # Game design brief
 
-**Shipped status.** Version 0.3.0 contains three playable districts: Dye Steps, Counterweight Yard, and Roofline Exchange. Signal Pulse, spindle rollers, enemies, and advanced settings remain deferred proposals.
+**Shipped status.** Version 0.3.1 contains three playable districts: Dye Steps, Counterweight Yard, and Roofline Exchange. Its fullscreen wrapper blocks browser zoom gestures over the game while preserving normal page zoom elsewhere. Fullscreen fills the viewport with uniform scaling: portrait shows the full logical height with a narrower horizontal camera view, while wide landscape anchors the camera at the route floor. Normal play retains the 480×270 view. Signal Pulse, spindle rollers, enemies, and advanced settings remain deferred proposals.
 
 ## Vision
 

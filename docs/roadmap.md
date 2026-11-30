@@ -20,6 +20,10 @@ Added Counterweight Yard and Roofline Exchange as distinct hand-authored routes 
 
 Signal Pulse, spindle rollers, enemies, and new movement physics remain deferred proposals. Continue playtesting all routes on physical Android and iPhone devices; physical-device playtesting remains outstanding.
 
+## 3.1 · iOS gesture-safe fullscreen (0.3.1) — shipped
+
+The game wrapper blocks browser pinch and pan gestures across the play surface, while leaving page zoom available outside game interaction surfaces. Pseudo-fullscreen fixes that wrapper over the viewport and hides page scrolling; native standard and WebKit-prefixed fullscreen APIs target the same wrapper. Touch controls and pause remain accessible with safe-area spacing. Fullscreen fills the screen using uniform scaling and a responsive logical camera: portrait reveals the full game height and crops horizontal world view, while wide landscape anchors the camera to the floor. Normal play retains 16:9. Browser emulation is not physical iPhone validation.
+
 ## 4 · Release candidate
 
 Complete all stages in supported desktop browsers and representative Android and iPhone hardware. Measure frame time, transfer size, and texture memory, record remaining issues, and rerun checks from a clean lockfile install.
