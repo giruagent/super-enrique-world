@@ -38,6 +38,7 @@ import {
 import {
   getAnimation,
   getSpriteDestination,
+  snapSpriteDestinationToPixels,
   ATLAS_FILE,
   SPRITE_MAP_FILE,
 } from "./assets/enrique.ts";
@@ -570,6 +571,7 @@ export function startGame() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    context.imageSmoothingQuality = "high";
     viewport = nextViewport;
     const canvasRect = canvas.getBoundingClientRect();
     const hudRect = hud.getBoundingClientRect();
@@ -1199,10 +1201,16 @@ export function startGame() {
         : Math.min((animation?.frames.length ?? 1) - 1, frameIndex);
     const rect = animation?.frames[index];
     if (atlas && rect) {
-      const destination = getSpriteDestination(
-        x + PLAYER.width / 2,
-        y + PLAYER.height,
-        facingLeft,
+      const destination = snapSpriteDestinationToPixels(
+        getSpriteDestination(
+          x + PLAYER.width / 2,
+          y + PLAYER.height,
+          facingLeft,
+        ),
+        cameraX,
+        cameraY,
+        canvas.width / viewport.width,
+        canvas.height / viewport.height,
       );
       context.save();
       context.globalAlpha = pose?.opacity ?? 1;

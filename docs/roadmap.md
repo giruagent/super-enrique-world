@@ -68,6 +68,10 @@ Fit world selection and route details into desktop viewports without page or men
 
 Keep every world's five routes in the same three-row campaign-map path so switching worlds preserves menu height and route positions.
 
+## 0.11.5 · Crisp character rendering
+
+Use high-quality atlas resampling and snap Enrique's rendered sprite edges to the canvas backing-store pixel grid while preserving the smooth, painted art.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

@@ -119,3 +119,17 @@ export function getSpriteDestination(
     height,
   ];
 }
+
+export function snapSpriteDestinationToPixels(
+  [x, y, width, height]: [number, number, number, number],
+  cameraX: number,
+  cameraY: number,
+  scaleX: number,
+  scaleY: number,
+): [number, number, number, number] {
+  const left = Math.round((x - cameraX) * scaleX) / scaleX + cameraX;
+  const right = Math.round((x + width - cameraX) * scaleX) / scaleX + cameraX;
+  const top = Math.round((y - cameraY) * scaleY) / scaleY + cameraY;
+  const bottom = Math.round((y + height - cameraY) * scaleY) / scaleY + cameraY;
+  return [left, top, right - left, bottom - top];
+}

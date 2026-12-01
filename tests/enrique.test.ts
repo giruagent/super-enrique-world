@@ -5,6 +5,7 @@ import {
   ATLAS_FILE,
   getIdleFrame,
   getSpriteDestination,
+  snapSpriteDestinationToPixels,
 } from "../src/game/assets/enrique.ts";
 
 const atlasSize = { width: 1280, height: 1280 };
@@ -68,4 +69,28 @@ test("left and right facing sprites keep the same logical foot anchor", () => {
     assert.equal(x + (width * anchorX) / 256, 43);
     assert.ok(Math.abs(y + (height * 232) / 256 - 230) < 1e-9);
   }
+});
+
+test("running sprite destination edges align to backing-store pixels", () => {
+  const cameraX = 13.7;
+  const cameraY = 5.25;
+  const scaleX = 2.75;
+  const scaleY = 1.875;
+  const destination = snapSpriteDestinationToPixels(
+    [38.43, 74.19, 26, 32],
+    cameraX,
+    cameraY,
+    scaleX,
+    scaleY,
+  );
+  const [x, y, width, height] = destination;
+  const deviceEdges = [
+    (x - cameraX) * scaleX,
+    (x + width - cameraX) * scaleX,
+    (y - cameraY) * scaleY,
+    (y + height - cameraY) * scaleY,
+  ];
+
+  for (const edge of deviceEdges)
+    assert.ok(Math.abs(edge - Math.round(edge)) < 1e-9);
 });

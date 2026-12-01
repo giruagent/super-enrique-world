@@ -1,5 +1,10 @@
 # Glasswater milestone record · 0.11.0
 
+## Crisp character rendering · 0.11.5
+
+- Enrique's sprite destination edges now snap to device-backed canvas pixels each frame, and Canvas uses high-quality sprite resampling where supported. This reduces movement softness without changing the supplied atlas or disabling its smooth shading.
+- Added a regression test for horizontal and vertical pixel alignment. `npm run check` passes all 93 tests; `npm run build` passes.
+
 ## Stable world switching · 0.11.4
 
 - World 1 and Glasswater now share one five-slot, three-row route path. World 2 no longer expands to five full-width rows, so switching regions preserves the map's shape and menu position.

@@ -1,6 +1,6 @@
 {
   "name": "super-enrique-world",
-  "version": "0.11.4",
+  "version": "0.11.5",
   "private": true,
   "description": "An original browser platformer starring Enrique.",
   "type": "module",
