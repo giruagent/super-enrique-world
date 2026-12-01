@@ -42,3 +42,7 @@ Landing dust, pickup and shield effects, shaft markings, and complete Yard hoist
 ## Power equipment (0.9.1)
 
 Relay shield plates, spring boots, the silk scarf/glider, copper overdrive feathers, and protection sparks in `src/game/power-art.ts` are original Canvas artwork created for this project. They overlay the supplied character without modifying its atlas or map. No external art or runtime dependencies were added.
+
+## Colossus impact feedback (0.9.3)
+
+The Colossus hit recoil, crown flash, and expanding armor shards are original Canvas effects in src/game/workshop-art.ts, driven by the boss stomp event.

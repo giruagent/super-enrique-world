@@ -114,6 +114,7 @@ export function startGame() {
   let cameraTopInset = 110;
   const effects: Effect[] = [];
   let landedAt = -1;
+  let bossHitAt = -Infinity;
 
   let launchAt: number | undefined;
   let elapsed = 0;
@@ -656,6 +657,7 @@ export function startGame() {
           );
           break;
         case "boss":
+          if (event.name === "Storm Colossus") bossHitAt = elapsed;
           emitEffect(
             "stomp",
             attempt.player.x + 7,
@@ -976,6 +978,7 @@ export function startGame() {
           encounterTime,
           attempt.bossHits.get(enemy) ?? 0,
           prefersReducedMotion.matches,
+          elapsed - bossHitAt,
         );
     }
     for (const effect of bossDefeats) {

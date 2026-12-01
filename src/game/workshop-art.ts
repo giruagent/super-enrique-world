@@ -91,6 +91,7 @@ export function drawEnemy(
   time: number,
   hits = 0,
   reducedMotion = false,
+  hitAge = Number.POSITIVE_INFINITY,
 ) {
   const { x, y, w, h } = enemyBounds(enemy, time);
   const drone = enemy.kind === "drone";
@@ -109,11 +110,14 @@ export function drawEnemy(
           : phase === "recover"
             ? 2
             : 0;
+      const impact = Math.max(0, 1 - hitAge / 0.42);
+      const recoil = reducedMotion ? 0 : Math.sin(impact * Math.PI) * 5;
+      ctx.translate(-motion.direction * recoil, 0);
       ctx.translate(w / 2, h);
-      ctx.scale(motion.direction, 1);
+      ctx.scale(motion.direction * (1 + impact * 0.12), 1);
       ctx.translate(-w / 2, -h);
       ctx.translate(0, h);
-      ctx.scale(1, 1 - compression / h);
+      ctx.scale(1, 1 - compression / h - impact * 0.16);
       ctx.translate(0, -h);
       ctx.fillStyle = "#14182d";
       ctx.beginPath();
@@ -128,11 +132,13 @@ export function drawEnemy(
       ctx.fillStyle = "#1d243c";
       ctx.fillRect(-7, 14, w + 14, h - 17);
       ctx.fillStyle =
-        phase === "warning"
-          ? "#ffb76b"
-          : phase === "charge"
-            ? "#ff6e82"
-            : "#9affe3";
+        impact > 0.72
+          ? "#fff6d9"
+          : phase === "warning"
+            ? "#ffb76b"
+            : phase === "charge"
+              ? "#ff6e82"
+              : "#9affe3";
       ctx.fillRect(9, 3, w - 18, 8);
       ctx.fillRect(-4, h - 4, 26, 5);
       ctx.fillRect(w - 22, h - 4, 26, 5);
@@ -147,6 +153,30 @@ export function drawEnemy(
       for (let cell = 0; cell < 6; cell++) {
         ctx.fillStyle = cell < 6 - hits ? "#9affe3" : "#3d4058";
         ctx.fillRect(13 + cell * 9, 34, 5, 3);
+      }
+      if (impact > 0) {
+        ctx.globalAlpha = impact;
+        ctx.strokeStyle = "#fff0b1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(w / 2, 13, 17 + (1 - impact) * 13, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#fff4c7";
+        for (let shard = 0; shard < 8; shard++) {
+          const angle =
+            (shard * Math.PI) / 4 + (reducedMotion ? 0 : hitAge * 2);
+          const distance = 17 + (1 - impact) * 10;
+          const sx = w / 2 + Math.cos(angle) * distance;
+          const sy = 13 + Math.sin(angle) * distance * 0.68;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 3);
+          ctx.lineTo(sx + 2, sy);
+          ctx.lineTo(sx, sy + 3);
+          ctx.lineTo(sx - 2, sy);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       }
       ctx.restore();
       return;

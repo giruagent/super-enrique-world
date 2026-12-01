@@ -30,7 +30,7 @@ A relay shield absorbs one hit. A spring coil boosts jumps for five seconds. A s
 
 Copper Furnace and Night Sentinel each take three stomps. Defeating both completes Ember Terminal immediately. Its last stamp sits before the Sentinel, and the launch tower is visible from the final fight.
 
-The Storm Colossus takes six stomps, with one damaging stomp per crown opening. Its 3.5-second cycle includes preparation, charge, a longer 1.2-second open crown, and recovery. It alternates direction continuously. The DOM health meter shows remaining hits and the current attack cue. Closed armor safely bounces a descending player away.
+The Storm Colossus takes six stomps, with one damaging stomp per crown opening. Its 3.5-second cycle includes preparation, charge, a longer 1.2-second open crown, and recovery. It alternates direction continuously. The DOM health meter shows remaining hits and the current attack cue. A successful stomp triggers a brief recoil, armor squash, bright crown flash, and expanding impact shards. Closed armor safely bounces a descending player away.
 
 ## Feedback and access
 
