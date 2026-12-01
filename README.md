@@ -52,6 +52,8 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 
 Read the [game design](docs/game-design.md), [architecture](docs/architecture.md), [stack decision](docs/adr/0001-browser-game-stack.md), [roadmap](docs/roadmap.md), and [asset provenance](docs/asset-provenance.md).
 
+The [World 2 plan](docs/world-2-plan.md) defines the next five levels and the five-level structure for future worlds.
+
 ## Create a level
 
 The [level creator guide](docs/level-creator.md) covers level data, the content catalog, validation, replay files, asset provenance, and adding routes to the campaign map. Run `npm run level -- catalog` to get started.

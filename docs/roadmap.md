@@ -52,6 +52,10 @@ Removed the second inherited house from Storm Crown where it visually crossed th
 
 A successful Storm Colossus stomp now compresses and recoils its armor, flashes the crown, and throws a short expanding burst of shards. The effect lasts 0.42 seconds and avoids repeated flashing.
 
+## Next world · Glasswater Conservatory
+
+Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contains five levels, with a boss finale in its fifth level. This is a planned milestone, not shipped content.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

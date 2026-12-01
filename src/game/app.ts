@@ -132,6 +132,7 @@ export function startGame() {
     bossDefeats.length = 0;
     effects.length = 0;
     landedAt = -1;
+    bossHitAt = -Infinity;
 
     launchAt = undefined;
     bossStatus.hidden = true;

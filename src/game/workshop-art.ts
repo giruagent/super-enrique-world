@@ -114,10 +114,13 @@ export function drawEnemy(
       const recoil = reducedMotion ? 0 : Math.sin(impact * Math.PI) * 5;
       ctx.translate(-motion.direction * recoil, 0);
       ctx.translate(w / 2, h);
-      ctx.scale(motion.direction * (1 + impact * 0.12), 1);
+      ctx.scale(
+        motion.direction * (1 + (reducedMotion ? 0 : impact * 0.12)),
+        1,
+      );
       ctx.translate(-w / 2, -h);
       ctx.translate(0, h);
-      ctx.scale(1, 1 - compression / h - impact * 0.16);
+      ctx.scale(1, 1 - compression / h - (reducedMotion ? 0 : impact * 0.16));
       ctx.translate(0, -h);
       ctx.fillStyle = "#14182d";
       ctx.beginPath();
@@ -159,13 +162,19 @@ export function drawEnemy(
         ctx.strokeStyle = "#fff0b1";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(w / 2, 13, 17 + (1 - impact) * 13, 0, Math.PI * 2);
+        ctx.arc(
+          w / 2,
+          13,
+          17 + (reducedMotion ? 0 : (1 - impact) * 13),
+          0,
+          Math.PI * 2,
+        );
         ctx.stroke();
         ctx.fillStyle = "#fff4c7";
         for (let shard = 0; shard < 8; shard++) {
           const angle =
             (shard * Math.PI) / 4 + (reducedMotion ? 0 : hitAge * 2);
-          const distance = 17 + (1 - impact) * 10;
+          const distance = 17 + (reducedMotion ? 0 : (1 - impact) * 10);
           const sx = w / 2 + Math.cos(angle) * distance;
           const sy = 13 + Math.sin(angle) * distance * 0.68;
           ctx.beginPath();
