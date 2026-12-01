@@ -123,11 +123,13 @@ export function enemyBounds(enemy: Enemy, time: number) {
           ? 36
           : 20;
   const h =
-    enemy.kind === "colossus" || enemy.kind === "tidekeeper"
-      ? 52
-      : boss
-        ? 26
-        : 14;
+    enemy.kind === "colossus"
+      ? 46
+      : enemy.kind === "tidekeeper"
+        ? 52
+        : boss
+          ? 26
+          : 14;
   const speed =
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
