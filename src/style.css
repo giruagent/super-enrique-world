@@ -556,3 +556,22 @@ h2 {
     display: none;
   }
 }
+
+.game-version {
+  position: absolute;
+  z-index: 6;
+  left: var(--left);
+  bottom: max(4px, env(safe-area-inset-bottom));
+  color: #eee2f7;
+  background: #191327d9;
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+@media (any-pointer: coarse) {
+  .game-column[data-mode="playing"] .game-version {
+    bottom: calc(var(--bottom) + clamp(56px, 13vw, 76px) + 5px);
+  }
+}

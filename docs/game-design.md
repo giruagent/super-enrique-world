@@ -49,3 +49,5 @@ The campaign map shows open, locked, and cleared districts. Select a cleared dis
 The fifth route unlocks after Ember Terminal. Its Storm Colossus is 76×46 logical pixels and takes six stomps. Amber warns before a horizontal charge, red marks the charge, and mint marks the exposed crown. Closed armor bounces a descending player away. The HUD displays remaining hits and the current cue.
 
 Guardian damage and defeated guardians survive retries within the current run. Restarting or leaving the route starts a fresh encounter. Ember Terminal now uses open guardian crowns and supplies a shield before its arena.
+
+Version 0.7.1 completes Ember Terminal immediately when both guardians are defeated. This removes the additional exit traversal after combat. The visible version label identifies the loaded build in menus and gameplay.

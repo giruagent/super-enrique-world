@@ -44,6 +44,7 @@ export type SceneryShape = {
 };
 
 export type Level = {
+  completion?: "exit" | "guardians";
   id: string;
   title: string;
   intro: string;

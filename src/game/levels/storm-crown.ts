@@ -4,6 +4,7 @@ import { EMBER_TERMINAL } from "./ember-terminal.ts";
 export const STORM_CROWN: Level = {
   ...EMBER_TERMINAL,
   id: "storm-crown",
+  completion: "exit",
   title: "Storm Crown",
   intro:
     "The Storm Colossus guards the final signal. Amber means prepare, red means charge, mint means jump onto its crown. Land six stomps. Damage holds after a retry.",

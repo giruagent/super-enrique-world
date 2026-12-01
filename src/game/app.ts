@@ -508,7 +508,17 @@ export function startGame() {
           );
           break;
         case "exit-locked":
-          showBanner("Defeat the guardian to unlock the launch tower.");
+          showBanner(
+            level.enemies
+              .filter(
+                (enemy) => bossName(enemy) && !attempt.defeated.has(enemy),
+              )
+              .map(
+                (enemy) =>
+                  `${bossName(enemy)}: ${bossHealth(enemy) - (attempt.bossHits.get(enemy) ?? 0)} stomps left`,
+              )
+              .join(" · "),
+          );
           break;
         case "shield-hit":
           audio.play("hit");
@@ -550,7 +560,8 @@ export function startGame() {
       (enemy) =>
         bossName(enemy) &&
         !attempt.defeated.has(enemy) &&
-        Math.abs(enemy.x - attempt.player.x) < 270,
+        (Math.abs(enemy.x - attempt.player.x) < 270 ||
+          attempt.player.x > level.exit.x - 100),
     );
     if (guardian) {
       const remaining =

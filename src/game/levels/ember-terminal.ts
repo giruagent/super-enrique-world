@@ -3,9 +3,10 @@ import { DYE_STEPS } from "./dye-steps.ts";
 
 export const EMBER_TERMINAL: Level = {
   id: "ember-terminal",
+  completion: "guardians",
   title: "Ember Terminal",
   intro:
-    "Cross the dispatch decks. Land three stomps on each guardian to launch the signal. Guardian damage holds after a retry. Stomp from above to open the launch tower.",
+    "Defeat both guardians with three stomps each. The second guardian’s defeat launches the signal and completes the route. Guardian damage holds after a retry.",
   width: 1730,
   spawn: { x: 34, y: 208 },
   palette: {

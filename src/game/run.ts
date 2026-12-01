@@ -176,7 +176,13 @@ export function stepRun(
     next.run = collectStamp(next.run, stamp);
     events.push({ kind: "stamp" });
   }
-  if (playerTouchesExit(next.player, level)) {
+  const guardians = level.enemies.filter((enemy) => bossName(enemy));
+  const guardiansCleared =
+    guardians.length > 0 &&
+    guardians.every((enemy) => next.defeated.has(enemy));
+  if (level.completion === "guardians" && guardiansCleared) {
+    events.push({ kind: "clear" });
+  } else if (playerTouchesExit(next.player, level)) {
     if (
       level.enemies.some(
         (enemy) => bossName(enemy) && !next.defeated.has(enemy),
