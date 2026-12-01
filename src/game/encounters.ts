@@ -43,7 +43,7 @@ export function bossHealth(enemy: Enemy) {
   return enemy.kind === "colossus" ? 6 : 3;
 }
 
-export const COLOSSUS_CYCLE = 3.2;
+export const COLOSSUS_CYCLE = 3.5;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -60,7 +60,7 @@ export function bossPhase(enemy: Enemy, time: number) {
     ? "warning"
     : elapsed < 2.05
       ? "charge"
-      : elapsed < 2.95
+      : elapsed < 3.25
         ? "open"
         : "recover";
 }
