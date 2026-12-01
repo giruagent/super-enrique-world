@@ -29,7 +29,7 @@ The map UI and trail, Skitter and Hopper sprites, guardian shells and health mar
 
 ## Storm Crown (0.7.0)
 
-The Storm Colossus body, crown, armor colors, and foot assemblies are original Canvas artwork. Storm Crown reuses the project's original workshop scenery and palette system.
+The Storm Colossus body, crown, armor colors, and foot assemblies are original Canvas artwork. Storm Crown reuses the project's original workshop scenery and palette system. Its second Ember Terminal house is omitted so the structure does not visually span the arena's bridge gap.
 
 ## Defeat animation (0.8.1)
 
