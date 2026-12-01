@@ -1,0 +1,152 @@
+[
+  {
+    "frames": 145,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 140,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 205,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 75,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 15,
+    "left": false,
+    "right": false,
+    "jump": true
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 55,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 70,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 15,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 10,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 15,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": false,
+    "jump": true
+  },
+  {
+    "frames": 20,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": false,
+    "jump": true
+  },
+  {
+    "frames": 20,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": false,
+    "jump": true
+  },
+  {
+    "frames": 20,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": false,
+    "jump": true
+  },
+  {
+    "frames": 5,
+    "left": false,
+    "right": false,
+    "jump": false
+  },
+  {
+    "frames": 200,
+    "left": false,
+    "right": true,
+    "jump": false
+  }
+]

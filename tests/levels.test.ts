@@ -16,7 +16,13 @@ import {
 test("campaign lists the planned districts and unlocks them in order", () => {
   assert.deepEqual(
     LEVELS.map(({ id }) => id),
-    ["dye-steps", "counterweight-yard", "roofline-exchange", "ember-terminal"],
+    [
+      "dye-steps",
+      "counterweight-yard",
+      "roofline-exchange",
+      "ember-terminal",
+      "storm-crown",
+    ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
   assert.equal(isLevelUnlocked("counterweight-yard", []), false);
@@ -28,7 +34,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
   );
   assert.equal(getNextLevel("dye-steps")?.id, "counterweight-yard");
   assert.equal(getNextLevel("counterweight-yard")?.id, "roofline-exchange");
-  assert.equal(getNextLevel("ember-terminal"), undefined);
+  assert.equal(getNextLevel("storm-crown"), undefined);
   assert.equal(getUnlockPrerequisite("dye-steps"), undefined);
   assert.equal(getUnlockPrerequisite("counterweight-yard")?.id, "dye-steps");
   assert.equal(
@@ -39,7 +45,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 4);
+  assert.equal(LEVELS.length, 5);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());

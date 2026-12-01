@@ -1,8 +1,8 @@
 # Super Enrique World
 
-Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across four hillside workshop districts.
+Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.6.0** adds Ember Terminal, two new enemies, two guardian encounters, silk sail and overdrive power-ups, a campaign map with replay, lantern checkpoints, and animated signal launch goals. Agents can generate, validate, and replay level drafts with the level creator CLI.
+**Version 0.7.0** adds Ember Terminal, two new enemies, two guardian encounters, silk sail and overdrive power-ups, a campaign map with replay, lantern checkpoints, and animated signal launch goals. Agents can generate, validate, and replay level drafts with the level creator CLI.
 
 ## Play
 

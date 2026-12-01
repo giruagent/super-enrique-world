@@ -5,7 +5,7 @@ export const EMBER_TERMINAL: Level = {
   id: "ember-terminal",
   title: "Ember Terminal",
   intro:
-    "Cross the dispatch decks. Land three stomps on each guardian to launch the signal. Wait for the Sentinel’s shell to open.",
+    "Cross the dispatch decks. Land three stomps on each guardian to launch the signal. Guardian damage holds after a retry. Stomp from above to open the launch tower.",
   width: 1730,
   spawn: { x: 34, y: 208 },
   palette: {
@@ -77,6 +77,7 @@ export const EMBER_TERMINAL: Level = {
   powerUps: [
     { kind: "sail", x: 248, y: 200 },
     { kind: "overdrive", x: 493, y: 199 },
+    { kind: "guard", x: 916, y: 214 },
   ],
   exit: { x: 1644, y: 157, w: 42, h: 73 },
 };

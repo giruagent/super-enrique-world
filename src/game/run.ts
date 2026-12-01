@@ -1,5 +1,6 @@
 import {
   bossGuarded,
+  bossHealth,
   bossName,
   enemyContact,
   powerTouches,
@@ -92,7 +93,13 @@ export function stepRun(
   const next = { ...attempt, player, time };
   const events: RunEvent[] = [];
   const retry = () => ({
-    attempt: makeAttempt(level, respawn(attempt.run)),
+    attempt: {
+      ...makeAttempt(level, respawn(attempt.run)),
+      defeated: new Set(
+        [...attempt.defeated].filter((enemy) => bossName(enemy)),
+      ),
+      bossHits: attempt.bossHits,
+    },
     events: [{ kind: "retry" }] satisfies RunEvent[],
   });
   if (player.y > 300) return retry();
@@ -116,13 +123,23 @@ export function stepRun(
       attempt.time,
       time,
     );
-    if (contact === "stomp" && !bossGuarded(enemy, time)) {
+    if (contact === "stomp" && bossGuarded(enemy, time)) {
+      next.player = stompBounce(player, enemy, time);
+      next.hitGraceUntil = time + 0.3;
+      break;
+    }
+    if (contact === "stomp") {
       const boss = bossName(enemy);
       if (boss) {
         const hits = (next.bossHits.get(enemy) ?? 0) + 1;
         next.bossHits = new Map([...next.bossHits, [enemy, hits]]);
-        events.push({ kind: "boss", name: boss, remaining: 3 - hits });
-        if (hits === 3) next.defeated = new Set([...next.defeated, enemy]);
+        events.push({
+          kind: "boss",
+          name: boss,
+          remaining: bossHealth(enemy) - hits,
+        });
+        if (hits >= bossHealth(enemy))
+          next.defeated = new Set([...next.defeated, enemy]);
       } else {
         next.defeated = new Set([...next.defeated, enemy]);
         events.push({ kind: "stomp" });

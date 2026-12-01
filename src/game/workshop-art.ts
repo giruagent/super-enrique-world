@@ -1,5 +1,7 @@
 import {
   bossGuarded,
+  bossHealth,
+  bossPhase,
   bossName,
   enemyBounds,
   type Enemy,
@@ -95,6 +97,26 @@ export function drawEnemy(
   ctx.translate(Math.round(x), Math.round(y));
   if (bossName(enemy)) {
     const guarded = bossGuarded(enemy, time);
+    if (enemy.kind === "colossus") {
+      const phase = bossPhase(enemy, time);
+      ctx.fillStyle = "#1d243c";
+      ctx.fillRect(-7, 14, w + 14, h - 17);
+      ctx.fillStyle =
+        phase === "warning"
+          ? "#ffb76b"
+          : phase === "charge"
+            ? "#ff6e82"
+            : "#9affe3";
+      ctx.fillRect(9, 3, w - 18, 8);
+      ctx.fillRect(-4, h - 4, 26, 5);
+      ctx.fillRect(w - 22, h - 4, 26, 5);
+      ctx.fillStyle = "#776b9e";
+      for (let rib = 0; rib < 4; rib++) ctx.fillRect(8 + rib * 17, 23, 10, 13);
+      ctx.fillStyle = "#ffe1a1";
+      ctx.fillRect(31, 12, 14, 14);
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle = "#21162f";
     ctx.beginPath();
     ctx.roundRect(0, 0, w, h, [11, 11, 4, 4]);
@@ -103,8 +125,8 @@ export function drawEnemy(
     ctx.fillRect(4, 6, w - 8, 9);
     ctx.fillStyle = guarded ? "#94f6f0" : "#ffd37f";
     ctx.fillRect(6, 1, w - 12, 4);
-    for (let cell = 0; cell < 3; cell++) {
-      ctx.fillStyle = cell < 3 - hits ? "#fff1a2" : "#533e64";
+    for (let cell = 0; cell < bossHealth(enemy); cell++) {
+      ctx.fillStyle = cell < bossHealth(enemy) - hits ? "#fff1a2" : "#533e64";
       ctx.fillRect(8 + cell * 8, 18, 4, 4);
     }
     if (guarded) {

@@ -26,3 +26,7 @@ The loom façades, awnings, masonry, and stitched walkway treatments in `src/gam
 ## Ember Terminal and campaign map (0.6.0)
 
 The map UI and trail, Skitter and Hopper sprites, guardian shells and health marks, silk sail and overdrive glyphs, lantern beacons, signal launch tower and capsule animation, and Ember Terminal score are original work created for this project. Art uses Canvas or CSS primitives and music uses the existing local synthesizer. The campaign opening uses the supplied Enrique atlas under its existing reuse permission.
+
+## Storm Crown (0.7.0)
+
+The Storm Colossus body, crown, armor colors, and foot assemblies are original Canvas artwork. Storm Crown reuses the project's original workshop scenery and palette system.

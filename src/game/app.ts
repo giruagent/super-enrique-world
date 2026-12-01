@@ -1,3 +1,4 @@
+import { bossHealth, bossName, bossPhase } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
 import { GameAudio } from "./audio.ts";
 import { drawDyeDeck, drawDyeLoom } from "./dye-art.ts";
@@ -507,7 +508,7 @@ export function startGame() {
           );
           break;
         case "exit-locked":
-          showBanner("Defeat the remaining guardians to launch the signal.");
+          showBanner("Defeat the guardian to unlock the launch tower.");
           break;
         case "shield-hit":
           audio.play("hit");
@@ -545,6 +546,20 @@ export function startGame() {
         ? `Overdrive ${Math.ceil(overdriveUntil - time)}s`
         : "",
     ].filter(Boolean);
+    const guardian = level.enemies.find(
+      (enemy) =>
+        bossName(enemy) &&
+        !attempt.defeated.has(enemy) &&
+        Math.abs(enemy.x - attempt.player.x) < 270,
+    );
+    if (guardian) {
+      const remaining =
+        bossHealth(guardian) - (attempt.bossHits.get(guardian) ?? 0);
+      const phase = bossPhase(guardian, time);
+      powerLabels.push(
+        `${bossName(guardian)} · ${remaining}/${bossHealth(guardian)} · ${phase === "open" ? "Stomp the crown" : phase === "warning" ? "Prepare" : "Charge — jump clear"}`,
+      );
+    }
     powerStatus.hidden = powerLabels.length === 0;
     setTextIfChanged(powerStatus, powerLabels.join(" · "));
     const latest =

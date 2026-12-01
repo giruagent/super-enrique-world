@@ -543,3 +543,16 @@ h2 {
 .map-node:nth-child(4) {
   grid-area: 2 / 1;
 }
+
+.power-chip {
+  max-width: min(100%, 440px);
+  white-space: normal;
+}
+.map-node:nth-child(5) {
+  grid-area: 3 / 1 / auto / -1;
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  .title-art {
+    display: none;
+  }
+}

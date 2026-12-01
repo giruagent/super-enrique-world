@@ -43,3 +43,9 @@ Ember Terminal unlocks after Roofline Exchange. Skitters patrol faster than wind
 The arena lantern covers the two guardians. Three stomps defeat each one. The Night Sentinel's cyan shell blocks stomps until it opens. After both guardians fall, reaching the illuminated launch tower sends up the signal capsule.
 
 The campaign map shows open, locked, and cleared districts. Select a cleared district to replay it. Relay lanterns light mint at the active retry point. The launch tower sends up a capsule when you clear a route.
+
+## Storm Crown (0.7.0)
+
+The fifth route unlocks after Ember Terminal. Its Storm Colossus is 76×46 logical pixels and takes six stomps. Amber warns before a horizontal charge, red marks the charge, and mint marks the exposed crown. Closed armor bounces a descending player away. The HUD displays remaining hits and the current cue.
+
+Guardian damage and defeated guardians survive retries within the current run. Restarting or leaving the route starts a fresh encounter. Ember Terminal now uses open guardian crowns and supplies a shield before its arena.

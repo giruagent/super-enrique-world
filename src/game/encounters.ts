@@ -7,6 +7,7 @@ export const ENEMY_KINDS = [
   "hopper",
   "furnace",
   "sentinel",
+  "colossus",
 ] as const;
 export const POWER_KINDS = ["guard", "spring", "sail", "overdrive"] as const;
 
@@ -27,23 +28,36 @@ export const POWER_RADIUS = 9;
 export const BOSS_NAMES = {
   furnace: "Copper Furnace",
   sentinel: "Night Sentinel",
+  colossus: "Storm Colossus",
 } as const;
 
 export function bossName(enemy: Enemy) {
-  return enemy.kind === "furnace" || enemy.kind === "sentinel"
+  return enemy.kind === "furnace" ||
+    enemy.kind === "sentinel" ||
+    enemy.kind === "colossus"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
 
+export function bossHealth(enemy: Enemy) {
+  return enemy.kind === "colossus" ? 6 : 3;
+}
+
+export function bossPhase(enemy: Enemy, time: number) {
+  if (enemy.kind !== "colossus") return "open";
+  const cycle = time % 5;
+  return cycle < 1 ? "warning" : cycle < 2.1 ? "charge" : "open";
+}
+
 export function bossGuarded(enemy: Enemy, time: number) {
-  return enemy.kind === "sentinel" && time % 3 < 0.9;
+  return enemy.kind === "colossus" && bossPhase(enemy, time) !== "open";
 }
 
 export function enemyBounds(enemy: Enemy, time: number) {
   const boss = bossName(enemy);
   const drone = enemy.kind === "drone";
-  const w = boss ? 36 : 20;
-  const h = boss ? 26 : 14;
+  const w = enemy.kind === "colossus" ? 76 : boss ? 36 : 20;
+  const h = enemy.kind === "colossus" ? 46 : boss ? 26 : 14;
   const speed =
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
@@ -54,7 +68,17 @@ export function enemyBounds(enemy: Enemy, time: number) {
         ? -Math.sin(phase * 2) * 7
         : 0;
   return {
-    x: enemy.x + Math.sin(phase) * enemy.range - w / 2,
+    x:
+      enemy.kind === "colossus"
+        ? enemy.x +
+          (time % 5 < 1
+            ? -1
+            : time % 5 < 2.1
+              ? -1 + 2 * (((time % 5) - 1) / 1.1)
+              : 1) *
+            enemy.range -
+          w / 2
+        : enemy.x + Math.sin(phase) * enemy.range - w / 2,
     y: enemy.y - h - lift,
     w,
     h,

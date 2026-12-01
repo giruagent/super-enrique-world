@@ -1,3 +1,4 @@
+import stormReplay from "./fixtures/storm-crown-replay.json" with { type: "json" };
 import emberReplay from "./fixtures/ember-terminal-replay.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -81,4 +82,37 @@ test("Ember Terminal requires both guardians and has a complete zero-retry run",
   assert.ok(cleared);
   assert.equal(attempt.run.deaths, 0);
   assert.deepEqual([...attempt.bossHits.values()], [3, 3]);
+});
+
+test("Storm Crown clears after six Colossus hits", () => {
+  const level = LEVELS.find((route) => route.id === "storm-crown")!;
+  let attempt = makeAttempt(level);
+  let cleared = false;
+  for (const segment of stormReplay) {
+    for (let frame = 0; frame < segment.frames; frame++) {
+      const result = stepRun(attempt, level, segment, 1 / 60);
+      attempt = result.attempt;
+      cleared ||= result.events.some((event) => event.kind === "clear");
+    }
+  }
+  assert.ok(cleared);
+  assert.equal(attempt.run.deaths, 0);
+  assert.deepEqual([...attempt.bossHits.values()], [6]);
+});
+
+test("retry retains guardian damage and defeats", () => {
+  const level = LEVELS.find((route) => route.id === "ember-terminal")!;
+  const attempt = makeAttempt(level);
+  const boss = level.enemies[2]!;
+  attempt.bossHits = new Map([[boss, 3]]);
+  attempt.defeated = new Set([boss]);
+  attempt.player.y = 301;
+  const retried = stepRun(
+    attempt,
+    level,
+    { left: false, right: false, jump: false },
+    1 / 60,
+  ).attempt;
+  assert.equal(retried.bossHits.get(boss), 3);
+  assert.ok(retried.defeated.has(boss));
 });
