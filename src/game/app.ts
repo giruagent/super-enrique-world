@@ -568,7 +568,7 @@ export function startGame() {
         bossHealth(guardian) - (attempt.bossHits.get(guardian) ?? 0);
       const phase = bossPhase(guardian, time);
       powerLabels.push(
-        `${bossName(guardian)} · ${remaining}/${bossHealth(guardian)} · ${phase === "open" ? "Stomp the crown" : phase === "warning" ? "Prepare" : "Charge — jump clear"}`,
+        `${bossName(guardian)} · ${remaining}/${bossHealth(guardian)} · ${phase === "open" ? "Stomp the crown" : phase === "warning" ? "Prepare" : phase === "recover" ? "Armor closing" : "Charge — jump clear"}`,
       );
     }
     powerStatus.hidden = powerLabels.length === 0;

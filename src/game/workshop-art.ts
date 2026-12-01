@@ -1,4 +1,5 @@
 import {
+  colossusMotion,
   bossGuarded,
   bossHealth,
   bossPhase,
@@ -99,6 +100,27 @@ export function drawEnemy(
     const guarded = bossGuarded(enemy, time);
     if (enemy.kind === "colossus") {
       const phase = bossPhase(enemy, time);
+      const motion = colossusMotion(time);
+      const compression =
+        phase === "warning"
+          ? Math.sin((motion.elapsed / 0.8) * Math.PI) * 3
+          : phase === "recover"
+            ? 2
+            : 0;
+      ctx.translate(w / 2, h);
+      ctx.scale(motion.direction, 1);
+      ctx.translate(-w / 2, -h);
+      ctx.translate(0, compression);
+      ctx.fillStyle = "#14182d";
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h, w / 2 + 5, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (phase === "charge") {
+        ctx.fillStyle = "#eea5768a";
+        for (let trail = 0; trail < 3; trail++)
+          ctx.fillRect(-9 - trail * 6, h - 5 - trail * 3, 4, 2);
+      }
+
       ctx.fillStyle = "#1d243c";
       ctx.fillRect(-7, 14, w + 14, h - 17);
       ctx.fillStyle =
@@ -114,6 +136,14 @@ export function drawEnemy(
       for (let rib = 0; rib < 4; rib++) ctx.fillRect(8 + rib * 17, 23, 10, 13);
       ctx.fillStyle = "#ffe1a1";
       ctx.fillRect(31, 12, 14, 14);
+      ctx.fillStyle = "#16192e";
+      ctx.fillRect(51, 15, 14, 5);
+      ctx.fillStyle = "#ffebbb";
+      ctx.fillRect(60, 15, 3, 3);
+      for (let cell = 0; cell < 6; cell++) {
+        ctx.fillStyle = cell < 6 - hits ? "#9affe3" : "#3d4058";
+        ctx.fillRect(13 + cell * 9, 34, 5, 3);
+      }
       ctx.restore();
       return;
     }

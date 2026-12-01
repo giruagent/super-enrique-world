@@ -43,10 +43,26 @@ export function bossHealth(enemy: Enemy) {
   return enemy.kind === "colossus" ? 6 : 3;
 }
 
+export const COLOSSUS_CYCLE = 3.2;
+export function colossusMotion(time: number) {
+  const cycle = Math.floor(time / COLOSSUS_CYCLE);
+  const elapsed = time - cycle * COLOSSUS_CYCLE;
+  const direction = cycle % 2 === 0 ? 1 : -1;
+  const travel = Math.max(0, Math.min(1, (elapsed - 0.8) / 1.25));
+  const eased = travel * travel * (3 - 2 * travel);
+  return { position: direction * (eased * 2 - 1), direction, elapsed };
+}
+
 export function bossPhase(enemy: Enemy, time: number) {
   if (enemy.kind !== "colossus") return "open";
-  const cycle = time % 5;
-  return cycle < 1 ? "warning" : cycle < 2.1 ? "charge" : "open";
+  const { elapsed } = colossusMotion(time);
+  return elapsed < 0.8
+    ? "warning"
+    : elapsed < 2.05
+      ? "charge"
+      : elapsed < 2.95
+        ? "open"
+        : "recover";
 }
 
 export function bossGuarded(enemy: Enemy, time: number) {
@@ -70,14 +86,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
   return {
     x:
       enemy.kind === "colossus"
-        ? enemy.x +
-          (time % 5 < 1
-            ? -1
-            : time % 5 < 2.1
-              ? -1 + 2 * (((time % 5) - 1) / 1.1)
-              : 1) *
-            enemy.range -
-          w / 2
+        ? enemy.x + colossusMotion(time).position * enemy.range - w / 2
         : enemy.x + Math.sin(phase) * enemy.range - w / 2,
     y: enemy.y - h - lift,
     w,

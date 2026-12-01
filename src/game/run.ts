@@ -1,5 +1,6 @@
 import {
   bossGuarded,
+  COLOSSUS_CYCLE,
   bossHealth,
   bossName,
   enemyContact,
@@ -34,6 +35,7 @@ export type Attempt = {
   sailUntil: number;
   overdriveUntil: number;
   bossHits: ReadonlyMap<Enemy, number>;
+  bossAttackCycles: ReadonlyMap<Enemy, number>;
   hitGraceUntil: number;
   defeated: ReadonlySet<Enemy>;
   taken: ReadonlySet<PowerUp>;
@@ -69,6 +71,7 @@ export function makeAttempt(level: Level, run = makeRun(level)): Attempt {
     sailUntil: 0,
     overdriveUntil: 0,
     bossHits: new Map(),
+    bossAttackCycles: new Map(),
     hitGraceUntil: 0,
     defeated: new Set(),
     taken: new Set(),
@@ -123,7 +126,13 @@ export function stepRun(
       attempt.time,
       time,
     );
-    if (contact === "stomp" && bossGuarded(enemy, time)) {
+    if (
+      contact === "stomp" &&
+      (bossGuarded(enemy, time) ||
+        (enemy.kind === "colossus" &&
+          next.bossAttackCycles.get(enemy) ===
+            Math.floor(time / COLOSSUS_CYCLE)))
+    ) {
       next.player = stompBounce(player, enemy, time);
       next.hitGraceUntil = time + 0.3;
       break;
@@ -131,6 +140,11 @@ export function stepRun(
     if (contact === "stomp") {
       const boss = bossName(enemy);
       if (boss) {
+        if (enemy.kind === "colossus")
+          next.bossAttackCycles = new Map([
+            ...next.bossAttackCycles,
+            [enemy, Math.floor(time / COLOSSUS_CYCLE)],
+          ]);
         const hits = (next.bossHits.get(enemy) ?? 0) + 1;
         next.bossHits = new Map([...next.bossHits, [enemy, hits]]);
         events.push({

@@ -51,3 +51,5 @@ The fifth route unlocks after Ember Terminal. Its Storm Colossus is 76×46 logic
 Guardian damage and defeated guardians survive retries within the current run. Restarting or leaving the route starts a fresh encounter. Ember Terminal now uses open guardian crowns and supplies a shield before its arena.
 
 Version 0.7.1 completes Ember Terminal immediately when both guardians are defeated. This removes the additional exit traversal after combat. The visible version label identifies the loaded build in menus and gameplay.
+
+Version 0.8.0 makes the Colossus alternate charge directions continuously. Each cycle includes 0.8 seconds of preparation, 1.25 seconds of travel, a 0.9-second crown opening, and armor recovery. One stomp can damage it per opening. Body compression signals preparation, trailing sparks mark a charge, and the face turns toward the next attack.
