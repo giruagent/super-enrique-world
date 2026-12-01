@@ -35,6 +35,10 @@ npm run preview -- --host 127.0.0.1
 
 Open http://127.0.0.1:4173/super-enrique-world/. In browser devtools, verify the manifest and character requests use that prefix, the worker scope is /super-enrique-world/, the page becomes worker-controlled after activation, and no external request is needed for an offline run. For a cold offline reload, first load online, wait for navigator.serviceWorker.controller, switch the browser context offline, then reload.
 
+## Version 0.9.2 verification
+
+Version 0.9.2 removes the inherited second house from Storm Crown so it no longer visually spans the bridge gap. The Storm Colossus now exposes its crown for 1.2 seconds within a 3.5-second attack cycle, easing the six-hit finale. The worker cache version follows the package version; verify that a worker-controlled reload reports v0.9.2.
+
 ## Version 0.9.1 verification
 
 The production phone-landscape WebKit replay cleared all five routes with zero retries after replacing the power bubble. A WebKit visual sheet exercised all four equipment looks, deployed glide, and combined powers. Focused rendering tests cover facing direction and static reduced-motion equipment. Physical Apple-device validation remains open.

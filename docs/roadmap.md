@@ -44,6 +44,10 @@ Reviewed complete mandatory runs through all five districts, upper stamp paths, 
 
 Replaced the generic protection ring with readable equipment tied to each active power: hovering relay plates, spring boots, a silk scarf that opens into a glider while descending with Jump held, and directional copper overdrive trails. Effects respect reduced motion and combine when powers overlap. The character atlas and map remain unchanged.
 
+## 0.9.2 · Storm Crown clarity and balance
+
+Removed the second inherited house from Storm Crown where it visually crossed the bridge gap. Extended the Colossus open crown window to 1.2 seconds within a 3.5-second cycle to make its six-hit finale more forgiving.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.
