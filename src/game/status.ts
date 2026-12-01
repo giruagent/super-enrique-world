@@ -44,11 +44,14 @@ export function routeClearSummary(
   bankedCount: number,
   stampCount: number,
   saved: boolean,
+  morePlanned = false,
 ): string {
   if (!saved)
     return `${levelTitle} restored. Progress storage is unavailable; route unlock could not be confirmed.`;
   const continuation = nextTitle
     ? `${nextTitle} is now unlocked.`
-    : "Campaign complete.";
+    : morePlanned
+      ? "More routes are in development."
+      : "Campaign complete.";
   return `${levelTitle} restored. ${bankedCount} of ${stampCount} copper stamps banked. ${continuation}`;
 }

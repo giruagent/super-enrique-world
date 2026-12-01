@@ -1,3 +1,4 @@
+import { WORLDS } from "../src/game/worlds.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { LEVELS } from "../src/game/levels/index.ts";
 import { ENEMY_KINDS, POWER_KINDS, bossName } from "../src/game/encounters.ts";
@@ -17,15 +18,53 @@ try {
         JSON.stringify(
           {
             player: PLAYER,
+            worlds: WORLDS,
+            terrain: {
+              ferry: {
+                required: ["x", "y", "w", "h", "travel", "period"],
+                minPeriod: 2,
+                oneWay: true,
+              },
+              lift: {
+                required: ["x", "y", "w", "h", "travelY", "period"],
+                minPeriod: 2,
+                oneWay: true,
+                easedStops: true,
+              },
+              updraft: {
+                required: ["x", "y", "w", "h", "strength"],
+                effect: "upward acceleration while airborne",
+                gliding: "hold Jump for the existing sail behavior",
+              },
+            },
             world: { floor: 270, retryBelow: 300, tickHz: 60 },
             enemies: ENEMY_KINDS,
             powers: POWER_KINDS,
-            routes: LEVELS.map(({ id, title, width, palette }) => ({
-              id,
-              title,
-              width,
-              palette,
-            })),
+            routes: LEVELS.map(
+              ({
+                id,
+                title,
+                width,
+                palette,
+                lifts,
+                ferries,
+                updrafts,
+                enemies,
+                powerUps,
+              }) => ({
+                id,
+                title,
+                width,
+                palette,
+                mechanics: {
+                  ferry: (ferries?.length ?? 0) > 0,
+                  lift: (lifts?.length ?? 0) > 0,
+                  updraft: (updrafts?.length ?? 0) > 0,
+                  enemies: [...new Set(enemies.map(({ kind }) => kind))],
+                  powerUps: [...new Set(powerUps.map(({ kind }) => kind))],
+                },
+              }),
+            ),
           },
           null,
           2,
@@ -91,6 +130,36 @@ try {
                 y,
                 solid: Boolean(solid),
               })),
+              movingTerrain: {
+                ferries: (level.ferries ?? []).map(
+                  ({ x, y, w, h, travel, period }) => ({
+                    from: x,
+                    to: x + w + travel,
+                    y,
+                    h,
+                    period,
+                  }),
+                ),
+                lifts: (level.lifts ?? []).map(
+                  ({ x, y, w, h, travelY, period }) => ({
+                    from: x,
+                    to: x + w,
+                    highestY: y - travelY,
+                    lowestY: y,
+                    h,
+                    period,
+                  }),
+                ),
+              },
+              updrafts: (level.updrafts ?? []).map(
+                ({ x, y, w, h, strength }) => ({
+                  x,
+                  y,
+                  w,
+                  h,
+                  strength,
+                }),
+              ),
               gaps: level.hazards.map(({ x, w }) => ({ from: x, to: x + w })),
               guardians: level.enemies.flatMap(
                 (enemy) => bossName(enemy) ?? [],

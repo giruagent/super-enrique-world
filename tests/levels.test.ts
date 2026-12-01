@@ -22,6 +22,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "roofline-exchange",
       "ember-terminal",
       "storm-crown",
+      "lantern-landing",
+      "turning-gardens",
+      "rainbell-canopy",
+      "reservoir-approach",
+      "the-tidekeeper",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -34,7 +39,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
   );
   assert.equal(getNextLevel("dye-steps")?.id, "counterweight-yard");
   assert.equal(getNextLevel("counterweight-yard")?.id, "roofline-exchange");
-  assert.equal(getNextLevel("storm-crown"), undefined);
+  assert.equal(getNextLevel("storm-crown")?.id, "lantern-landing");
   assert.equal(getUnlockPrerequisite("dye-steps"), undefined);
   assert.equal(getUnlockPrerequisite("counterweight-yard")?.id, "dye-steps");
   assert.equal(
@@ -45,7 +50,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 5);
+  assert.equal(LEVELS.length, 10);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());

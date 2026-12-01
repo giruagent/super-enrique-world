@@ -1,6 +1,6 @@
 # World 2 · The Glasswater Conservatory
 
-Status: design plan, not implemented. Follow this sequence after the current Storm Crown presentation work is verified. Every world contains five levels; the fifth is its boss finale. World 1 remains the existing five workshop routes.
+Status: World 2 routes 6–10 are implemented in 0.11.0. Lantern Landing opens the world; Turning Gardens, Rainbell Canopy, Reservoir Approach, and The Tidekeeper complete its five-route arc. Clear routes in order. Gameplay replay, physical-device, and release verification remain open. Every world contains five levels, with its fifth level as the boss finale.
 
 ## World identity
 
@@ -26,7 +26,7 @@ Each level has three optional stamps and two useful checkpoints. Stamps never ga
 
 - **Reedling:** a small seed courier with leaf legs. Walks a bounded fixed deck, pauses visibly before reversing, and can be stomped. Its wind-up and silhouette distinguish it from the faster workshop Skitter.
 - **Pollen Moth:** a broad-winged conservatory insect. Flies between two visible points with a brief hover at each end. Its body remains aligned with its collision bounds; wings are decorative. Stomping defeats it, side contact damages Enrique.
-- **Shellbud:** a low ceramic seed pod. Opens its petals while stationary, exposing a stomp target, then closes before walking a short distance. Closed contact bounces a descending player safely; side contact damages. Introduce it on a wide deck with room to wait or pass.
+- **Shellbud:** a low ceramic seed pod. Opens its petals while stationary, exposing a stomp target, then closes before walking a short distance. A closed-shell stomp bounces without defeating it; side contact damages. Introduce it on a wide deck with room to wait or pass.
 
 Use shape and posture to signal state, supported by color. Avoid particles that resemble enemy projectiles. Enemy projectiles are reserved for the boss and first appear in a forgiving arena sequence.
 
@@ -38,7 +38,7 @@ Reuse the existing silk sail rules with a conservatory pickup presentation; keep
 
 An original articulated irrigation guardian with a ceramic seed-shaped shell, copper limbs, and a luminous glass crown. Its silhouette and movements differ from the Colossus: it anchors in the arena center and operates the reservoir rather than charging across the deck.
 
-Six successful crown stomps win. Each cycle has a visible preparation, one attack, recovery, then a crown opening of at least 1.2 seconds. Only one damaging stomp counts per opening. Preserve boss damage across checkpoint retries, matching World 1.
+Six successful crown stomps win. Each 4.8-second cycle has a 1.15-second preparation, a 1.1-second water-wave attack, a 2.1-second crown opening, and recovery. Waves alternate direction and travel along the arena floor; jump over them. Only one damaging stomp counts per opening. Preserve boss damage across checkpoint retries, matching World 1.
 
 1. **Hits 0–1:** alternate a low rolling seed orb and a slow overhead water arc. Teach each independently with a long warning and safe standing space. Water arcs land at marked positions rather than tracking Enrique after launch.
 2. **Hits 2–3:** alternate the learned attacks with shorter rests; never overlap them. Safe landing areas remain clear during the crown opening.
@@ -49,11 +49,8 @@ A successful hit cracks one shell segment, releases petals, and makes the limbs 
 ## Implementation order and gates
 
 1. **World structure:** introduce stable world IDs and ordered groups of five routes. Keep existing route IDs and v1 saves compatible. The map shows World 1 and World 2 as connected regions, with level 6 unlocked after Storm Crown. Locked worlds remain navigable as accessible previews without exposing playable unfinished routes.
-2. **Art kit and level 6:** implement conservatory surfaces, canal hazards, foliage, ferry platforms, Reedling, and Moth. Verify standing, jumping, underside collisions, side blocking, and checkpoint recovery with moving platforms before expanding.
-3. **Level 7:** add lift stops and Shellbud. Verify passengers follow platforms without drift, crushing, teleporting, or losing buffered jump input. Define safe reset behavior on retry.
-4. **Level 8:** add bounded updraft zones and readable visual direction. Verify entry/exit, glide controls, camera framing, and a no-power clear.
-5. **Level 9:** combine only verified mechanics and inspect every landing in portrait and landscape. Keep rest spaces between demanding sections.
-6. **Level 10:** implement the Tidekeeper as a separate encounter module with explicit attack states. Validate attack bounds, one hit per opening, retry preservation, pause behavior, and defeat completion.
+2. **Routes 6–10 implemented:** original conservatory art, five local music tracks, lift and updraft mechanics, Shellbud, and Tidekeeper are authored. Route files live in `src/game/levels/`; World 2 scenery varies by canopy, garden wheel, reservoir, and arena.
+3. **Remaining verification:** run validator and mandatory/all-stamp deterministic routes; stress moving-platform rider carry, vent interaction, boss wave collisions, recovery, and pause/resume. Inspect portrait, landscape, and tablet production builds before calling the world release-ready.
 
 Before registering each route, use the level creator catalog, validation, and deterministic replay workflow. Keep a zero-retry mandatory replay and verify each optional stamp path. Extend validation for new platform, enemy, and vent data rather than bypassing existing rules.
 
@@ -61,4 +58,4 @@ Every milestone must preserve keyboard and simultaneous touch input, accessible 
 
 ## Completion criteria
 
-World 2 ships when all five levels are implemented and replayable through the map; every mandatory path clears without optional items; all fifteen stamps are reachable before completion; the boss has readable attacks and reliable hit feedback; saves from World 1 still load; and all gameplay, audio, art, and progression work offline. Do not expand to World 3 until these gates pass.
+World 2 ships when all five levels are replayable through the map; every mandatory path clears without optional items; all fifteen stamps are reachable before completion; the boss has readable attacks and reliable hit feedback; saves from World 1 still load; and all gameplay, audio, art, and progression work offline. Do not expand to World 3 until these gates pass.

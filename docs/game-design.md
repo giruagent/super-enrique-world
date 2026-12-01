@@ -1,6 +1,6 @@
 # Game design
 
-Enrique carries the night delivery signal through five hillside workshop districts. Indigo textiles, copper machinery, and warm workshop light define the world.
+Enrique carries the night delivery signal through five hillside workshop districts and into the Glasswater Conservatory. Every world contains five route slots, ending in a boss finale. World 2 progresses from Lantern Landing through lift gardens, a rainbell canopy, and the moonlit reservoir before its boss finale. The workshop uses indigo textiles, copper machinery, and warm light; Glasswater shifts to glazed roofs, pale stone, aquatic plants, and turquoise water.
 
 ## Campaign
 
@@ -11,6 +11,8 @@ Enrique carries the night delivery signal through five hillside workshop distric
 | Roofline Exchange  | Mixed patrols above the skyline         | High roof with a stamp                  |
 | Ember Terminal     | Copper Furnace and Night Sentinel       | Stamp ledges before the guardian finale |
 | Storm Crown        | Six-hit Storm Colossus                  | Arena-side ledges                       |
+
+World 2's route order is Lantern Landing, Turning Gardens, Rainbell Canopy, Reservoir Approach, and The Tidekeeper. It introduces ferry boarding, Shellbud's open/closed stomp timing, vertical lifts, and airborne updrafts before combining them in separate reservoir rooms. Five original local music arrangements develop the Glasswater motif. The boss uses a readable warning and alternating floor wave before its open-crown stomp window.
 
 The map unlocks routes in order after each stored clear and supports replay. Stamps are optional and never gate completion. Each route has two lantern checkpoints. Touching a later lantern prevents earlier ones replacing it. A retry resets loose stamps, ordinary enemies, and power-ups. Guardian damage survives retries within the current run. Restarting or leaving the route resets the encounter.
 
@@ -31,6 +33,8 @@ A relay shield absorbs one hit. A spring coil boosts jumps for five seconds. A s
 Copper Furnace and Night Sentinel each take three stomps. Defeating both completes Ember Terminal immediately. Its last stamp sits before the Sentinel, and the launch tower is visible from the final fight.
 
 The Storm Colossus takes six stomps, with one damaging stomp per crown opening. Its 3.5-second cycle includes preparation, charge, a longer 1.2-second open crown, and recovery. It alternates direction continuously. The DOM health meter shows remaining hits and the current attack cue. A successful stomp triggers a brief recoil, armor squash, bright crown flash, and expanding impact shards. Closed armor safely bounces a descending player away.
+
+The Tidekeeper takes six stomps, with one damaging stomp per 4.8-second cycle. A warning precedes its alternating left/right floor wave; jump over the wave, then stomp the crown during its 2.1-second open phase. Boss damage persists across a retry within the same run.
 
 ## Feedback and access
 

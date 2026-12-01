@@ -52,9 +52,9 @@ Removed the second inherited house from Storm Crown where it visually crossed th
 
 A successful Storm Colossus stomp now compresses and recoils its armor, flashes the crown, and throws a short expanding burst of shards. The effect lasts 0.42 seconds and avoids repeated flashing.
 
-## Next world · Glasswater Conservatory
+## 0.11.0 · Glasswater Conservatory
 
-Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contains five levels, with a boss finale in its fifth level. This is a planned milestone, not shipped content.
+Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contains five levels, with a boss finale in its fifth level. The 0.11.0 branch implements all five routes, original scenery/music, lift and updraft mechanics, Shellbud, and the Tidekeeper encounter. Automated route replays, production offline verification, and physical-device playtesting remain. See the [milestone evidence](world-2-progress.md) and [quality standards](quality-standards.md).
 
 ## Next · District identity
 

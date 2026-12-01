@@ -1,3 +1,4 @@
+import { drawGardenEnemy } from "./glasswater-art.ts";
 import {
   colossusMotion,
   bossGuarded,
@@ -93,6 +94,15 @@ export function drawEnemy(
   reducedMotion = false,
   hitAge = Number.POSITIVE_INFINITY,
 ) {
+  if (
+    enemy.kind === "reedling" ||
+    enemy.kind === "moth" ||
+    enemy.kind === "shellbud" ||
+    enemy.kind === "tidekeeper"
+  ) {
+    drawGardenEnemy(ctx, enemy, time, reducedMotion, hits, hitAge);
+    return;
+  }
   const { x, y, w, h } = enemyBounds(enemy, time);
   const drone = enemy.kind === "drone";
   const step = Math.floor(time * 12) % 2;

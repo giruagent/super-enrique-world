@@ -1,0 +1,99 @@
+import {
+  PLAYER,
+  stepPlayer,
+  type InputState,
+  type Level,
+  type MotionState,
+  type Platform,
+} from "./model.ts";
+
+export type Ferry = Platform & { travel: number; period: number };
+export type Lift = Platform & { travelY: number; period: number };
+export function liftBounds(lift: Lift, time: number): Platform {
+  const phase =
+    (((time % lift.period) + lift.period) % lift.period) / lift.period;
+  const leg = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+  const t = Math.max(0, Math.min(1, (leg - 0.18) / 0.64));
+  return { ...lift, y: lift.y - lift.travelY * t * t * (3 - 2 * t) };
+}
+
+// Flat endpoints leave time to board; interpolation has zero velocity at reversal.
+export function ferryBounds(ferry: Ferry, time: number): Platform {
+  const phase =
+    (((time % ferry.period) + ferry.period) % ferry.period) / ferry.period;
+  const leg = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+  const t = Math.max(0, Math.min(1, (leg - 0.14) / 0.72));
+  return { ...ferry, x: ferry.x + ferry.travel * t * t * (3 - 2 * t) };
+}
+
+export function stepTerrainPlayer(
+  state: MotionState,
+  input: InputState,
+  dt: number,
+  level: Level,
+  time: number,
+  spring: boolean,
+  sail: boolean,
+) {
+  const ferries = level.ferries ?? [];
+  const previous = ferries.map((f) => ferryBounds(f, time - dt));
+  const current = ferries.map((f) => ferryBounds(f, time));
+  const lifts = level.lifts ?? [];
+  const previousLifts = lifts.map((l) => liftBounds(l, time - dt));
+  const currentLifts = lifts.map((l) => liftBounds(l, time));
+  const rider = previous.findIndex(
+    (p) =>
+      state.grounded &&
+      Math.abs(state.y + PLAYER.height - p.y) < 0.1 &&
+      state.x + PLAYER.width > p.x &&
+      state.x < p.x + p.w,
+  );
+  const liftRider = previousLifts.findIndex(
+    (p) =>
+      state.grounded &&
+      Math.abs(state.y + PLAYER.height - p.y) < 0.1 &&
+      state.x + PLAYER.width > p.x &&
+      state.x < p.x + p.w,
+  );
+  let carried = state;
+  if (liftRider >= 0) {
+    const dy = currentLifts[liftRider]!.y - previousLifts[liftRider]!.y;
+    const candidate = { ...state, y: state.y + dy };
+    const blocked = level.platforms.some(
+      (p) =>
+        p.solid &&
+        candidate.x < p.x + p.w &&
+        candidate.x + PLAYER.width > p.x &&
+        candidate.y < p.y + p.h &&
+        candidate.y + PLAYER.height > p.y,
+    );
+    if (!blocked) carried = candidate;
+  }
+  if (rider >= 0) {
+    const dx = current[rider]!.x - previous[rider]!.x;
+    const candidate = { ...state, x: state.x + dx };
+    const blocked = level.platforms.some(
+      (p) =>
+        p.solid &&
+        candidate.x < p.x + p.w &&
+        candidate.x + PLAYER.width > p.x &&
+        candidate.y < p.y + p.h &&
+        candidate.y + PLAYER.height > p.y + 0.1,
+    );
+    if (!blocked) carried = candidate;
+  }
+  const movingLevel = {
+    ...level,
+    platforms: [...level.platforms, ...current, ...currentLifts],
+  };
+  const next = stepPlayer(carried, input, dt, movingLevel, spring, sail);
+  const updraft = (level.updrafts ?? []).find(
+    (z) =>
+      carried.x + PLAYER.width > z.x &&
+      carried.x < z.x + z.w &&
+      carried.y + PLAYER.height > z.y &&
+      carried.y < z.y + z.h,
+  );
+  if (!next.grounded && updraft) next.vy = Math.min(next.vy, -updraft.strength);
+  return next;
+}
