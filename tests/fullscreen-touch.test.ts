@@ -134,3 +134,28 @@ test("short touch landscape gives the route map a compact two-column layout", ()
     /\.title-content \.map-label,\s*\.title-content \.world-note\s*\{\s*display:\s*none/,
   );
 });
+
+test("desktop campaign menu fits the viewport without menu scrolling", () => {
+  const desktopMenu =
+    styles.match(
+      /@media \(min-width: 681px\) \{([\s\S]*?)\n\}\n\n@media \(min-width: 681px\) and \(max-height: 640px\)/,
+    )?.[1] ?? "";
+  const compactDesktop =
+    styles.match(
+      /@media \(min-width: 681px\) and \(max-height: 640px\) \{([\s\S]*?)\n\}\n\n@media \(min-width: 681px\) and \(max-height: 460px\)/,
+    )?.[1] ?? "";
+  const narrowDesktop =
+    styles.match(
+      /@media \(min-width: 681px\) and \(max-width: 900px\) \{([\s\S]*?)\n\}/,
+    )?.[1] ?? "";
+
+  assert.match(desktopMenu, /#screen-menu\s*\{[^}]*overflow:\s*clip/s);
+  assert.match(desktopMenu, /grid-template-areas:/);
+  assert.match(desktopMenu, /grid-template-columns:\s*minmax\(260px/);
+  assert.match(
+    compactDesktop,
+    /#menu-intro,\s*\.title-content \.key-hint\s*\{\s*display:\s*none/s,
+  );
+  assert.match(narrowDesktop, /grid-template-columns:\s*minmax\(180px/);
+  assert.match(narrowDesktop, /column-gap:\s*16px/);
+});

@@ -60,6 +60,10 @@ Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contai
 
 Touch layouts lock to the dynamic viewport and keep the campaign map usable without page or panel scrolling, including short landscape screens. Routine combat and collection messages no longer cover the playfield; the HUD and accessible status remain authoritative. The Tidekeeper now travels between alternating arena lanes during its charge, launches its wave from that lane, holds its crown open, and returns to center. Its single-hit-per-cycle timing remains readable. Physical iPhone/iPad playtesting and production offline review remain open.
 
+## 0.11.3 · Desktop campaign menu fit
+
+Fit world selection and route details into desktop viewports without page or menu scrolling. Use a two-column title and route map, with compact variants for short desktop windows.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

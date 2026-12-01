@@ -1,5 +1,10 @@
 # Glasswater milestone record · 0.11.0
 
+## Desktop menu fit · 0.11.3
+
+- The desktop campaign menu now uses a balanced two-column composition for the title and world route map. Short desktop windows hide secondary copy and tighten the map so switching to Glasswater does not require page scrolling.
+- The desktop layout regression is covered in `tests/fullscreen-touch.test.ts`; the full suite passes 91 tests in version 0.11.3.
+
 ## UX tuning · 0.11.2
 
 - Touch-first document and menus fit the dynamic viewport without page/panel scroll; short landscape places the title and route map side by side.
