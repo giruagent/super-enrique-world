@@ -53,3 +53,5 @@ Guardian damage and defeated guardians survive retries within the current run. R
 Version 0.7.1 completes Ember Terminal immediately when both guardians are defeated. This removes the additional exit traversal after combat. The visible version label identifies the loaded build in menus and gameplay.
 
 Version 0.8.0 makes the Colossus alternate charge directions continuously. Each cycle includes 0.8 seconds of preparation, 1.25 seconds of travel, a 0.9-second crown opening, and armor recovery. One stomp can damage it per opening. Body compression signals preparation, trailing sparks mark a charge, and the face turns toward the next attack.
+
+Version 0.8.1 adds an 0.8-second hurt-and-fade before lantern retry and a 1.1-second guardian dissolve with sparks. Gameplay pauses during player defeat and before a final guardian clear screen. Pause freezes the sequence and restarting clears it. Reduced motion uses a stationary fade.

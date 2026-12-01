@@ -1,4 +1,9 @@
-import { bossHealth, bossName, bossPhase } from "./encounters.ts";
+import {
+  defeatPose,
+  PLAYER_DEFEAT_SECONDS,
+  BOSS_DEFEAT_SECONDS,
+} from "./defeat.ts";
+import { enemyBounds, bossHealth, bossName, bossPhase } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
 import { GameAudio } from "./audio.ts";
 import { drawDyeDeck, drawDyeLoom } from "./dye-art.ts";
@@ -100,6 +105,18 @@ export function startGame() {
   let viewport = getViewport(480, 270, false);
   let elapsed = 0;
   let clearAt = 0;
+  let death: { started: number; retry: typeof attempt } | undefined;
+  let pendingClear = false;
+  const bossDefeats: {
+    enemy: Level["enemies"][number];
+    started: number;
+    time: number;
+  }[] = [];
+  const resetDefeats = () => {
+    death = undefined;
+    pendingClear = false;
+    bossDefeats.length = 0;
+  };
   let facingLeft = false;
   let lastFrame = 0;
   let accumulator = 0;
@@ -135,6 +152,7 @@ export function startGame() {
   const selectRoute = (levelId: string) => {
     const selected = LEVELS.find((item) => item.id === levelId);
     if (!selected || !isLevelUnlocked(levelId, progress.cleared)) return;
+    resetDefeats();
     level = selected;
     powerStatus.hidden = true;
     cameraX = 0;
@@ -215,6 +233,7 @@ export function startGame() {
     }
   };
   const resetRoute = () => {
+    resetDefeats();
     clearInputs();
     powerStatus.hidden = true;
     audio.selectTrack(LEVELS.indexOf(level));
@@ -463,6 +482,28 @@ export function startGame() {
     if (mode === "paused") return;
     elapsed += dt;
     if (mode !== "playing") return;
+    if (death) {
+      clearInputs();
+      if (elapsed - death.started >= PLAYER_DEFEAT_SECONDS) {
+        attempt = death.retry;
+        death = undefined;
+        cameraX = cameraTarget();
+        showBanner("Back at your lantern. Loose stamps reset.");
+      }
+      return;
+    }
+    if (pendingClear) {
+      clearInputs();
+      if (
+        bossDefeats.every(
+          (effect) => elapsed - effect.started >= BOSS_DEFEAT_SECONDS,
+        )
+      ) {
+        pendingClear = false;
+        finishRoute();
+      }
+      return;
+    }
     const input = controls.consume();
     for (const button of actionButtons) {
       button.classList.toggle(
@@ -470,7 +511,24 @@ export function startGame() {
         input[button.dataset.action as GameAction],
       );
     }
+    const previous = attempt;
     const result = stepRun(attempt, level, input, dt);
+    if (result.events.some((event) => event.kind === "retry")) {
+      death = { started: elapsed, retry: result.attempt };
+      clearInputs();
+      audio.play("hit");
+      showBanner("Signal interrupted. Returning to your lantern.");
+      return;
+    }
+    for (const enemy of result.attempt.defeated) {
+      if (bossName(enemy) && !previous.defeated.has(enemy)) {
+        bossDefeats.push({
+          enemy,
+          started: elapsed,
+          time: result.attempt.time,
+        });
+      }
+    }
     attempt = result.attempt;
     if (attempt.player.vx !== 0) facingLeft = attempt.player.vx < 0;
 
@@ -540,7 +598,14 @@ export function startGame() {
           );
           break;
         case "clear":
-          finishRoute();
+          if (
+            bossDefeats.some(
+              (effect) => elapsed - effect.started < BOSS_DEFEAT_SECONDS,
+            )
+          ) {
+            pendingClear = true;
+            clearInputs();
+          } else finishRoute();
           break;
       }
     }
@@ -782,6 +847,46 @@ export function startGame() {
           attempt.bossHits.get(enemy) ?? 0,
         );
     }
+    for (const effect of bossDefeats) {
+      const age = elapsed - effect.started;
+      if (age >= BOSS_DEFEAT_SECONDS) continue;
+      const pose = defeatPose(
+        age,
+        BOSS_DEFEAT_SECONDS,
+        prefersReducedMotion.matches,
+      );
+      const body = enemyBounds(effect.enemy, effect.time);
+      const centerX = body.x + body.w / 2;
+      const centerY = body.y + body.h / 2;
+      context.save();
+      context.globalAlpha = pose.opacity;
+      context.translate(centerX, centerY + pose.rise);
+      context.rotate(pose.rotation);
+      context.translate(-centerX, -centerY);
+      drawEnemy(context, effect.enemy, effect.time, bossHealth(effect.enemy));
+      context.restore();
+      context.save();
+      context.globalAlpha = pose.opacity;
+      context.strokeStyle = "#b5ffe6";
+      context.lineWidth = 2;
+      const spread = prefersReducedMotion.matches
+        ? 12
+        : 10 + pose.progress * 34;
+      context.beginPath();
+      context.arc(centerX, centerY, spread, 0, Math.PI * 2);
+      context.stroke();
+      context.fillStyle = "#ffe0a1";
+      for (let spark = 0; spark < 8; spark++) {
+        const angle = (spark * Math.PI) / 4;
+        context.fillRect(
+          centerX + Math.cos(angle) * spread - 1,
+          centerY + Math.sin(angle) * spread - 1,
+          3,
+          3,
+        );
+      }
+      context.restore();
+    }
     for (const power of level.powerUps) {
       if (!taken.has(power))
         drawPowerUp(
@@ -804,20 +909,36 @@ export function startGame() {
   }
   function drawPlayer() {
     const player = attempt.player;
+    const pose = death
+      ? defeatPose(
+          elapsed - death.started,
+          PLAYER_DEFEAT_SECONDS,
+          prefersReducedMotion.matches,
+        )
+      : undefined;
     const x = player.x,
-      y = player.y;
-    const name = player.grounded
-      ? Math.abs(player.vx) > 1
-        ? "run"
-        : "idle"
-      : player.vy < 0
-        ? "jump_rise"
-        : "fall";
+      y =
+        Math.min(player.y, viewport.cameraY + viewport.height - 40) +
+        (pose?.rise ?? 0);
+    const name = death
+      ? "hurt"
+      : player.grounded
+        ? Math.abs(player.vx) > 1
+          ? "run"
+          : "idle"
+        : player.vy < 0
+          ? "jump_rise"
+          : "fall";
     const animation =
       spriteAnimations.get(name) ?? spriteAnimations.get("idle");
     const rect =
       animation?.frames[
-        Math.floor(elapsed * animation.fps) % animation.frames.length
+        death
+          ? Math.min(
+              animation.frames.length - 1,
+              Math.floor((elapsed - death.started) * animation.fps),
+            )
+          : Math.floor(elapsed * animation.fps) % animation.frames.length
       ];
     if (atlas && rect) {
       const destination = getSpriteDestination(
@@ -826,6 +947,7 @@ export function startGame() {
         facingLeft,
       );
       context.save();
+      context.globalAlpha = pose?.opacity ?? 1;
       if (facingLeft) {
         context.translate(destination[0] * 2 + destination[2], 0);
         context.scale(-1, 1);
@@ -856,7 +978,7 @@ export function startGame() {
       update(1 / 60);
       accumulator -= 1 / 60;
     }
-    const target = cameraTarget();
+    const target = death || pendingClear ? cameraX : cameraTarget();
     cameraX = prefersReducedMotion.matches
       ? target
       : cameraX + (target - cameraX) * Math.min(1, dt * 5);
@@ -879,7 +1001,7 @@ export function startGame() {
     .then(([map, image]) => {
       atlas = image;
       const size = { width: image.naturalWidth, height: image.naturalHeight };
-      for (const name of ["idle", "run", "jump_rise", "fall"]) {
+      for (const name of ["idle", "run", "jump_rise", "fall", "hurt"]) {
         const animation = getAnimation(map, size, name);
         if (animation) spriteAnimations.set(name, animation);
       }

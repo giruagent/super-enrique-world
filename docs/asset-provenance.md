@@ -30,3 +30,7 @@ The map UI and trail, Skitter and Hopper sprites, guardian shells and health mar
 ## Storm Crown (0.7.0)
 
 The Storm Colossus body, crown, armor colors, and foot assemblies are original Canvas artwork. Storm Crown reuses the project's original workshop scenery and palette system.
+
+## Defeat animation (0.8.1)
+
+Enrique’s defeat uses the supplied atlas’s existing hurt frames. Guardian dissolve rings and sparks are original Canvas effects. The supplied character files retain their original bytes.
