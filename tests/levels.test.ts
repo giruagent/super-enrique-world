@@ -23,6 +23,10 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "ember-terminal",
       "storm-crown",
       "lantern-landing",
+      "turning-gardens",
+      "rainbell-canopy",
+      "reservoir-approach",
+      "the-tidekeeper",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -46,7 +50,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 6);
+  assert.equal(LEVELS.length, 10);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());

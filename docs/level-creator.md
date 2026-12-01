@@ -29,4 +29,8 @@ Storm Crown adds the `colossus` enemy. Use a broad deck with at least 38 logical
 
 ## Glasswater ferries and enemies
 
-Optional ferries define x/y/w/h plus positive travel and a period of at least two seconds. They are one-way horizontal platforms with eased endpoint rests. Keep checkpoints and enemy patrols on permanent terrain. Validate the entire travel envelope and leave headroom; the terrain adapter carries grounded riders without changing jump input. Reedlings pause before reversing, and Moths hover between endpoints. Use Lantern Landing as the first reference. Its mandatory and all-stamp replays are in tests/fixtures.
+Optional ferries define x/y/w/h plus positive travel and a period of at least two seconds. They are one-way horizontal platforms with eased endpoint rests. Vertical lifts use x/y/w/h, positive `travelY`, and a period of at least two seconds; reserve the full vertical envelope and enough headroom for the rider. Keep checkpoints and enemy patrols on permanent terrain. The terrain adapter carries grounded riders without changing jump input.
+
+Updrafts use x/y/w/h and positive `strength`. They push only airborne players upward; holding Jump still uses the existing sail rule. Place a forgiving landing on each side of a vent, and make its direction visible without requiring color or sound. Validate every new route and replay a mandatory no-power path before adding the ID to the ordered campaign. Use Lantern Landing for ferry patterns, Turning Gardens for lifts, and Rainbell Canopy for updrafts.
+
+The level catalog reports the route's mechanic and enemy kinds. Use it before authoring so new mechanics are introduced alone before a later route combines them. The Tidekeeper is the boss reference: a warning, a single floor wave, a long open-crown window, six hits total, and one valid hit per cycle. Give the wave room to be jumped; boss contact and wave contact are separate collision surfaces.

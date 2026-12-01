@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.10.0** begins World 2 with Lantern Landing: new conservatory scenery, Reedlings, Pollen Moths, a glass ferry, and an original score. Clear Storm Crown to unlock it. The map separates both worlds; the remaining four Glasswater levels are in development. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
+**Version 0.11.0** completes the five-route Glasswater Conservatory world with vertical lifts, updraft gliding, a Shellbud encounter, original route music, and The Tidekeeper boss. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 
@@ -38,12 +38,13 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 | Path                          | Purpose                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------- |
 | `src/game/model.ts`           | Shared level types, movement, validation, and progress rules.             |
-| `src/game/levels/index.ts`    | Five-route catalog, district data, and sequential unlock rules.           |
+| `src/game/levels/index.ts`    | Ten-route campaign catalog, district data, and sequential unlock rules.   |
 | `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls. |
 | `src/game/run.ts`             | Fixed-step gameplay and encounter events, independent of the browser.     |
 | `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.           |
 | `src/game/audio.ts`           | Original synthesized music, game cues, and sound preference.              |
-| `src/game/workshop-art.ts`    | Original district scenery, deck materials, and encounter art.             |
+| `src/game/workshop-art.ts`    | Original workshop and shared encounter art.                               |
+| `src/game/glasswater-art.ts`  | Glasswater scenery, moving surfaces, enemies, and Tidekeeper artwork.     |
 | `src/game/progress.ts`        | Versioned local progress storage with graceful failure.                   |
 | `public/character/`           | User-created atlas and map, preserved byte-for-byte.                      |
 | `public/icons/`               | Install icons composed from the supplied character atlas.                 |
@@ -52,7 +53,7 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 
 Read the [game design](docs/game-design.md), [architecture](docs/architecture.md), [stack decision](docs/adr/0001-browser-game-stack.md), [roadmap](docs/roadmap.md), and [asset provenance](docs/asset-provenance.md).
 
-The [World 2 plan](docs/world-2-plan.md) defines the next five levels and the five-level structure for future worlds.
+The [World 2 plan](docs/world-2-plan.md) records the five-level arc and quality gates for future worlds.
 
 ## Create a level
 

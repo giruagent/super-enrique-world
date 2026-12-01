@@ -7,7 +7,9 @@ import {
   enemyContact,
   powerTouches,
   SPRING_SECONDS,
+  shellbudOpen,
   stompBounce,
+  tidekeeperWave,
   type Enemy,
   type PowerUp,
 } from "./encounters.ts";
@@ -120,6 +122,20 @@ export function stepRun(
   }
   for (const enemy of level.enemies) {
     if (next.defeated.has(enemy)) continue;
+    const wave = tidekeeperWave(enemy, time);
+    if (
+      wave &&
+      player.x < wave.x + wave.w &&
+      player.x + PLAYER.width > wave.x &&
+      player.y < wave.y + wave.h &&
+      player.y + PLAYER.height > wave.y &&
+      Math.max(next.hitGraceUntil, next.overdriveUntil) <= time
+    ) {
+      if (!next.guard) return retry();
+      next.guard = false;
+      next.hitGraceUntil = time + 1.2;
+      events.push({ kind: "shield-hit" });
+    }
     const contact = enemyContact(
       attempt.player,
       player,
@@ -129,10 +145,22 @@ export function stepRun(
     );
     if (
       contact === "stomp" &&
+      enemy.kind === "shellbud" &&
+      !shellbudOpen(enemy, time)
+    ) {
+      next.player = stompBounce(player, enemy, time);
+      next.hitGraceUntil = time + 0.3;
+      events.push({ kind: "stomp" });
+      break;
+    }
+    if (
+      contact === "stomp" &&
       (bossGuarded(enemy, time) ||
-        (enemy.kind === "colossus" &&
+        ((enemy.kind === "colossus" || enemy.kind === "tidekeeper") &&
           next.bossAttackCycles.get(enemy) ===
-            Math.floor(time / COLOSSUS_CYCLE)))
+            Math.floor(
+              time / (enemy.kind === "tidekeeper" ? 4.8 : COLOSSUS_CYCLE),
+            )))
     ) {
       next.player = stompBounce(player, enemy, time);
       next.hitGraceUntil = time + 0.3;
@@ -141,10 +169,15 @@ export function stepRun(
     if (contact === "stomp") {
       const boss = bossName(enemy);
       if (boss) {
-        if (enemy.kind === "colossus")
+        if (enemy.kind === "colossus" || enemy.kind === "tidekeeper")
           next.bossAttackCycles = new Map([
             ...next.bossAttackCycles,
-            [enemy, Math.floor(time / COLOSSUS_CYCLE)],
+            [
+              enemy,
+              Math.floor(
+                time / (enemy.kind === "tidekeeper" ? 4.8 : COLOSSUS_CYCLE),
+              ),
+            ],
           ]);
         const hits = (next.bossHits.get(enemy) ?? 0) + 1;
         next.bossHits = new Map([...next.bossHits, [enemy, hits]]);

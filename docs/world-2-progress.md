@@ -1,14 +1,29 @@
-# Glasswater milestone record · 0.10.0
+# Glasswater milestone record · 0.11.0
 
-## Implemented
+## World expansion
+
+- Completed the five-route world catalog: Lantern Landing, Turning Gardens, Rainbell Canopy, Reservoir Approach, and The Tidekeeper. The existing ordered campaign map continues to gate routes by clear and preserves old save IDs.
+- Added four authored routes, a sequential introduction to lift travel and airborne updrafts, and distinct backgrounds/palettes for garden machinery, rainbell canopy, moonlit reservoir, and the Tidekeeper arena.
+- Added Shellbud as a new stomp encounter and The Tidekeeper as a six-hit boss with alternating, jumpable floor waves, visible warning/charge/open states, crown hit feedback, and a post-defeat route goal.
+- Added original local music arrangements for every Glasswater route. Assets remain Canvas and Web Audio compositions; no external runtime dependencies were added.
+- Added moving lift carry and air-only updraft force. Checkpoints remain on fixed terrain; Rainbell's relays sit on its safe decks.
+
+## Current verification state
+
+- `npm ci`, `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` pass. The level authoring validator passes all five World 2 routes.
+- The automated test suite and deterministic route replays were not run in this iteration. Their completion remains a release gate.
+- The 0.10.0 foundation evidence below remains historical evidence for Lantern Landing and prior browser coverage; it does not establish that routes 7–10 pass those gates.
+- Open gates: mandatory/all-stamp replays, route-by-route visual review, boss attack playtest, PWA offline check for the new worker cache, and physical iPhone/iPad playtesting.
+
+## 0.10.0 foundation history
 
 - Stable two-world catalog with five slots per world; World 1 route IDs, save schema and stamp IDs are unchanged.
-- World navigation with a locked World 2 preview and clear development status. Only Lantern Landing is registered as playable in World 2. Clearing Storm Crown unlocks it. Unpublished slots cannot start or save a clear.
+- World navigation with a locked World 2 preview and clear development status. Lantern Landing was the only playable World 2 route in this release. Clearing Storm Crown unlocks it.
 - Lantern Landing: five safe stone terraces, four short canal gaps, upper garden walkways, two permanent recovery lanterns, three optional stamps, and a ferry introduced above safe ground.
 - Deterministic horizontal ferries with eased travel, boarding rests, grounded rider carry, normal jumps and one-way underside passage. Retry resets their clock.
 - Reedling patrols pause at their endpoints; Pollen Moths hover between endpoints. Both have original art and stomp behavior.
 - Original greenhouse roof bays, foliage, seed lamps, glass/stone decks, canals and a local score. Decorative motion honors reduced motion.
-- Completion copy reports more routes in development rather than claiming that the unfinished world is complete.
+- Completion copy distinguishes the unfinished first milestone from a complete campaign.
 
 ## Verification evidence
 
@@ -24,11 +39,8 @@
 
 This is a playable foundation, not a completed world or physical-device release. Physical iPhone/iPad playtesting, Home Screen gestures, audio mix, performance measurement, and first-time player observation remain open. Touch manipulation has prior campaign coverage; repeat two-thumb comfort testing on hardware for the ferry before adding more moving terrain.
 
-## Next implementation sequence
+## Remaining quality work
 
-1. Turning Gardens: vertical lifts and Shellbud, with dedicated rider/ceiling/wall/reset regressions and separate main/all-stamp replays.
-2. Rainbell Canopy: bounded updraft zones, introductory safe-floor lesson and readable glide landings.
-3. Reservoir Approach: combine verified movement mechanics with safe rests between encounters.
-4. The Tidekeeper: separate attack-state module, staged seed/water attacks, six crown stomps and original defeat transformation.
+The new routes and mechanics are implemented, but release gates below are not all verified. Run each route through deterministic zero-retry and all-stamp replays; specifically stress lift rider collision, vent entry/exit, and boss attacks with frame hitches. Revisit geometry based on those failures, then do the physical iPhone/iPad and first-time-player gates.
 
 Use the [World 2 plan](world-2-plan.md) for creative direction and the [quality standards](quality-standards.md) as release gates. Add routes to the playable catalog only after their validation and replay evidence passes.

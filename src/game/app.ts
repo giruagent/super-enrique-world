@@ -1,9 +1,11 @@
-import { ferryBounds } from "./terrain.ts";
+import { ferryBounds, liftBounds } from "./terrain.ts";
 import { WORLDS, worldForRoute } from "./worlds.ts";
 import {
   drawCanal,
   drawConservatory,
   drawGlassDeck,
+  drawTidekeeperWave,
+  drawUpdraft,
 } from "./glasswater-art.ts";
 import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
@@ -12,7 +14,13 @@ import {
   PLAYER_DEFEAT_SECONDS,
   BOSS_DEFEAT_SECONDS,
 } from "./defeat.ts";
-import { enemyBounds, bossHealth, bossName, bossPhase } from "./encounters.ts";
+import {
+  enemyBounds,
+  bossHealth,
+  bossName,
+  bossPhase,
+  tidekeeperWave,
+} from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
 import { GameAudio } from "./audio.ts";
 import { drawDyeDeck, drawDyeLoom } from "./dye-art.ts";
@@ -98,7 +106,7 @@ export function startGame() {
       button.setAttribute("aria-pressed", String(button.value === id));
     worldNote.textContent =
       id === "glasswater"
-        ? "2-1 Lantern Landing · Playable after Storm Crown. Levels 2-2 through 2-5 are in development."
+        ? "2-1 Lantern Landing · World 2 · Clear each route to unlock the next. The Tidekeeper waits in the reservoir."
         : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
@@ -702,7 +710,7 @@ export function startGame() {
           );
           break;
         case "boss":
-          if (event.name === "Storm Colossus") bossHitAt = elapsed;
+          bossHitAt = elapsed;
           emitEffect(
             "stomp",
             attempt.player.x + 7,
@@ -907,7 +915,8 @@ export function startGame() {
         context.fill();
       }
     }
-    if (garden) drawConservatory(context, decorCamera, viewWidth, viewHeight);
+    if (garden)
+      drawConservatory(context, decorCamera, viewWidth, viewHeight, level.id);
     else
       drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
@@ -997,6 +1006,20 @@ export function startGame() {
     }
     for (const ferry of level.ferries ?? [])
       drawGlassDeck(context, ferryBounds(ferry, encounterTime), true);
+    for (const lift of level.lifts ?? []) {
+      const p = liftBounds(lift, encounterTime);
+      drawGlassDeck(context, p, true);
+      context.strokeStyle = "#d7cfa077";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(p.x + 8, p.y);
+      context.lineTo(p.x + 8, lift.y + lift.h);
+      context.moveTo(p.x + p.w - 8, p.y);
+      context.lineTo(p.x + p.w - 8, lift.y + lift.h);
+      context.stroke();
+    }
+    for (const zone of level.updrafts ?? [])
+      drawUpdraft(context, zone, elapsed, prefersReducedMotion.matches);
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();
@@ -1041,6 +1064,9 @@ export function startGame() {
           prefersReducedMotion.matches,
           elapsed - bossHitAt,
         );
+      const wave = tidekeeperWave(enemy, attempt.time);
+      if (wave && wave.x + wave.w > cameraX && wave.x < cameraX + viewWidth)
+        drawTidekeeperWave(context, wave);
     }
     for (const effect of bossDefeats) {
       const age = elapsed - effect.started;

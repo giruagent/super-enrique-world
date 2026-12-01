@@ -3,6 +3,8 @@ import { PLAYER, rectanglesOverlap, type MotionState } from "./model.ts";
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
+  "shellbud",
+  "tidekeeper",
   "winder",
   "drone",
   "skitter",
@@ -31,18 +33,20 @@ export const BOSS_NAMES = {
   furnace: "Copper Furnace",
   sentinel: "Night Sentinel",
   colossus: "Storm Colossus",
+  tidekeeper: "The Tidekeeper",
 } as const;
 
 export function bossName(enemy: Enemy) {
   return enemy.kind === "furnace" ||
     enemy.kind === "sentinel" ||
-    enemy.kind === "colossus"
+    enemy.kind === "colossus" ||
+    enemy.kind === "tidekeeper"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
 
 export function bossHealth(enemy: Enemy) {
-  return enemy.kind === "colossus" ? 6 : 3;
+  return enemy.kind === "colossus" || enemy.kind === "tidekeeper" ? 6 : 3;
 }
 
 export const COLOSSUS_CYCLE = 3.5;
@@ -56,6 +60,16 @@ export function colossusMotion(time: number) {
 }
 
 export function bossPhase(enemy: Enemy, time: number) {
+  if (enemy.kind === "tidekeeper") {
+    const phase = time % 4.8;
+    return phase < 1.15
+      ? "warning"
+      : phase < 2.25
+        ? "charge"
+        : phase < 4.35
+          ? "open"
+          : "recover";
+  }
   if (enemy.kind !== "colossus") return "open";
   const { elapsed } = colossusMotion(time);
   return elapsed < 0.8
@@ -68,17 +82,56 @@ export function bossPhase(enemy: Enemy, time: number) {
 }
 
 export function bossGuarded(enemy: Enemy, time: number) {
-  return enemy.kind === "colossus" && bossPhase(enemy, time) !== "open";
+  return (
+    (enemy.kind === "colossus" || enemy.kind === "tidekeeper") &&
+    bossPhase(enemy, time) !== "open"
+  );
+}
+
+export function tidekeeperWave(enemy: Enemy, time: number) {
+  if (enemy.kind !== "tidekeeper") return undefined;
+  const cycle = Math.floor(time / 4.8);
+  const phase = time - cycle * 4.8;
+  if (phase < 1.15 || phase >= 2.25) return undefined;
+  const direction = cycle % 2 === 0 ? -1 : 1;
+  const travel = (phase - 1.15) * 360;
+  return {
+    x: enemy.x + direction * (44 + travel) - 9,
+    y: enemy.y - 16,
+    w: 18,
+    h: 10,
+    direction,
+    cycle,
+  };
+}
+
+export function shellbudOpen(enemy: Enemy, time: number) {
+  if (enemy.kind !== "shellbud") return false;
+  const phase = (((time + enemy.x / 100) % 3.4) + 3.4) % 3.4;
+  return phase < 1.6;
 }
 
 export function enemyBounds(enemy: Enemy, time: number) {
   const boss = bossName(enemy);
   const drone = enemy.kind === "drone";
-  const w = enemy.kind === "colossus" ? 76 : boss ? 36 : 20;
-  const h = enemy.kind === "colossus" ? 46 : boss ? 26 : 14;
+  const w =
+    enemy.kind === "colossus"
+      ? 76
+      : enemy.kind === "tidekeeper"
+        ? 88
+        : boss
+          ? 36
+          : 20;
+  const h =
+    enemy.kind === "colossus" || enemy.kind === "tidekeeper"
+      ? 52
+      : boss
+        ? 26
+        : 14;
   const speed =
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
+  const shellPhase = (((time + enemy.x / 100) % 3.4) + 3.4) % 3.4;
   const lift =
     enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
@@ -89,12 +142,19 @@ export function enemyBounds(enemy: Enemy, time: number) {
     x:
       enemy.kind === "colossus"
         ? enemy.x + colossusMotion(time).position * enemy.range - w / 2
-        : enemy.x +
-          (enemy.kind === "reedling" || enemy.kind === "moth"
-            ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
-            : Math.sin(phase)) *
-            enemy.range -
-          w / 2,
+        : enemy.kind === "shellbud"
+          ? shellPhase < 1.9
+            ? enemy.x
+            : enemy.x +
+              Math.sin(((shellPhase - 1.9) / 1.5) * Math.PI) * enemy.range
+          : enemy.kind === "tidekeeper"
+            ? enemy.x - w / 2
+            : enemy.x +
+              (enemy.kind === "reedling" || enemy.kind === "moth"
+                ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
+                : Math.sin(phase)) *
+                enemy.range -
+              w / 2,
     y: enemy.y - h - lift,
     w,
     h,

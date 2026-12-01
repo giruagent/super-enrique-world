@@ -1,3 +1,9 @@
+import {
+  TURNING_GARDENS,
+  RAINBELL_CANOPY,
+  RESERVOIR_APPROACH,
+  THE_TIDEKEEPER,
+} from "./glasswater-next.ts";
 import { LANTERN_LANDING } from "./lantern-landing.ts";
 import { STORM_CROWN } from "./storm-crown.ts";
 import { EMBER_TERMINAL } from "./ember-terminal.ts";
@@ -226,6 +232,10 @@ export const LEVELS: readonly Level[] = [
   EMBER_TERMINAL,
   STORM_CROWN,
   LANTERN_LANDING,
+  TURNING_GARDENS,
+  RAINBELL_CANOPY,
+  RESERVOIR_APPROACH,
+  THE_TIDEKEEPER,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

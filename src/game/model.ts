@@ -46,6 +46,8 @@ export type SceneryShape = {
 
 export type Level = {
   ferries?: Ferry[];
+  lifts?: (Platform & { travelY: number; period: number })[];
+  updrafts?: { x: number; y: number; w: number; h: number; strength: number }[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -128,6 +130,34 @@ export function validateLevel(level: Level): string[] {
     )
       errors.push("Ferry geometry or timing is invalid.");
   }
+  for (const lift of level.lifts ?? [])
+    if (
+      ![lift.x, lift.y, lift.w, lift.h, lift.travelY, lift.period].every(
+        Number.isFinite,
+      ) ||
+      lift.w < 44 ||
+      lift.travelY <= 0 ||
+      lift.period < 2 ||
+      lift.x < 0 ||
+      lift.x + lift.w > level.width ||
+      lift.solid ||
+      lift.y - lift.travelY < 24 ||
+      lift.y + lift.h > 270
+    )
+      errors.push("Lift geometry or timing is invalid.");
+  for (const zone of level.updrafts ?? [])
+    if (
+      ![zone.x, zone.y, zone.w, zone.h, zone.strength].every(Number.isFinite) ||
+      zone.x < 0 ||
+      zone.x + zone.w > level.width ||
+      zone.y < 0 ||
+      zone.y + zone.h > 300 ||
+      zone.w <= 0 ||
+      zone.h <= 0 ||
+      zone.strength <= 0 ||
+      zone.strength > 300
+    )
+      errors.push("Updraft geometry or strength is invalid.");
   for (const hazard of level.hazards) {
     if (
       !Number.isFinite(hazard.x) ||
