@@ -22,3 +22,7 @@ The skyline, deck detailing, winder and latch drone sprites, and pickup glyphs i
 ## Dye Steps showcase (0.5.0)
 
 The loom façades, awnings, masonry, and stitched walkway treatments in `src/game/dye-art.ts` are original Canvas artwork for this project. The longer Dye Steps arrangement and expanded completion sting in `src/game/audio.ts` use original synthesized notes. The supplied character atlas and map retain their original bytes and documented reuse permission.
+
+## Ember Terminal and campaign map (0.6.0)
+
+The map UI and trail, Skitter and Hopper sprites, guardian shells and health marks, silk sail and overdrive glyphs, lantern beacons, signal launch tower and capsule animation, and Ember Terminal score are original work created for this project. Art uses Canvas or CSS primitives and music uses the existing local synthesizer. The campaign opening uses the supplied Enrique atlas under its existing reuse permission.

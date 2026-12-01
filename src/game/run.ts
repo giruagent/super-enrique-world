@@ -1,4 +1,6 @@
 import {
+  bossGuarded,
+  bossName,
   enemyContact,
   powerTouches,
   SPRING_SECONDS,
@@ -28,6 +30,9 @@ export type Attempt = {
   time: number;
   guard: boolean;
   springUntil: number;
+  sailUntil: number;
+  overdriveUntil: number;
+  bossHits: ReadonlyMap<Enemy, number>;
   hitGraceUntil: number;
   defeated: ReadonlySet<Enemy>;
   taken: ReadonlySet<PowerUp>;
@@ -35,6 +40,8 @@ export type Attempt = {
 
 export type RunEvent =
   | { kind: "jump" | "stomp" | "shield-hit" | "retry" | "stamp" | "clear" }
+  | { kind: "boss"; name: string; remaining: number }
+  | { kind: "exit-locked" }
   | { kind: "power"; power: PowerUp["kind"] }
   | { kind: "relay"; checkpoint: Checkpoint };
 
@@ -58,6 +65,9 @@ export function makeAttempt(level: Level, run = makeRun(level)): Attempt {
     time: 0,
     guard: false,
     springUntil: 0,
+    sailUntil: 0,
+    overdriveUntil: 0,
+    bossHits: new Map(),
     hitGraceUntil: 0,
     defeated: new Set(),
     taken: new Set(),
@@ -77,6 +87,7 @@ export function stepRun(
     dt,
     level,
     attempt.springUntil > time,
+    attempt.sailUntil > time,
   );
   const next = { ...attempt, player, time };
   const events: RunEvent[] = [];
@@ -91,7 +102,9 @@ export function stepRun(
     if (next.taken.has(power) || !powerTouches(player, power)) continue;
     next.taken = new Set([...next.taken, power]);
     if (power.kind === "guard") next.guard = true;
-    else next.springUntil = time + SPRING_SECONDS;
+    else if (power.kind === "spring") next.springUntil = time + SPRING_SECONDS;
+    else if (power.kind === "sail") next.sailUntil = time + 7;
+    else next.overdriveUntil = time + 5;
     events.push({ kind: "power", power: power.kind });
   }
   for (const enemy of level.enemies) {
@@ -103,13 +116,25 @@ export function stepRun(
       attempt.time,
       time,
     );
-    if (contact === "stomp") {
-      next.defeated = new Set([...next.defeated, enemy]);
+    if (contact === "stomp" && !bossGuarded(enemy, time)) {
+      const boss = bossName(enemy);
+      if (boss) {
+        const hits = (next.bossHits.get(enemy) ?? 0) + 1;
+        next.bossHits = new Map([...next.bossHits, [enemy, hits]]);
+        events.push({ kind: "boss", name: boss, remaining: 3 - hits });
+        if (hits === 3) next.defeated = new Set([...next.defeated, enemy]);
+      } else {
+        next.defeated = new Set([...next.defeated, enemy]);
+        events.push({ kind: "stomp" });
+      }
       next.player = stompBounce(player, enemy, time);
-      events.push({ kind: "stomp" });
       break;
     }
-    if (contact !== "hit" || next.hitGraceUntil > time) continue;
+    if (
+      contact === null ||
+      Math.max(next.hitGraceUntil, next.overdriveUntil) > time
+    )
+      continue;
     if (!next.guard) return retry();
     next.guard = false;
     next.hitGraceUntil = time + 1.2;
@@ -134,6 +159,15 @@ export function stepRun(
     next.run = collectStamp(next.run, stamp);
     events.push({ kind: "stamp" });
   }
-  if (playerTouchesExit(next.player, level)) events.push({ kind: "clear" });
+  if (playerTouchesExit(next.player, level)) {
+    if (
+      level.enemies.some(
+        (enemy) => bossName(enemy) && !next.defeated.has(enemy),
+      )
+    ) {
+      if (!playerTouchesExit(attempt.player, level))
+        events.push({ kind: "exit-locked" });
+    } else events.push({ kind: "clear" });
+  }
   return { attempt: next, events };
 }

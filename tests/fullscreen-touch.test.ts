@@ -43,8 +43,8 @@ test("native button controls use touch-action manipulation for normal taps", () 
   assert.match(ruleFor("button"), /touch-action:\s*manipulation/);
 });
 
-test("route selector uses touch-action manipulation for normal taps", () => {
-  assert.match(ruleFor(".route-select"), /touch-action:\s*manipulation/);
+test("campaign map nodes use touch-action manipulation for normal taps", () => {
+  assert.match(ruleFor(".map-node"), /touch-action:\s*manipulation/);
 });
 
 test("touch-control buttons use touch-action manipulation for normal taps", () => {

@@ -1,4 +1,10 @@
-import type { Enemy, PowerUp } from "./encounters.ts";
+import {
+  ENEMY_KINDS,
+  POWER_KINDS,
+  enemyBounds,
+  type Enemy,
+  type PowerUp,
+} from "./encounters.ts";
 
 export type Platform = {
   x: number;
@@ -178,16 +184,18 @@ export function validateLevel(level: Level): string[] {
 function validateEncounters(level: Level) {
   const errors: string[] = [];
   for (const enemy of level.enemies) {
-    const left = enemy.x - enemy.range - 10;
-    const right = enemy.x + enemy.range + 10;
+    const halfWidth = enemyBounds(enemy, 0).w / 2;
+    const left = enemy.x - enemy.range - halfWidth;
+    const right = enemy.x + enemy.range + halfWidth;
     if (
+      !ENEMY_KINDS.includes(enemy.kind) ||
       ![enemy.x, enemy.y, enemy.range].every(Number.isFinite) ||
       enemy.range <= 0 ||
       left < 0 ||
       right > level.width ||
       enemy.y < 21 ||
       enemy.y > 270 ||
-      (enemy.kind === "winder" &&
+      (enemy.kind !== "drone" &&
         !level.platforms.some(
           (p) => p.y === enemy.y && p.x <= left && p.x + p.w >= right,
         ))
@@ -196,6 +204,7 @@ function validateEncounters(level: Level) {
   }
   for (const power of level.powerUps) {
     if (
+      !POWER_KINDS.includes(power.kind) ||
       ![power.x, power.y].every(Number.isFinite) ||
       power.x < 9 ||
       power.x > level.width - 9 ||
@@ -236,6 +245,7 @@ export function stepMotion(
   input: InputState,
   dt: number,
   springActive = false,
+  sailActive = false,
 ): MotionState {
   const seconds = Math.min(dt, 1 / 30);
   const direction = Number(input.right) - Number(input.left);
@@ -256,6 +266,7 @@ export function stepMotion(
   } else if (state.jumpHeld && state.vy < -40 && !input.jump) {
     vy = Math.max(vy, -95);
   }
+  if (sailActive && input.jump) vy = Math.min(vy, 75);
   return {
     ...state,
     x: state.x + vx * seconds,
@@ -275,9 +286,10 @@ export function stepPlayer(
   dt: number,
   level: Level,
   springActive = false,
+  sailActive = false,
 ): MotionState {
   const previousBottom = state.y + PLAYER.height;
-  const next = stepMotion(state, input, dt, springActive);
+  const next = stepMotion(state, input, dt, springActive, sailActive);
   next.x = Math.max(0, Math.min(level.width - PLAYER.width, next.x));
   for (const platform of level.platforms) {
     if (

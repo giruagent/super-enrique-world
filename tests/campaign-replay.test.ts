@@ -1,3 +1,4 @@
+import emberReplay from "./fixtures/ember-terminal-replay.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LEVELS } from "../src/game/levels/index.ts";
@@ -37,7 +38,7 @@ function replay(level: Level, segments: readonly number[]) {
   assert.fail(`${level.id} replay did not reach the exchange`);
 }
 
-for (const [index, level] of LEVELS.entries()) {
+for (const [index, level] of LEVELS.slice(0, mainRoutes.length).entries()) {
   test(`${level.title} clears with live enemies and no stamps, power-ups, or retries`, () => {
     const attempt = replay(level, mainRoutes[index]!);
     assert.equal(attempt.run.deaths, 0);
@@ -53,4 +54,31 @@ test("the Dye Steps cloth walk rejoins the exit path with all three legacy stamp
     ["stamp-1", "stamp-2", "stamp-3"],
   );
   assert.equal(attempt.run.deaths, 0);
+});
+
+test("Ember Terminal requires both guardians and has a complete zero-retry run", () => {
+  const level = LEVELS.find((route) => route.id === "ember-terminal")!;
+  let attempt = makeAttempt(level);
+  const idle = { left: false, right: false, jump: false };
+  const beforeExit = {
+    ...attempt,
+    player: { ...attempt.player, x: level.exit.x - 14, y: 208 },
+  };
+  assert.ok(
+    stepRun(beforeExit, level, { ...idle, right: true }, 1 / 60).events.some(
+      (event) => event.kind === "exit-locked",
+    ),
+  );
+
+  let cleared = false;
+  for (const segment of emberReplay) {
+    for (let frame = 0; frame < segment.frames; frame++) {
+      const result = stepRun(attempt, level, { ...idle, ...segment }, 1 / 60);
+      attempt = result.attempt;
+      if (result.events.some((event) => event.kind === "clear")) cleared = true;
+    }
+  }
+  assert.ok(cleared);
+  assert.equal(attempt.run.deaths, 0);
+  assert.deepEqual([...attempt.bossHits.values()], [3, 3]);
 });

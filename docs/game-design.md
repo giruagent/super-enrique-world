@@ -35,3 +35,11 @@ The Dye Steps opening puts a shield before a winder on a long, safe deck. After 
 Hold jump to rise higher. Slide a direction thumb through the gap to switch direction while keeping the jump thumb held. A jump just after stepping off a ledge is accepted for 100 ms. A jump pressed shortly before landing is buffered for up to 120 ms. Tap input is retained between simulation ticks. The 14×22 logical collision body is independent of the atlas frames.
 
 Important state is visible without sound. The DOM owns controls, native route selection, focus, power status, and live announcements. Reduced motion removes camera easing, decorative parallax, and pickup bobbing. See the [roadmap](roadmap.md) for planned route redesigns, further art and music, and device release gates.
+
+## Ember Terminal
+
+Ember Terminal unlocks after Roofline Exchange. Skitters patrol faster than winders, and hoppers rise in short bursts. A silk sail slows descent while Jump is held. Overdrive grants five seconds of protection from enemy hits.
+
+The arena lantern covers the two guardians. Three stomps defeat each one. The Night Sentinel's cyan shell blocks stomps until it opens. After both guardians fall, reaching the illuminated launch tower sends up the signal capsule.
+
+The campaign map shows open, locked, and cleared districts. Select a cleared district to replay it. Relay lanterns light mint at the active retry point. The launch tower sends up a capsule when you clear a route.

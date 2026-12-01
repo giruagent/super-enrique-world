@@ -1,3 +1,4 @@
+import { EMBER_TERMINAL } from "./ember-terminal.ts";
 import type { Level } from "../model.ts";
 import { DYE_STEPS } from "./dye-steps.ts";
 
@@ -238,6 +239,7 @@ export const LEVELS: readonly Level[] = [
   DYE_STEPS,
   COUNTERWEIGHT_YARD,
   ROOFLINE_EXCHANGE,
+  EMBER_TERMINAL,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

@@ -5,6 +5,7 @@ import { makeAttempt, stepRun } from "./run.ts";
 import {
   drawDeckDetail,
   drawEnemy,
+  drawRelayLantern,
   drawExchange,
   drawPowerUp,
   drawWorkshopSkyline,
@@ -64,7 +65,7 @@ export function startGame() {
   const fullscreenLabel = $("#fullscreen-label");
   const fullscreenIcon = $(".fullscreen-icon");
   const startButton = $("#start-button") as HTMLButtonElement;
-  const routeSelect = $("#route-select") as HTMLSelectElement;
+  const routeMap = $("#route-map");
   let level: Level = DYE_STEPS;
   let progress = (() => {
     try {
@@ -97,6 +98,7 @@ export function startGame() {
   let cameraX = 0;
   let viewport = getViewport(480, 270, false);
   let elapsed = 0;
+  let clearAt = 0;
   let facingLeft = false;
   let lastFrame = 0;
   let accumulator = 0;
@@ -109,19 +111,25 @@ export function startGame() {
   const controls = new InputController();
   const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const updateRouteMenu = () => {
-    routeSelect.replaceChildren();
-    for (const route of LEVELS) {
-      const unlocked = isLevelUnlocked(route.id, progress.cleared);
-      const prerequisite = getUnlockPrerequisite(route.id);
-      const option = document.createElement("option");
-      option.value = route.id;
-      option.textContent = unlocked
-        ? route.title
-        : `${route.title} · Locked — clear ${prerequisite?.title ?? "the previous route"} first`;
-      option.disabled = !unlocked;
-      routeSelect.append(option);
+    for (const button of routeMap.querySelectorAll<HTMLButtonElement>(
+      "button",
+    )) {
+      const id = button.value;
+      const cleared = progress.cleared.includes(id);
+      const unlocked = isLevelUnlocked(id, progress.cleared);
+      const prerequisite = getUnlockPrerequisite(id);
+      button.disabled = !unlocked;
+      button.setAttribute("aria-pressed", String(id === level.id));
+      button.dataset.state = cleared ? "cleared" : unlocked ? "open" : "locked";
+      button.querySelector(".map-state")!.textContent = cleared
+        ? "Cleared"
+        : unlocked
+          ? "Open"
+          : "Locked";
+      button.title = unlocked
+        ? ""
+        : `Clear ${prerequisite?.title ?? "the previous route"} first`;
     }
-    routeSelect.value = level.id;
   };
   const selectRoute = (levelId: string) => {
     const selected = LEVELS.find((item) => item.id === levelId);
@@ -137,6 +145,10 @@ export function startGame() {
       `${level.title} platform game`,
     );
     $("#menu-intro").textContent = level.intro;
+    startButton.lastChild!.textContent = progress.cleared.includes(level.id)
+      ? " Replay route"
+      : " Start route";
+
     $("#clear-eyebrow").textContent = level.title;
     $("#pause-summary").textContent = `${level.title} is holding the line.`;
     attempt = makeAttempt(level);
@@ -146,7 +158,24 @@ export function startGame() {
     if (errors.length > 0)
       live.textContent = `This route cannot start: ${errors.join(" ")}`;
   };
-  updateRouteMenu();
+  for (const [index, route] of LEVELS.entries()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = route.id;
+    button.className = "map-node";
+    const marker = document.createElement("span");
+    marker.className = "map-marker";
+    marker.setAttribute("aria-hidden", "true");
+    marker.textContent = String(index + 1);
+    const name = document.createElement("span");
+    name.className = "map-name";
+    name.textContent = route.title;
+    const state = document.createElement("span");
+    state.className = "map-state";
+    button.append(marker, name, state);
+    button.addEventListener("click", () => selectRoute(route.id));
+    routeMap.append(button);
+  }
   selectRoute(level.id);
   touchControls.inert = true;
   gameColumn.dataset.mode = "menu";
@@ -159,6 +188,7 @@ export function startGame() {
   const setMode = (next: Mode) => {
     const previous = mode;
     mode = next;
+    if (next === "clear") clearAt = elapsed;
     screens.menu.hidden = next !== "menu";
     screens.pause.hidden = next !== "paused";
     screens.clear.hidden = next !== "clear";
@@ -296,14 +326,13 @@ export function startGame() {
   updateFullscreenButton();
 
   startButton.addEventListener("click", resetRoute);
-  routeSelect.addEventListener("change", () => selectRoute(routeSelect.value));
   $("#resume-button").addEventListener("click", () => setMode("playing"));
   $("#restart-button").addEventListener("click", resetRoute);
   $("#again-button").addEventListener("click", resetRoute);
   const leaveRoute = () => {
     selectRoute(level.id);
     setMode("menu");
-    routeSelect.focus({ preventScroll: true });
+    routeMap.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
   };
   $("#choose-route-button").addEventListener("click", leaveRoute);
   $("#leave-route-button").addEventListener("click", leaveRoute);
@@ -311,7 +340,10 @@ export function startGame() {
     const next = getNextLevel(level.id);
     if (next && isLevelUnlocked(next.id, progress.cleared)) {
       selectRoute(next.id);
-      resetRoute();
+      setMode("menu");
+      routeMap
+        .querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+        ?.focus();
     }
   });
   $("#pause-button").addEventListener("click", () => {
@@ -427,7 +459,7 @@ export function startGame() {
   resize();
 
   function update(dt: number) {
-    if (mode === "paused" || mode === "clear") return;
+    if (mode === "paused") return;
     elapsed += dt;
     if (mode !== "playing") return;
     const input = controls.consume();
@@ -458,10 +490,24 @@ export function startGame() {
         case "power":
           audio.play("power");
           showBanner(
-            event.power === "guard"
-              ? "Relay shield ready"
-              : "Spring coil · Higher jumps",
+            {
+              guard: "Relay shield ready",
+              spring: "Spring coil · Higher jumps",
+              sail: "Silk sail · Hold jump to glide",
+              overdrive: "Overdrive · Enemy hits blocked",
+            }[event.power],
           );
+          break;
+        case "boss":
+          audio.play(event.remaining ? "stomp" : "relay");
+          showBanner(
+            event.remaining
+              ? `${event.name} · ${event.remaining} hits left`
+              : `${event.name} defeated`,
+          );
+          break;
+        case "exit-locked":
+          showBanner("Defeat the remaining guardians to launch the signal.");
           break;
         case "shield-hit":
           audio.play("hit");
@@ -488,15 +534,19 @@ export function startGame() {
       }
     }
 
-    const { run, guard, springUntil, time } = attempt;
+    const { run, guard, springUntil, sailUntil, overdriveUntil, time } =
+      attempt;
     const springSeconds = Math.ceil(springUntil - time);
-    powerStatus.hidden = !guard && springSeconds <= 0;
-    setTextIfChanged(
-      powerStatus,
-      [guard ? "Shield" : "", springSeconds > 0 ? `Coil ${springSeconds}s` : ""]
-        .filter(Boolean)
-        .join(" · "),
-    );
+    const powerLabels = [
+      guard ? "Shield" : "",
+      springSeconds > 0 ? `Coil ${springSeconds}s` : "",
+      sailUntil > time ? `Sail ${Math.ceil(sailUntil - time)}s` : "",
+      overdriveUntil > time
+        ? `Overdrive ${Math.ceil(overdriveUntil - time)}s`
+        : "",
+    ].filter(Boolean);
+    powerStatus.hidden = powerLabels.length === 0;
+    setTextIfChanged(powerStatus, powerLabels.join(" · "));
     const latest =
       level.checkpoints.findIndex(
         (checkpoint) => checkpoint.id === run.checkpoint,
@@ -659,26 +709,17 @@ export function startGame() {
       }
     }
     for (const checkpoint of level.checkpoints) {
-      const active = run.checkpoint === checkpoint.id;
-      context.fillStyle = active
-        ? level.palette.checkpoint
-        : level.palette.platformTop;
-      context.fillRect(checkpoint.x, checkpoint.y - 54, 4, 54);
-      context.fillStyle = active
-        ? level.palette.checkpoint
-        : level.palette.platformSeam;
-      context.beginPath();
-      context.moveTo(checkpoint.x + 4, checkpoint.y - 53);
-      context.lineTo(checkpoint.x + 24, checkpoint.y - 46);
-      context.lineTo(checkpoint.x + 4, checkpoint.y - 39);
-      context.closePath();
-      context.fill();
-      context.fillStyle = active
-        ? level.palette.checkpoint
-        : level.palette.platformMark;
-      context.beginPath();
-      context.arc(checkpoint.x + 2, checkpoint.y - 3, 4, 0, Math.PI * 2);
-      context.fill();
+      if (
+        checkpoint.x + 16 < cameraX ||
+        checkpoint.x - 16 > cameraX + viewWidth
+      )
+        continue;
+      drawRelayLantern(
+        context,
+        checkpoint,
+        run.checkpoint === checkpoint.id,
+        prefersReducedMotion.matches ? 0 : encounterTime,
+      );
     }
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
@@ -695,15 +736,25 @@ export function startGame() {
       level.exit.x + level.exit.w > cameraX &&
       level.exit.x < cameraX + viewWidth
     ) {
-      drawExchange(context, level, mode === "clear");
+      drawExchange(
+        context,
+        level,
+        mode === "clear",
+        prefersReducedMotion.matches ? 1 : elapsed - clearAt,
+      );
     }
     for (const enemy of level.enemies) {
       if (
         !defeated.has(enemy) &&
-        enemy.x + enemy.range + 10 > cameraX &&
-        enemy.x - enemy.range - 10 < cameraX + viewWidth
+        enemy.x + enemy.range + 18 > cameraX &&
+        enemy.x - enemy.range - 18 < cameraX + viewWidth
       )
-        drawEnemy(context, enemy, encounterTime);
+        drawEnemy(
+          context,
+          enemy,
+          encounterTime,
+          attempt.bossHits.get(enemy) ?? 0,
+        );
     }
     for (const power of level.powerUps) {
       if (!taken.has(power))

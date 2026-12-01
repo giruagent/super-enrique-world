@@ -11,3 +11,5 @@
 - Keep keyboard and pointer/touch input clearable on blur, pause, restart, and route exit; mobile controls must remain at least 44 CSS pixels. Keep menus, instructions, focus, and status in accessible DOM.
 - Add focused automated tests for game rules and regressions, then run `npm ci`, `npm run check`, and `npm run build`. Exercise production output at the Pages subpath with browser emulation, including a worker-controlled offline reload when changing PWA behavior.
 - Preserve the supplied files in `public/character/` byte-for-byte. Record the source, authorship, and permissions of new art; the app icons may be composited from the supplied user-created atlas and original project colors.
+
+- For new routes, enemies, power-ups, or art, start with [the level creator guide](docs/level-creator.md). Use its catalog, validation, and deterministic replay commands before registering a route on the campaign map.

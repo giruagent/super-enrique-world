@@ -1,0 +1,24 @@
+# Level creator
+
+Start with the repository [agent instructions](../AGENTS.md), [game design](game-design.md), [architecture](architecture.md), and [asset provenance](asset-provenance.md). This workflow uses Node 24 and needs no credentials or services.
+
+## Plan, generate, and verify
+
+1. Sketch the intended route as ordered sections. For each section, name its teaching moment, safe landing, optional reward, and recovery point. Introduce a new mechanic on forgiving ground before combining it with a gap or an enemy. Use [Dye Steps](../src/game/levels/dye-steps.ts) as a teaching example and [Ember Terminal](../src/game/levels/ember-terminal.ts) as a guardian example.
+2. Run `npm run level -- catalog` for supported kinds and the current campaign. Run `npm run level -- new lantern-harbor /tmp/lantern-harbor.json` for an editable draft. The generator copies proven starter geometry and assigns new save IDs. Replace the draft geometry, text, and encounter placements with your authored design.
+3. Run `npm run level -- validate /tmp/lantern-harbor.json`. The command checks runtime rules and ID conflicts, then emits terrain, gaps, and guardians for review.
+4. Author a JSON array of input segments such as `[{"frames":30,"right":true},{"frames":24,"right":true,"jump":true}]`. Unspecified buttons default to released. Run `npm run level -- replay /tmp/lantern-harbor.json /tmp/inputs.json`. A successful run must reach the actual clear event. The tool reports retries, stamps, and defeated enemies. See the [Ember replay](../tests/fixtures/ember-terminal-replay.json) for a full working example. Keep a replay for the main route and check optional branches separately.
+5. Add a typed module under [levels](../src/game/levels), register it in [the ordered campaign](../src/game/levels/index.ts), and rerun validation using its route ID. The map reads that order automatically. Add the replay to the campaign regression suite and check the built game in a narrow touch viewport and offline.
+
+## Authoring rules
+
+- Coordinates are logical pixels, with positive Y downward. The world floor is Y=270 and the retry threshold is Y=300. Physics steps at 60 Hz. Player dimensions and movement values come from the catalog.
+- `solid: true` gives a platform blocking sides. A platform without that flag can be crossed from below. Keep safe space around the spawn and lanterns. Place each lantern on a deck and mark actual gaps in `hazards`.
+- Give a route exactly three optional stamps and unique, route-prefixed IDs. Ship at least two useful lanterns. Preserve every previously published route and stamp ID. Unlocks follow campaign order.
+- Each ground enemy needs a deck for its full patrol envelope. Skitters change direction quickly, hoppers bob above the deck, and drones dip in the air. Furnace and Sentinel take three stomps. Sentinel glows cyan during its closed-shell phase. Every guardian in a route must be defeated to unlock the goal. Place the recovery lantern before the guardian sequence.
+- A silk sail slows descent while Jump is held for up to seven seconds. Overdrive blocks enemy contact damage for five seconds. Keep the mandatory route traversable without collecting a power-up. Falls still trigger a retry.
+- Check landings at phone scale. Make the silhouette and shape of pickups, enemies, doors, and surfaces readable without color or sound alone.
+
+## Adding a mechanic or asset
+
+Trace enemy and pickup kinds through [encounters.ts](../src/game/encounters.ts), rules through [run.ts](../src/game/run.ts), and drawing through [workshop-art.ts](../src/game/workshop-art.ts). Add matching validation and a replay or targeted regression. Surface gameplay events through the existing HUD and status region in [app.ts](../src/game/app.ts). Keep art and audio original, record their provenance, and package any new files on the same origin so the production build can cache them offline.

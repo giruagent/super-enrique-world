@@ -1,8 +1,8 @@
 # Super Enrique World
 
-Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across three hillside workshop districts.
+Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across four hillside workshop districts.
 
-**Version 0.5.0** rebuilds Dye Steps around a winder practice deck, a higher cloth walk, and a short finale. This release improves touch direction changes, deck collision, and character alignment, and adds an expanded original Dye Steps score.
+**Version 0.6.0** adds Ember Terminal, two new enemies, two guardian encounters, silk sail and overdrive power-ups, a campaign map with replay, lantern checkpoints, and animated signal launch goals. Agents can generate, validate, and replay level drafts with the level creator CLI.
 
 ## Play
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Choose an available district and start the route. Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Touch controls support simultaneous movement and jumping. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+Choose an open district on the campaign map and start the route. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Touch controls support simultaneous movement and jumping. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
 
 Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 
@@ -51,3 +51,7 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 | `.github/workflows/pages.yml` | Main-branch-only GitHub Pages build and deployment.                       |
 
 Read the [game design](docs/game-design.md), [architecture](docs/architecture.md), [stack decision](docs/adr/0001-browser-game-stack.md), [roadmap](docs/roadmap.md), and [asset provenance](docs/asset-provenance.md).
+
+## Create a level
+
+The [level creator guide](docs/level-creator.md) covers level data, the content catalog, validation, replay files, asset provenance, and adding routes to the campaign map. Run `npm run level -- catalog` to get started.

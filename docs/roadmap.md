@@ -26,7 +26,13 @@ The fixed-step attempt model now drives both production play and automated campa
 
 **Next milestone gate.** Watch at least three first-time players complete Dye Steps on physical iPhone or iPad without coaching. Record the location and conditions of each missed input, hard-to-read encounter, or hidden landing. Test Safari and Home Screen mode with simultaneous touches, rotation, and offline restart before using Dye Steps as the template for the Yard.
 
-## 0.6 · District identity and replay
+## 0.6.0 · Campaign expansion
+
+Ember Terminal adds Skitters, Hoppers, the Copper Furnace and Night Sentinel, two power-ups, and an original score. A campaign map replaces route selection. Lantern beacons and signal launch capsules replace the flag and doorway visuals. The level creator CLI provides a catalog, draft generator, validator, and replay runner for future agents.
+
+Automated replay and production WebKit/Chromium checks clear all four routes with zero retries. Responsive map and offline checks cover emulated phones, tablet, and desktop. Physical iPhone/iPad validation remains open.
+
+## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Add a campaign overview that shows completed routes and banked stamps without gating the ending behind collection.
 

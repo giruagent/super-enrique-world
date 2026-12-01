@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="Enrique World" />
     <meta
       name="description"
-      content="Carry the signal across three original districts in a short-form platform adventure."
+      content="Carry the signal across original workshop districts in a short-form platform adventure."
     />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="icon" href="%BASE_URL%icons/icon-192.png" type="image/png" />
@@ -72,22 +72,13 @@
                   <h1 id="menu-title">
                     <span>Super</span> Enrique <strong>World</strong>
                   </h1>
-                  <label class="route-select-label" for="route-select"
-                    >Campaign route</label
-                  >
-                  <select
-                    id="route-select"
-                    class="route-select"
-                    aria-describedby="menu-intro"
-                  >
-                    <option value="dye-steps">Dye Steps</option>
-                    <option value="counterweight-yard" disabled>
-                      Counterweight Yard · Locked
-                    </option>
-                    <option value="roofline-exchange" disabled>
-                      Roofline Exchange · Locked
-                    </option>
-                  </select>
+                  <h2 class="map-label" id="map-title">Campaign map</h2>
+                  <div
+                    id="route-map"
+                    class="route-map"
+                    role="group"
+                    aria-labelledby="map-title"
+                  ></div>
                   <p id="menu-intro">
                     Try a stomp on the loading deck. Follow the copper landing
                     marks or take the higher cloth walk for stamps.
@@ -117,7 +108,7 @@
                     Restart route
                   </button>
                   <button id="leave-route-button" class="quiet-button">
-                    Choose route
+                    Campaign map
                   </button>
                 </div>
               </div>
@@ -140,7 +131,7 @@
                     Next route
                   </button>
                   <button id="choose-route-button" class="quiet-button">
-                    Choose route
+                    Campaign map
                   </button>
                 </div>
               </div>
@@ -148,7 +139,7 @@
             <div id="hud" class="hud" hidden>
               <div class="hud-chip">
                 <span class="signal-dot"></span
-                ><span id="hud-status">Relay line: 0 / 2</span>
+                ><span id="hud-status">Lanterns 0 / 2</span>
               </div>
               <div class="hud-chip stamp-chip">
                 <span aria-hidden="true">◇</span

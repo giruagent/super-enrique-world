@@ -1,5 +1,11 @@
-import { enemyBounds, type Enemy, type PowerUp } from "./encounters.ts";
-import type { Level, Platform } from "./model.ts";
+import {
+  bossGuarded,
+  bossName,
+  enemyBounds,
+  type Enemy,
+  type PowerUp,
+} from "./encounters.ts";
+import type { Checkpoint, Level, Platform } from "./model.ts";
 
 export function drawWorkshopSkyline(
   ctx: CanvasRenderingContext2D,
@@ -80,15 +86,45 @@ export function drawEnemy(
   ctx: CanvasRenderingContext2D,
   enemy: Enemy,
   time: number,
+  hits = 0,
 ) {
   const { x, y, w, h } = enemyBounds(enemy, time);
   const drone = enemy.kind === "drone";
   const step = Math.floor(time * 12) % 2;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
+  if (bossName(enemy)) {
+    const guarded = bossGuarded(enemy, time);
+    ctx.fillStyle = "#21162f";
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, [11, 11, 4, 4]);
+    ctx.fill();
+    ctx.fillStyle = enemy.kind === "furnace" ? "#dc7958" : "#a683dc";
+    ctx.fillRect(4, 6, w - 8, 9);
+    ctx.fillStyle = guarded ? "#94f6f0" : "#ffd37f";
+    ctx.fillRect(6, 1, w - 12, 4);
+    for (let cell = 0; cell < 3; cell++) {
+      ctx.fillStyle = cell < 3 - hits ? "#fff1a2" : "#533e64";
+      ctx.fillRect(8 + cell * 8, 18, 4, 4);
+    }
+    if (guarded) {
+      ctx.strokeStyle = "#94f6f0";
+      ctx.beginPath();
+      ctx.roundRect(-1, -1, w + 2, h + 2, 9);
+      ctx.stroke();
+    }
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = "#171937";
   ctx.fillRect(1, 4, w - 2, h - 4);
-  ctx.fillStyle = drone ? "#a288e9" : "#f3875c";
+  ctx.fillStyle = drone
+    ? "#a288e9"
+    : enemy.kind === "skitter"
+      ? "#69d2b4"
+      : enemy.kind === "hopper"
+        ? "#ee9ac6"
+        : "#f3875c";
   ctx.fillRect(0, 5, w, 6);
   ctx.fillRect(3, 2, w - 6, 8);
   ctx.fillStyle = drone ? "#e0c8ff" : "#ffd08b";
@@ -98,7 +134,16 @@ export function drawEnemy(
   ctx.fillStyle = "#fff3bf";
   ctx.fillRect(7, 6, 2, 2);
   ctx.fillRect(12, 6, 2, 2);
-  if (drone) {
+  if (enemy.kind === "hopper") {
+    ctx.fillStyle = "#ffd9ed";
+    ctx.fillRect(3, 0, 3, 5);
+    ctx.fillRect(14, 0, 3, 5);
+    ctx.fillRect(2, 12, 16, 2);
+  } else if (enemy.kind === "skitter") {
+    ctx.fillStyle = "#b9ffee";
+    for (let leg = 0; leg < 4; leg++)
+      ctx.fillRect(1 + leg * 5, 11, 2, 2 + ((leg + step) % 2));
+  } else if (drone) {
     ctx.fillStyle = "#aaf8f2";
     ctx.fillRect(2 + step, 0, 16 - step * 2, 1);
     ctx.fillRect(7, 12, 6, 1 + step);
@@ -122,7 +167,12 @@ export function drawPowerUp(
   ctx.beginPath();
   ctx.arc(0, 0, 8, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = guard ? "#8af3eb" : "#f7dd85";
+  ctx.strokeStyle = {
+    guard: "#8af3eb",
+    spring: "#f7dd85",
+    sail: "#f7a9da",
+    overdrive: "#ffe5a6",
+  }[power.kind];
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
@@ -133,6 +183,16 @@ export function drawPowerUp(
     ctx.lineTo(0, 5);
     ctx.lineTo(-3, 2);
     ctx.closePath();
+  } else if (power.kind === "sail") {
+    ctx.moveTo(-5, 3);
+    ctx.quadraticCurveTo(-2, -6, 5, -4);
+    ctx.lineTo(2, 3);
+    ctx.closePath();
+  } else if (power.kind === "overdrive") {
+    ctx.moveTo(1, -5);
+    ctx.lineTo(-3, 1);
+    ctx.lineTo(3, 0);
+    ctx.lineTo(-1, 5);
   } else {
     ctx.moveTo(-4, 4);
     ctx.lineTo(3, 4);
@@ -145,35 +205,92 @@ export function drawPowerUp(
   ctx.restore();
 }
 
+export function drawRelayLantern(
+  ctx: CanvasRenderingContext2D,
+  checkpoint: Checkpoint,
+  active: boolean,
+  time: number,
+) {
+  ctx.save();
+  ctx.translate(checkpoint.x, checkpoint.y);
+  ctx.fillStyle = "#1d1634";
+  ctx.fillRect(-11, -4, 22, 4);
+  ctx.fillRect(-3, -29, 6, 27);
+  ctx.strokeStyle = active ? "#75f8db" : "#c29289";
+  ctx.lineWidth = 2;
+  for (const direction of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.quadraticCurveTo(direction * 19, -16, direction * 10, -30);
+    ctx.stroke();
+  }
+  if (active) {
+    const glow = ctx.createRadialGradient(0, -30, 2, 0, -30, 21);
+    glow.addColorStop(0, "#9bfff1a0");
+    glow.addColorStop(1, "#9bfff100");
+    ctx.fillStyle = glow;
+    ctx.fillRect(-22, -52, 44, 44);
+  }
+  ctx.fillStyle = active ? "#c5ffee" : "#e5a883";
+  ctx.beginPath();
+  ctx.moveTo(0, -43);
+  ctx.lineTo(8, -31);
+  ctx.lineTo(0, -22);
+  ctx.lineTo(-8, -31);
+  ctx.closePath();
+  ctx.fill();
+  if (active) {
+    ctx.globalAlpha = 0.7;
+    ctx.fillRect(-10, -39 - ((time * 10) % 9), 2, 2);
+    ctx.fillRect(9, -43 - ((time * 8) % 10), 2, 2);
+  }
+  ctx.restore();
+}
+
 export function drawExchange(
   ctx: CanvasRenderingContext2D,
   level: Level,
   restored: boolean,
+  clearTime: number,
 ) {
   const { x, y, w, h } = level.exit;
   ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = "#181b30";
-  ctx.fillRect(-3, 0, w + 6, h);
-  ctx.fillStyle = level.palette.exit;
-  ctx.fillRect(0, 0, w, 5);
-  ctx.fillRect(1, 5, 4, h - 5);
-  ctx.fillRect(w - 5, 5, 4, h - 5);
-  ctx.fillStyle = level.palette.exitWindow;
-  ctx.fillRect(7, 11, w - 14, h - 11);
-  ctx.fillStyle = "#1b2632";
-  ctx.fillRect(9, 29, w - 18, h - 29);
-  ctx.fillStyle = restored ? "#99f2c8" : level.palette.sun;
-  ctx.fillRect(12, 15, w - 24, 6);
-  ctx.fillRect(Math.floor(w / 2) - 1, -21, 2, 21);
+  ctx.translate(x + w / 2, y + h);
+  ctx.fillStyle = "#211932";
   ctx.beginPath();
-  ctx.arc(w / 2, -22, 3, 0, Math.PI * 2);
+  ctx.moveTo(-w / 2, 0);
+  ctx.lineTo(-w / 3, -h + 13);
+  ctx.lineTo(w / 3, -h + 13);
+  ctx.lineTo(w / 2, 0);
   ctx.fill();
-  ctx.strokeStyle = restored ? "#99f2c884" : "#f4c77d7d";
-  ctx.lineWidth = 1;
-  for (const radius of [8, 13]) {
+  ctx.strokeStyle = "#b88576";
+  ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.arc(w / 2, -22, radius, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.moveTo(side * (w / 2 - 2), -3);
+    ctx.lineTo(side * 8, -h + 12);
+    ctx.lineTo(side * 13, -h - 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = restored ? "#a0ffe5" : "#ffc574";
+  ctx.fillRect(-6, -19, 12, 19);
+  ctx.fillRect(-w / 2, -h + 11, w, 4);
+  const rise = restored ? Math.min(90, Math.max(0, clearTime) * 85) : 0;
+  ctx.translate(0, -h - rise);
+  ctx.fillStyle = "#fae7bd";
+  ctx.beginPath();
+  ctx.moveTo(0, -15);
+  ctx.quadraticCurveTo(13, -5, 6, 12);
+  ctx.lineTo(-6, 12);
+  ctx.quadraticCurveTo(-13, -5, 0, -15);
+  ctx.fill();
+  ctx.fillStyle = restored ? "#9affe7" : "#7d4f89";
+  ctx.fillRect(-3, -4, 6, 9);
+  if (restored) {
+    ctx.strokeStyle = "#a0ffe5a0";
+    ctx.beginPath();
+    ctx.moveTo(0, 15);
+    ctx.lineTo(0, 26 + rise / 3);
     ctx.stroke();
   }
   ctx.restore();

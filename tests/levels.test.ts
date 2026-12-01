@@ -16,7 +16,7 @@ import {
 test("campaign lists the planned districts and unlocks them in order", () => {
   assert.deepEqual(
     LEVELS.map(({ id }) => id),
-    ["dye-steps", "counterweight-yard", "roofline-exchange"],
+    ["dye-steps", "counterweight-yard", "roofline-exchange", "ember-terminal"],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
   assert.equal(isLevelUnlocked("counterweight-yard", []), false);
@@ -28,7 +28,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
   );
   assert.equal(getNextLevel("dye-steps")?.id, "counterweight-yard");
   assert.equal(getNextLevel("counterweight-yard")?.id, "roofline-exchange");
-  assert.equal(getNextLevel("roofline-exchange"), undefined);
+  assert.equal(getNextLevel("ember-terminal"), undefined);
   assert.equal(getUnlockPrerequisite("dye-steps"), undefined);
   assert.equal(getUnlockPrerequisite("counterweight-yard")?.id, "dye-steps");
   assert.equal(
@@ -39,7 +39,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 3);
+  assert.equal(LEVELS.length, 4);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -121,7 +121,8 @@ test("every route has a deterministic no-stamp path to its exit", () => {
 
     for (
       let frame = 0;
-      frame < 180 && !playerTouchesExit(player, level);
+      frame < Math.ceil((level.width * 60) / PLAYER.speed) &&
+      !playerTouchesExit(player, level);
       frame++
     ) {
       player = stepPlayer(player, right, 1 / 60, level);

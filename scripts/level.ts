@@ -1,0 +1,161 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { LEVELS } from "../src/game/levels/index.ts";
+import { ENEMY_KINDS, POWER_KINDS, bossName } from "../src/game/encounters.ts";
+import { PLAYER, validateLevel, type Level } from "../src/game/model.ts";
+import { makeAttempt, stepRun } from "../src/game/run.ts";
+
+const [command, input, output] = process.argv.slice(2);
+
+function load(file: string): Level {
+  return JSON.parse(readFileSync(file, "utf8")) as Level;
+}
+
+try {
+  switch (command) {
+    case "catalog":
+      console.log(
+        JSON.stringify(
+          {
+            player: PLAYER,
+            world: { floor: 270, retryBelow: 300, tickHz: 60 },
+            enemies: ENEMY_KINDS,
+            powers: POWER_KINDS,
+            routes: LEVELS.map(({ id, title, width, palette }) => ({
+              id,
+              title,
+              width,
+              palette,
+            })),
+          },
+          null,
+          2,
+        ),
+      );
+      break;
+    case "new": {
+      if (
+        !input ||
+        !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(input) ||
+        !output ||
+        LEVELS.some((level) => level.id === input)
+      )
+        throw new Error("Use a new kebab-case ID and an output JSON path.");
+      const template = structuredClone(LEVELS[0]!);
+      template.id = input;
+      template.title = input
+        .split("-")
+        .map((word) => word[0]!.toUpperCase() + word.slice(1))
+        .join(" ");
+      template.intro = "Follow the relay lanterns to the signal launch tower.";
+      template.checkpoints.forEach(
+        (item, index) => (item.id = `${input}-relay-${index + 1}`),
+      );
+      template.stamps.forEach(
+        (item, index) => (item.id = `${input}-stamp-${index + 1}`),
+      );
+      writeFileSync(output, JSON.stringify(template, null, 2) + "\n", {
+        flag: "wx",
+      });
+      console.log(
+        `Starter geometry written to ${output}. Redesign the route before adding it to the campaign.`,
+      );
+      break;
+    }
+    case "validate":
+    case "replay": {
+      if (!input)
+        throw new Error("Provide a level JSON path or a campaign route ID.");
+      const existing = LEVELS.find((level) => level.id === input);
+      const level = existing ?? load(input);
+      const errors = validateLevel(level);
+      if (!existing) {
+        const ids = LEVELS.flatMap((route) =>
+          [...route.checkpoints, ...route.stamps].map((item) => item.id),
+        );
+        if (LEVELS.some((route) => route.id === level.id))
+          errors.push("Route ID already exists.");
+        for (const item of [...level.checkpoints, ...level.stamps]) {
+          if (!item.id.startsWith(level.id + "-") || ids.includes(item.id))
+            errors.push(`Invalid or reused ID: ${item.id}`);
+        }
+      }
+      if (errors.length) throw new Error(errors.join("\n"));
+      if (command === "validate") {
+        console.log(
+          JSON.stringify(
+            {
+              id: level.id,
+              terrain: level.platforms.map(({ x, y, w, solid }) => ({
+                from: x,
+                to: x + w,
+                y,
+                solid: Boolean(solid),
+              })),
+              gaps: level.hazards.map(({ x, w }) => ({ from: x, to: x + w })),
+              guardians: level.enemies.flatMap(
+                (enemy) => bossName(enemy) ?? [],
+              ),
+            },
+            null,
+            2,
+          ),
+        );
+        break;
+      }
+      if (!output) throw new Error("Provide a replay JSON path.");
+      const segments: unknown = JSON.parse(readFileSync(output, "utf8"));
+      if (!Array.isArray(segments))
+        throw new Error("Replay must contain an array of input segments.");
+      let attempt = makeAttempt(level);
+      let frames = 0;
+      let cleared = false;
+      for (const {
+        frames: count,
+        left = false,
+        right = false,
+        jump = false,
+      } of segments) {
+        if (
+          !Number.isInteger(count) ||
+          count < 1 ||
+          frames + count > 36000 ||
+          ![left, right, jump].every((value) => typeof value === "boolean")
+        )
+          throw new Error("Invalid replay input or frame budget exceeded.");
+        for (let frame = 0; frame < count; frame++) {
+          frames++;
+          const result = stepRun(attempt, level, { left, right, jump }, 1 / 60);
+          attempt = result.attempt;
+          cleared = result.events.some((event) => event.kind === "clear");
+          if (cleared) break;
+        }
+        if (cleared) break;
+      }
+      console.log(
+        JSON.stringify(
+          {
+            cleared,
+            frames,
+            retries: attempt.run.deaths,
+            stamps: [...attempt.run.collected],
+            defeated: [...attempt.defeated].map(
+              (enemy) => bossName(enemy) ?? enemy.kind,
+            ),
+            player: { x: attempt.player.x, y: attempt.player.y },
+          },
+          null,
+          2,
+        ),
+      );
+      process.exitCode = cleared ? 0 : 1;
+      break;
+    }
+    default:
+      throw new Error(
+        "Usage: npm run level -- catalog | new ID FILE | validate LEVEL | replay LEVEL INPUTS",
+      );
+  }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+}
