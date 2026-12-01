@@ -159,3 +159,33 @@ test("desktop campaign menu fits the viewport without menu scrolling", () => {
   assert.match(narrowDesktop, /grid-template-columns:\s*minmax\(180px/);
   assert.match(narrowDesktop, /column-gap:\s*16px/);
 });
+
+test("every world uses the same three-row route-map path", () => {
+  const mapNodeCreation =
+    gameApp.match(
+      /const mapStep = \(index % 5\) \+ 1;([\s\S]*?)button\.append/,
+    )?.[1] ?? "";
+  const routeMap = ruleFor(".route-map");
+
+  assert.match(mapNodeCreation, /button\.dataset\.mapStep = String\(mapStep\)/);
+  assert.match(
+    routeMap,
+    /grid-template-rows:\s*repeat\(3,\s*minmax\(48px,\s*auto\)\)/,
+  );
+  assert.match(
+    styles,
+    /\.map-node\[data-map-step="3"\]\s*\{[^}]*grid-area:\s*2\s*\/\s*2/s,
+  );
+  assert.match(
+    styles,
+    /\.map-node\[data-map-step="4"\]\s*\{[^}]*grid-area:\s*2\s*\/\s*1/s,
+  );
+  assert.match(
+    styles,
+    /\.map-node\[data-map-step="5"\]\s*\{[^}]*grid-area:\s*3\s*\/\s*1\s*\/\s*4\s*\/\s*-1/s,
+  );
+  assert.doesNotMatch(
+    styles,
+    /\.route-map\[data-world="glasswater"\] \.map-node\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s,
+  );
+});

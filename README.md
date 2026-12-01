@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.11.3** fits the campaign menu to desktop viewports without page scrolling, including a two-column Glasswater map. It retains the no-scroll touch layout and mobile-safe combat feedback; the Tidekeeper patrols its arena and attacks from alternating lanes. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
+**Version 0.11.4** keeps the same three-row route-map shape when switching worlds and fits the desktop campaign menu without page scrolling. It retains the no-scroll touch layout and mobile-safe combat feedback; the Tidekeeper patrols its arena and attacks from alternating lanes. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 

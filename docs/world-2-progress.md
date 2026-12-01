@@ -1,5 +1,10 @@
 # Glasswater milestone record · 0.11.0
 
+## Stable world switching · 0.11.4
+
+- World 1 and Glasswater now share one five-slot, three-row route path. World 2 no longer expands to five full-width rows, so switching regions preserves the map's shape and menu position.
+- Added a route-map layout regression test and advanced the game version to 0.11.4. `npm run check` passes all 92 tests; `npm run build` passes.
+
 ## Desktop menu fit · 0.11.3
 
 - The desktop campaign menu now uses a balanced two-column composition for the title and world route map. Short desktop windows hide secondary copy and tighten the map so switching to Glasswater does not require page scrolling.

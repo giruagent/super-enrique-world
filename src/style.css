@@ -244,6 +244,7 @@ h2 {
   isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(48px, auto));
   gap: 8px 12px;
   padding: 8px;
   border: 1px solid #bc8cd466;
@@ -537,11 +538,11 @@ h2 {
   }
 }
 
-.map-node:nth-child(3) {
+.map-node[data-map-step="3"] {
   grid-area: 2 / 2;
 }
 
-.map-node:nth-child(4) {
+.map-node[data-map-step="4"] {
   grid-area: 2 / 1;
 }
 
@@ -549,8 +550,8 @@ h2 {
   max-width: min(100%, 440px);
   white-space: normal;
 }
-.map-node:nth-child(5) {
-  grid-area: 3 / 1 / auto / -1;
+.map-node[data-map-step="5"] {
+  grid-area: 3 / 1 / 4 / -1;
 }
 @media (max-height: 640px) and (orientation: portrait) {
   .title-art {
@@ -952,10 +953,6 @@ h2 {
 }
 .route-map[data-world="glasswater"] {
   background: radial-gradient(ellipse at 75% 25%, #35676c, #132e3b 72%);
-}
-.route-map[data-world="glasswater"] .map-node {
-  grid-area: auto;
-  grid-column: 1 / -1;
 }
 .map-node[hidden] {
   display: none;

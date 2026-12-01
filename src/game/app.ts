@@ -261,10 +261,12 @@ export function startGame() {
     button.type = "button";
     button.value = route.id;
     button.className = "map-node";
+    const mapStep = (index % 5) + 1;
+    button.dataset.mapStep = String(mapStep);
     const marker = document.createElement("span");
     marker.className = "map-marker";
     marker.setAttribute("aria-hidden", "true");
-    marker.textContent = String((index % 5) + 1);
+    marker.textContent = String(mapStep);
     const name = document.createElement("span");
     name.className = "map-name";
     name.textContent = route.title;

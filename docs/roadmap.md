@@ -64,6 +64,10 @@ Touch layouts lock to the dynamic viewport and keep the campaign map usable with
 
 Fit world selection and route details into desktop viewports without page or menu scrolling. Use a two-column title and route map, with compact variants for short desktop windows.
 
+## 0.11.4 · Stable world switching
+
+Keep every world's five routes in the same three-row campaign-map path so switching worlds preserves menu height and route positions.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.
