@@ -56,6 +56,10 @@ A successful Storm Colossus stomp now compresses and recoils its armor, flashes 
 
 Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contains five levels, with a boss finale in its fifth level. The 0.11.0 branch implements all five routes, original scenery/music, lift and updraft mechanics, Shellbud, and the Tidekeeper encounter. Automated route replays, production offline verification, and physical-device playtesting remain. See the [milestone evidence](world-2-progress.md) and [quality standards](quality-standards.md).
 
+## 0.11.2 · Touch-first play and Tidekeeper movement
+
+Touch layouts lock to the dynamic viewport and keep the campaign map usable without page or panel scrolling, including short landscape screens. Routine combat and collection messages no longer cover the playfield; the HUD and accessible status remain authoritative. The Tidekeeper now travels between alternating arena lanes during its charge, launches its wave from that lane, holds its crown open, and returns to center. Its single-hit-per-cycle timing remains readable. Physical iPhone/iPad playtesting and production offline review remain open.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

@@ -8,6 +8,15 @@ import { ferryBounds, stepTerrainPlayer } from "../src/game/terrain.ts";
 import { validateLevel } from "../src/game/model.ts";
 import { WORLDS } from "../src/game/worlds.ts";
 import { isLevelUnlocked } from "../src/game/levels/index.ts";
+import {
+  bossGuarded,
+  bossPhase,
+  enemyBounds,
+  tidekeeperMotion,
+  tidekeeperWave,
+  TIDEKEEPER_CYCLE,
+} from "../src/game/encounters.ts";
+import { THE_TIDEKEEPER } from "../src/game/levels/glasswater-next.ts";
 
 for (const [name, inputs, count] of [
   ["mandatory", main, 0],
@@ -99,4 +108,32 @@ test("world slots are stable groups of five and old Storm Crown clears unlock La
     validateLevel({ ...level, ferries: [{ ...level.ferries![0]!, period: 0 }] })
       .length,
   );
+});
+
+test("Tidekeeper moves through readable charge and open phases, then returns smoothly", () => {
+  const boss = THE_TIDEKEEPER.enemies[0]!;
+  const home = enemyBounds(boss, 0);
+  const charge = enemyBounds(boss, 1.7);
+  const open = enemyBounds(boss, 2.25);
+  const returned = enemyBounds(boss, TIDEKEEPER_CYCLE);
+  assert.notEqual(charge.x, home.x);
+  assert.notEqual(open.x, home.x);
+  assert.equal(bossGuarded(boss, 1.7), true);
+  assert.equal(bossPhase(boss, 2.25), "open");
+  assert.equal(bossGuarded(boss, 2.25), false);
+  assert.ok(Math.abs(returned.x - home.x) < 0.001);
+  assert.ok(
+    Math.abs(tidekeeperMotion(boss, TIDEKEEPER_CYCLE).x - boss.x) < 0.001,
+  );
+});
+
+test("Tidekeeper telegraphs one alternating wave during each charge", () => {
+  const boss = THE_TIDEKEEPER.enemies[0]!;
+  assert.equal(tidekeeperWave(boss, 1.1), undefined);
+  const first = tidekeeperWave(boss, 1.2)!;
+  const second = tidekeeperWave(boss, TIDEKEEPER_CYCLE + 1.2)!;
+  assert.equal(first.direction, 1);
+  assert.equal(second.direction, -1);
+  assert.ok(first.x > boss.x);
+  assert.ok(second.x < boss.x);
 });

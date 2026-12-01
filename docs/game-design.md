@@ -34,7 +34,7 @@ Copper Furnace and Night Sentinel each take three stomps. Defeating both complet
 
 The Storm Colossus takes six stomps, with one damaging stomp per crown opening. Its 3.5-second cycle includes preparation, charge, a longer 1.2-second open crown, and recovery. It alternates direction continuously. The DOM health meter shows remaining hits and the current attack cue. A successful stomp triggers a brief recoil, armor squash, bright crown flash, and expanding impact shards. Closed armor safely bounces a descending player away.
 
-The Tidekeeper takes six stomps, with one damaging stomp per 4.8-second cycle. A warning precedes its alternating left/right floor wave; jump over the wave, then stomp the crown during its 2.1-second open phase. Boss damage persists across a retry within the same run.
+The Tidekeeper takes six stomps, with one damaging stomp per 5.4-second cycle. It glides from the arena center to alternating attack lanes during its charge, launches a floor wave, pauses with its crown exposed for 2.1 seconds, then returns to center. Jump over the wave and intercept its open-crown window. Boss damage persists across a retry within the same run.
 
 ## Feedback and access
 

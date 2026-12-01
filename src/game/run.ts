@@ -7,6 +7,7 @@ import {
   enemyContact,
   powerTouches,
   SPRING_SECONDS,
+  TIDEKEEPER_CYCLE,
   shellbudOpen,
   stompBounce,
   tidekeeperWave,
@@ -159,7 +160,10 @@ export function stepRun(
         ((enemy.kind === "colossus" || enemy.kind === "tidekeeper") &&
           next.bossAttackCycles.get(enemy) ===
             Math.floor(
-              time / (enemy.kind === "tidekeeper" ? 4.8 : COLOSSUS_CYCLE),
+              time /
+                (enemy.kind === "tidekeeper"
+                  ? TIDEKEEPER_CYCLE
+                  : COLOSSUS_CYCLE),
             )))
     ) {
       next.player = stompBounce(player, enemy, time);
@@ -175,7 +179,10 @@ export function stepRun(
             [
               enemy,
               Math.floor(
-                time / (enemy.kind === "tidekeeper" ? 4.8 : COLOSSUS_CYCLE),
+                time /
+                  (enemy.kind === "tidekeeper"
+                    ? TIDEKEEPER_CYCLE
+                    : COLOSSUS_CYCLE),
               ),
             ],
           ]);

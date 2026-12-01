@@ -678,6 +678,165 @@ h2 {
   margin: 7px 0;
   color: #d7dfcb;
 }
+
+@media (any-pointer: coarse) {
+  html,
+  body {
+    block-size: 100%;
+    overscroll-behavior: none;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    overflow: hidden;
+  }
+  .app-shell,
+  #game-layout,
+  .game-column {
+    block-size: 100%;
+    min-block-size: 0;
+  }
+  .game-frame {
+    block-size: 100dvh;
+  }
+  .screen {
+    overflow: hidden;
+    overscroll-behavior: none;
+    padding-block-start: calc(var(--top) + 52px);
+    padding-block-end: calc(var(--bottom) + 8px);
+  }
+  .map-node {
+    min-block-size: 44px;
+  }
+  #game-message {
+    inset-block-start: calc(var(--hud-bottom, calc(var(--top) + 108px)) + 4px);
+    inset-inline: var(--left) var(--right);
+    inline-size: fit-content;
+    max-inline-size: calc(100% - var(--left) - var(--right));
+    max-block-size: 1.4em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: clip;
+    text-overflow: ellipsis;
+    background: #1b162bbd;
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) and (max-width: 900px) {
+  .menu-panel {
+    padding: 0 8px;
+  }
+  .title-art {
+    display: none;
+  }
+  .title-content {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: clamp(12px, 3vw, 28px);
+    row-gap: 4px;
+    align-items: center;
+  }
+  .title-content h1 {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    font-size: clamp(2rem, 9dvh, 3.1rem);
+    text-align: left;
+  }
+  .title-content .map-label {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .title-content .world-nav {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .title-content #route-map {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: stretch;
+    gap: 4px;
+    padding: 5px;
+  }
+  .title-content .world-note {
+    grid-column: 2;
+    grid-row: 4;
+    margin: 0;
+    font-size: 0.62rem;
+  }
+  .title-content #menu-intro {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin: 2px 0;
+    font-size: 0.76rem;
+  }
+  .title-content #start-button {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+    min-block-size: 48px;
+  }
+  .title-content .key-hint {
+    grid-column: 1;
+    grid-row: 4;
+    display: none;
+  }
+  .map-node {
+    min-block-size: 44px;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 0 4px;
+    padding: 3px;
+  }
+  .map-name {
+    font-size: 0.67rem;
+  }
+  .map-state {
+    font-size: 0.6rem;
+  }
+}
+
+@media (any-pointer: coarse) and (max-width: 680px) and (orientation: portrait) and (max-height: 700px) {
+  .title-art {
+    display: none;
+  }
+  #menu-intro {
+    display: none;
+  }
+  h1 {
+    margin-block-end: 10px;
+  }
+  .route-map {
+    gap: 5px 7px;
+    padding: 6px;
+  }
+  .map-node {
+    min-block-size: 44px;
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) and (max-height: 380px) {
+  .screen {
+    padding-block-start: calc(var(--top) + 44px);
+    padding-block-end: calc(var(--bottom) + 4px);
+  }
+  .title-content h1 {
+    font-size: clamp(1.5rem, 7dvh, 2.5rem);
+  }
+  .title-content .map-label,
+  .title-content .world-note {
+    display: none;
+  }
+}
 .route-map[data-world="glasswater"] {
   background: radial-gradient(ellipse at 75% 25%, #35676c, #132e3b 72%);
 }

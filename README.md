@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.11.1** fixes the Storm Colossus combat hitbox regression while retaining the five-route Glasswater Conservatory world with vertical lifts, updraft gliding, a Shellbud encounter, original route music, and The Tidekeeper boss. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
+**Version 0.11.2** adds a no-scroll touch layout and mobile-safe combat feedback; The Tidekeeper now patrols its arena and attacks from alternating lanes. It also retains the Storm Colossus hitbox correction and five-route Glasswater world. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 

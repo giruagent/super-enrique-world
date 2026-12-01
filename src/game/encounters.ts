@@ -50,6 +50,7 @@ export function bossHealth(enemy: Enemy) {
 }
 
 export const COLOSSUS_CYCLE = 3.5;
+export const TIDEKEEPER_CYCLE = 5.4;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -61,7 +62,7 @@ export function colossusMotion(time: number) {
 
 export function bossPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "tidekeeper") {
-    const phase = time % 4.8;
+    const phase = time % TIDEKEEPER_CYCLE;
     return phase < 1.15
       ? "warning"
       : phase < 2.25
@@ -81,6 +82,28 @@ export function bossPhase(enemy: Enemy, time: number) {
         : "recover";
 }
 
+export function tidekeeperMotion(enemy: Enemy, time: number) {
+  const cycle = Math.floor(time / TIDEKEEPER_CYCLE);
+  const phase = time - cycle * TIDEKEEPER_CYCLE;
+  const direction = cycle % 2 === 0 ? 1 : -1;
+  const travel =
+    phase < 1.15
+      ? 0
+      : phase < 2.25
+        ? (phase - 1.15) / 1.1
+        : phase < 4.35
+          ? 1
+          : 1 - (phase - 4.35) / (TIDEKEEPER_CYCLE - 4.35);
+  const progress = Math.max(0, Math.min(1, travel));
+  const eased = progress * progress * (3 - 2 * progress);
+  return {
+    x: enemy.x + direction * enemy.range * eased,
+    direction,
+    cycle,
+    phase,
+  };
+}
+
 export function bossGuarded(enemy: Enemy, time: number) {
   return (
     (enemy.kind === "colossus" || enemy.kind === "tidekeeper") &&
@@ -90,13 +113,11 @@ export function bossGuarded(enemy: Enemy, time: number) {
 
 export function tidekeeperWave(enemy: Enemy, time: number) {
   if (enemy.kind !== "tidekeeper") return undefined;
-  const cycle = Math.floor(time / 4.8);
-  const phase = time - cycle * 4.8;
+  const { cycle, phase, direction, x } = tidekeeperMotion(enemy, time);
   if (phase < 1.15 || phase >= 2.25) return undefined;
-  const direction = cycle % 2 === 0 ? -1 : 1;
   const travel = (phase - 1.15) * 360;
   return {
-    x: enemy.x + direction * (44 + travel) - 9,
+    x: x + direction * (44 + travel) - 9,
     y: enemy.y - 16,
     w: 18,
     h: 10,
@@ -150,7 +171,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
             : enemy.x +
               Math.sin(((shellPhase - 1.9) / 1.5) * Math.PI) * enemy.range
           : enemy.kind === "tidekeeper"
-            ? enemy.x - w / 2
+            ? tidekeeperMotion(enemy, time).x - w / 2
             : enemy.x +
               (enemy.kind === "reedling" || enemy.kind === "moth"
                 ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))

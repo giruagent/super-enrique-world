@@ -84,3 +84,53 @@ test("viewport metadata leaves browser page zoom available", () => {
   assert.doesNotMatch(viewport, /user-scalable\s*=\s*no/i);
   assert.doesNotMatch(viewport, /maximum-scale\s*=\s*1(?:\.0+)?(?:\D|$)/i);
 });
+
+test("touch-first layouts lock the document to the dynamic viewport without scrolling panels", () => {
+  const touchLayout = styles.match(
+    /@media \(any-pointer: coarse\) \{\s*html,\s*body\s*\{([^}]*)\}\s*body\s*\{([^}]*)\}/s,
+  );
+  const touchScreen = styles.match(
+    /@media \(any-pointer: coarse\) \{\s*html,\s*body[\s\S]*?\.screen\s*\{([^}]*)\}/s,
+  );
+  const frameRules = ruleFor(".game-frame");
+
+  assert.ok(touchLayout);
+  assert.match(touchLayout[1]!, /block-size:\s*100%/);
+  assert.match(touchLayout[1]!, /overscroll-behavior:\s*none/);
+  assert.match(touchLayout[2]!, /position:\s*fixed/);
+  assert.match(touchLayout[2]!, /overflow:\s*hidden/);
+  assert.match(touchScreen?.[1] ?? "", /overflow:\s*hidden/);
+  assert.match(frameRules, /height:\s*100dvh/);
+});
+
+test("transient game banners stay out of the touch playfield", () => {
+  const banner =
+    gameApp.match(
+      /const showBanner = \(message: string, visual = true\) => \{([\s\S]*?)\n\s*\};/,
+    )?.[1] ?? "";
+
+  assert.match(banner, /!visual\s+\|\|\s+coarsePointer\.matches/);
+  assert.match(banner, /live\.textContent = message/);
+  assert.match(banner, /gameMessage\.hidden = true/);
+});
+
+test("short touch landscape gives the route map a compact two-column layout", () => {
+  const landscape =
+    styles.match(
+      /@media \(any-pointer: coarse\) and \(orientation: landscape\) and \(max-width: 900px\) \{([\s\S]*?)\n\}/,
+    )?.[1] ?? "";
+  const compactLandscape =
+    styles.match(
+      /@media \(any-pointer: coarse\) and \(orientation: landscape\) and \(max-height: 380px\) \{([\s\S]*?)\n\}/,
+    )?.[1] ?? "";
+
+  assert.match(
+    landscape,
+    /grid-template-columns:\s*minmax\(0, 0\.78fr\) minmax\(0, 1\.1fr\)/,
+  );
+  assert.match(landscape, /\.map-node\s*\{[^}]*min-block-size:\s*44px/s);
+  assert.match(
+    compactLandscape,
+    /\.title-content \.map-label,\s*\.title-content \.world-note\s*\{\s*display:\s*none/,
+  );
+});

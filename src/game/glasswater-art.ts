@@ -1,6 +1,7 @@
 import {
   bossPhase,
   enemyBounds,
+  tidekeeperMotion,
   shellbudOpen,
   tidekeeperWave,
   type Enemy,
@@ -162,7 +163,7 @@ export function drawGardenEnemy(
     const warning = phase === "warning";
     const charging = phase === "charge";
     const open = phase === "open";
-    const direction = Math.floor(time / 4.8) % 2 === 0 ? -1 : 1;
+    const direction = tidekeeperMotion(enemy, time).direction;
     ctx.translate(0, reducedMotion ? 0 : Math.sin(time * 3) * 1.2);
     if (warning) {
       ctx.strokeStyle = "#ffd18d";
@@ -216,8 +217,8 @@ export function drawGardenEnemy(
     ctx.fillStyle = "#f5ebcf";
     ctx.fillRect(37, open ? 2 : 5, 14, open ? 3 : 2);
     ctx.fillStyle = "#c68e59";
-    ctx.fillRect(charging ? 0 : 4, 22, 5, 17);
-    ctx.fillRect(charging ? 83 : 79, 22, 5, 17);
+    ctx.fillRect(charging && direction < 0 ? 0 : 4, 22, 5, 17);
+    ctx.fillRect(charging && direction > 0 ? 83 : 79, 22, 5, 17);
     ctx.fillStyle = "#d1a66e";
     ctx.fillRect(11, 42, 9, 8);
     ctx.fillRect(68, 42, 9, 8);

@@ -38,7 +38,7 @@ Reuse the existing silk sail rules with a conservatory pickup presentation; keep
 
 An original articulated irrigation guardian with a ceramic seed-shaped shell, copper limbs, and a luminous glass crown. Its silhouette and movements differ from the Colossus: it anchors in the arena center and operates the reservoir rather than charging across the deck.
 
-Six successful crown stomps win. Each 4.8-second cycle has a 1.15-second preparation, a 1.1-second water-wave attack, a 2.1-second crown opening, and recovery. Waves alternate direction and travel along the arena floor; jump over them. Only one damaging stomp counts per opening. Preserve boss damage across checkpoint retries, matching World 1.
+Six successful crown stomps win. Each 5.4-second cycle has a 1.15-second preparation, a 1.1-second water-wave attack, a 2.1-second crown opening, and a 1.05-second recovery. During the charge, the Tidekeeper glides 170 pixels to alternating arena lanes; it launches its wave from the moving position, holds still while vulnerable, then returns to center. Jump over the wave. Only one damaging stomp counts per opening. Preserve boss damage across checkpoint retries, matching World 1.
 
 1. **Hits 0–1:** alternate a low rolling seed orb and a slow overhead water arc. Teach each independently with a long warning and safe standing space. Water arcs land at marked positions rather than tracking Enrique after launch.
 2. **Hits 2–3:** alternate the learned attacks with shorter rests; never overlap them. Safe landing areas remain clear during the crown opening.

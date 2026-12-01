@@ -184,7 +184,7 @@ export const THE_TIDEKEEPER: Level = {
     { id: "the-tidekeeper-stamp-2", x: 1540, y: 165 },
     { id: "the-tidekeeper-stamp-3", x: 1660, y: 148 },
   ],
-  enemies: [{ kind: "tidekeeper", x: 1120, y: 230, range: 1 }],
+  enemies: [{ kind: "tidekeeper", x: 1120, y: 230, range: 170 }],
   powerUps: [{ kind: "guard", x: 800, y: 214 }],
   exit: { x: 1810, y: 157, w: 42, h: 73 },
   palette: palette({

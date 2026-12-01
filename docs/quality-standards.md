@@ -18,6 +18,7 @@ These are release gates, not a claim that every gate has passed. Every world has
 
 ## Device and accessibility gates
 
+- On touch-first layouts, fit gameplay and menus inside the dynamic viewport without page or panel scrolling; adapt the campaign map to short landscape screens. Keep transient messages short, outside the playfield center, and out of repeated combat feedback when the HUD already communicates the state.
 - Inspect production output in phone portrait/landscape and tablet WebKit, plus desktop Chromium. Check 320 CSS pixel width, safe areas, HUD text wrapping, keyboard focus, and 44 CSS pixel touch targets.
 - Exercise two-thumb movement/jump, direction sliding, pointer cancellation, rotation, blur, pause, restart, death, and route exit. No retained inputs on resume or retry.
 - Menus, focus, instructions, health, and important status remain in accessible DOM. Sound and color alone never carry mandatory instructions.

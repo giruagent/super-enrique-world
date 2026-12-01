@@ -1,5 +1,18 @@
 # Glasswater milestone record · 0.11.0
 
+## UX tuning · 0.11.2
+
+- Touch-first document and menus fit the dynamic viewport without page/panel scroll; short landscape places the title and route map side by side.
+- Touch play suppresses transient banners so pickups, hits, deaths, and route notices never cover the playfield; screen-reader announcements remain in the live status. Boss health/phase and collection counts stay in the HUD.
+- Tidekeeper now crosses 170 logical pixels to alternating lanes while charging, sends its wave from its current position, holds its crown open for 2.1 seconds, then eases back to center. Its 5.4-second rhythm still permits one hit per cycle.
+- The upstream v0.11.1 fix restored the Colossus' 46-pixel combat height to match its drawn body; a focused regression test protects the hitbox.
+
+## UX verification state
+
+- `npm ci`, `npm run check` (90 tests), `npm run build`, and `git diff --check` pass. All five World 2 routes pass the level authoring validator.
+- The production preview at `/super-enrique-world/` returned HTTP 200. A visual browser inspection could not be completed because the browser access host was unavailable and Safari access was denied in this session.
+- Physical iPhone/iPad playtesting remains a release gate; the CSS regression checks do not replace visual device review.
+
 ## World expansion
 
 - Completed the five-route world catalog: Lantern Landing, Turning Gardens, Rainbell Canopy, Reservoir Approach, and The Tidekeeper. The existing ordered campaign map continues to gate routes by clear and preserves old save IDs.

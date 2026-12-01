@@ -201,6 +201,7 @@ export function startGame() {
   >();
   const controls = new InputController();
   const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const coarsePointer = matchMedia("(any-pointer: coarse)");
   const updateRouteMenu = () => {
     for (const button of routeMap.querySelectorAll<HTMLButtonElement>(
       "button",
@@ -338,10 +339,15 @@ export function startGame() {
     else
       live.textContent = `${level.title} started. Painted bars mark safe landings.`;
   };
-  const showBanner = (message: string) => {
-    gameMessage.textContent = message;
-    bannerUntil = elapsed + 2.3;
+  const showBanner = (message: string, visual = true) => {
     live.textContent = message;
+    if (!visual || coarsePointer.matches) {
+      bannerUntil = elapsed;
+      gameMessage.hidden = true;
+      return;
+    }
+    gameMessage.textContent = message;
+    bannerUntil = elapsed + (coarsePointer.matches ? 1.5 : 2.3);
   };
 
   let nativeFullscreenAvailable = supportsElementFullscreen(
@@ -656,7 +662,7 @@ export function startGame() {
       bossStatus.hidden = true;
       audio.setPlaying(false);
       audio.play("hit");
-      showBanner("Signal interrupted. Returning to your lantern.");
+      showBanner("Signal interrupted. Returning to your lantern.", false);
       return;
     }
     for (const enemy of result.attempt.defeated) {
@@ -707,6 +713,7 @@ export function startGame() {
               sail: "Silk sail · Hold jump to glide",
               overdrive: "Overdrive · Enemy hits blocked",
             }[event.power],
+            false,
           );
           break;
         case "boss":
@@ -721,6 +728,7 @@ export function startGame() {
             event.remaining
               ? `${event.name} · ${event.remaining} hits left`
               : `${event.name} defeated`,
+            false,
           );
           break;
         case "exit-locked":
@@ -734,12 +742,13 @@ export function startGame() {
                   `${bossName(enemy)}: ${bossHealth(enemy) - (attempt.bossHits.get(enemy) ?? 0)} stomps left`,
               )
               .join(" · "),
+            false,
           );
           break;
         case "shield-hit":
           emitEffect("shield", attempt.player.x + 7, attempt.player.y + 8);
           audio.play("hit");
-          showBanner("Relay shield absorbed the hit");
+          showBanner("Relay shield absorbed the hit", false);
           break;
         case "relay":
           emitEffect("relay", event.checkpoint.x, event.checkpoint.y - 30);
@@ -749,6 +758,7 @@ export function startGame() {
               level.checkpoints.indexOf(event.checkpoint) + 1,
               level.checkpoints.length,
             ),
+            false,
           );
           break;
         case "stamp":
@@ -756,6 +766,7 @@ export function startGame() {
           audio.play("stamp");
           showBanner(
             `Copper stamp collected. ${attempt.run.collected.size} of ${level.stamps.length} stamps collected.`,
+            false,
           );
           break;
         case "clear":
@@ -782,13 +793,15 @@ export function startGame() {
         ? `Overdrive ${Math.ceil(overdriveUntil - time)}s`
         : "",
     ].filter(Boolean);
-    const guardian = level.enemies.find(
-      (enemy) =>
-        bossName(enemy) &&
-        !attempt.defeated.has(enemy) &&
-        (Math.abs(enemy.x - attempt.player.x) < 270 ||
-          attempt.player.x > level.exit.x - 100),
-    );
+    const guardian = level.enemies.find((enemy) => {
+      if (!bossName(enemy) || attempt.defeated.has(enemy)) return false;
+      const bounds = enemyBounds(enemy, time);
+      const center = bounds.x + bounds.w / 2;
+      return (
+        Math.abs(center - attempt.player.x) < 270 ||
+        attempt.player.x > level.exit.x - 100
+      );
+    });
     const bossWasHidden = bossStatus.hidden;
     const powerWasHidden = powerStatus.hidden;
     bossStatus.hidden = !guardian || Boolean(death);
