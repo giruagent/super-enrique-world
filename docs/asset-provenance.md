@@ -34,3 +34,7 @@ The Storm Colossus body, crown, armor colors, and foot assemblies are original C
 ## Defeat animation (0.8.1)
 
 Enrique’s defeat uses the supplied atlas’s existing hurt frames. Guardian dissolve rings and sparks are original Canvas effects. The supplied character files retain their original bytes.
+
+## Campaign quality pass (0.9.0)
+
+Landing dust, pickup and shield effects, shaft markings, and complete Yard hoists are original Canvas artwork. The Storm Crown score is an original arrangement in the local synthesizer. Apex and victory animations reuse the supplied character map and atlas without editing their files.

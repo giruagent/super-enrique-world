@@ -54,7 +54,7 @@ export const EMBER_TERMINAL: Level = {
     { x: 829, y: 230, w: 901, h: 40, solid: true },
     { x: 395, y: 182, w: 64, h: 10 },
     { x: 723, y: 175, w: 46, h: 10 },
-    { x: 1510, y: 192, w: 75, h: 10 },
+    { x: 1255, y: 178, w: 75, h: 10 },
   ],
   hazards: [
     { x: 290, w: 47 },
@@ -67,7 +67,7 @@ export const EMBER_TERMINAL: Level = {
   stamps: [
     { id: "ember-terminal-stamp-1", x: 425, y: 158 },
     { id: "ember-terminal-stamp-2", x: 749, y: 151 },
-    { id: "ember-terminal-stamp-3", x: 1550, y: 168 },
+    { id: "ember-terminal-stamp-3", x: 1293, y: 154 },
   ],
   enemies: [
     { kind: "skitter", x: 200, y: 230, range: 34 },
@@ -80,5 +80,5 @@ export const EMBER_TERMINAL: Level = {
     { kind: "overdrive", x: 493, y: 199 },
     { kind: "guard", x: 916, y: 214 },
   ],
-  exit: { x: 1644, y: 157, w: 42, h: 73 },
+  exit: { x: 1420, y: 157, w: 42, h: 73 },
 };

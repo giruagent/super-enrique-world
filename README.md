@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.7.0** adds Ember Terminal, two new enemies, two guardian encounters, silk sail and overdrive power-ups, a campaign map with replay, lantern checkpoints, and animated signal launch goals. Agents can generate, validate, and replay level drafts with the level creator CLI.
+**Version 0.9.0** polishes all five routes with a jump-following landscape camera, separate boss health and power status, landing and pickup effects, victory poses, readable shafts, complete Yard hoists, and an original Storm Crown score. Ember Terminal’s final stamp is placed before the last guardian and its launch tower is visible from the fight.
 
 ## Play
 
@@ -38,7 +38,7 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 | Path                          | Purpose                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------- |
 | `src/game/model.ts`           | Shared level types, movement, validation, and progress rules.             |
-| `src/game/levels/index.ts`    | Three-route catalog, district data, and sequential unlock rules.          |
+| `src/game/levels/index.ts`    | Five-route catalog, district data, and sequential unlock rules.           |
 | `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls. |
 | `src/game/run.ts`             | Fixed-step gameplay and encounter events, independent of the browser.     |
 | `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.           |

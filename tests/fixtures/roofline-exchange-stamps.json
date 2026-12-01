@@ -1,0 +1,164 @@
+[
+  {
+    "frames": 104,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 8,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 36,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 8,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 88,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 8,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 56,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 4,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 64,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 4,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 52,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 8,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 96,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 8,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 56,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 12,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 64,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 8,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 36,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 20,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 76,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 4,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 116,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 4,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 40,
+    "left": false,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 4,
+    "left": false,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 92,
+    "left": false,
+    "right": true,
+    "jump": false
+  }
+]

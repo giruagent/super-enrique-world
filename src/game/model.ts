@@ -34,7 +34,7 @@ export type LevelPalette = {
   stamp: string;
 };
 export type SceneryShape = {
-  kind: "circle" | "rect" | "line" | "loom";
+  kind: "circle" | "rect" | "line" | "loom" | "hoist";
   x: number;
   y: number;
   w: number;
@@ -129,7 +129,7 @@ export function validateLevel(level: Level): string[] {
       shape.w <= 0 ||
       shape.h <= 0 ||
       !shape.color ||
-      !["circle", "rect", "line", "loom"].includes(shape.kind)
+      !["circle", "rect", "line", "loom", "hoist"].includes(shape.kind)
     ) {
       errors.push("Scenery geometry is invalid.");
       break;

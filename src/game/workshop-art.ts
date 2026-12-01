@@ -8,7 +8,7 @@ import {
   type Enemy,
   type PowerUp,
 } from "./encounters.ts";
-import type { Checkpoint, Level, Platform } from "./model.ts";
+import type { Checkpoint, Level, Platform, SceneryShape } from "./model.ts";
 
 export function drawWorkshopSkyline(
   ctx: CanvasRenderingContext2D,
@@ -90,6 +90,7 @@ export function drawEnemy(
   enemy: Enemy,
   time: number,
   hits = 0,
+  reducedMotion = false,
 ) {
   const { x, y, w, h } = enemyBounds(enemy, time);
   const drone = enemy.kind === "drone";
@@ -101,8 +102,9 @@ export function drawEnemy(
     if (enemy.kind === "colossus") {
       const phase = bossPhase(enemy, time);
       const motion = colossusMotion(time);
-      const compression =
-        phase === "warning"
+      const compression = reducedMotion
+        ? 0
+        : phase === "warning"
           ? Math.sin((motion.elapsed / 0.8) * Math.PI) * 3
           : phase === "recover"
             ? 2
@@ -110,12 +112,14 @@ export function drawEnemy(
       ctx.translate(w / 2, h);
       ctx.scale(motion.direction, 1);
       ctx.translate(-w / 2, -h);
-      ctx.translate(0, compression);
+      ctx.translate(0, h);
+      ctx.scale(1, 1 - compression / h);
+      ctx.translate(0, -h);
       ctx.fillStyle = "#14182d";
       ctx.beginPath();
       ctx.ellipse(w / 2, h, w / 2 + 5, 3, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (phase === "charge") {
+      if (phase === "charge" && !reducedMotion) {
         ctx.fillStyle = "#eea5768a";
         for (let trail = 0; trail < 3; trail++)
           ctx.fillRect(-9 - trail * 6, h - 5 - trail * 3, 4, 2);
@@ -346,4 +350,61 @@ export function drawExchange(
     ctx.stroke();
   }
   ctx.restore();
+}
+
+export function drawHoist(
+  ctx: CanvasRenderingContext2D,
+  shape: SceneryShape,
+  x: number,
+  y: number,
+) {
+  ctx.save();
+  ctx.translate(x, y - shape.h);
+  ctx.fillStyle = "#253b48";
+  ctx.fillRect(7, 0, 8, shape.h);
+  ctx.fillRect(shape.w - 15, 0, 8, shape.h);
+  ctx.fillStyle = shape.color;
+  ctx.fillRect(2, 0, shape.w - 4, 5);
+  ctx.fillRect(7, 5, 3, shape.h - 5);
+  ctx.fillRect(shape.w - 15, 5, 3, shape.h - 5);
+  ctx.strokeStyle = "#e1b985";
+  ctx.lineWidth = 1;
+  for (let beam = 16; beam < shape.w - 14; beam += 16) {
+    ctx.beginPath();
+    ctx.moveTo(beam, 0);
+    ctx.lineTo(beam + 12, 11);
+    ctx.lineTo(beam + 12, 0);
+    ctx.stroke();
+  }
+  const center = shape.w * 0.56;
+  ctx.fillStyle = "#24323e";
+  ctx.fillRect(center - 7, 3, 14, 8);
+  ctx.fillStyle = "#bba17d";
+  ctx.fillRect(center - 1, 11, 2, shape.h * 0.5);
+  ctx.fillStyle = "#845c55";
+  ctx.fillRect(center - 12, shape.h * 0.5, 24, 21);
+  ctx.fillStyle = "#e1b985";
+  ctx.fillRect(center - 9, shape.h * 0.5 + 3, 18, 2);
+  ctx.restore();
+}
+
+export function drawShaft(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  width: number,
+  color: string,
+) {
+  ctx.fillStyle = "#171527";
+  ctx.fillRect(x, 237, width, 33);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  for (let mark = 5; mark < width - 4; mark += 12) {
+    ctx.beginPath();
+    ctx.moveTo(x + mark - 3, 244);
+    ctx.lineTo(x + mark, 247);
+    ctx.lineTo(x + mark + 3, 244);
+    ctx.stroke();
+  }
+  ctx.fillStyle = color + "40";
+  ctx.fillRect(x, 265, width, 5);
 }

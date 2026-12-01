@@ -35,6 +35,12 @@ npm run preview -- --host 127.0.0.1
 
 Open http://127.0.0.1:4173/super-enrique-world/. In browser devtools, verify the manifest and character requests use that prefix, the worker scope is /super-enrique-world/, the page becomes worker-controlled after activation, and no external request is needed for an offline run. For a cold offline reload, first load online, wait for navigator.serviceWorker.controller, switch the browser context offline, then reload.
 
+## Version 0.9.0 verification
+
+Production output at `/super-enrique-world/` cleared all five routes with zero retries using real keyboard events and a controlled 60 Hz simulation clock. WebKit runs covered iPhone 15 portrait (393×852), landscape (852×393), iPad (1180×820), and reduced-motion phone landscape; Chromium covered desktop (1440×900). Start, traversal, and clear screenshots were inspected for camera framing, scenery, and HUD layout.
+
+Separate WebKit checks exercised keyboard aliases, pause input clearing, simultaneous move/jump pointers, direction sliding, pointer cancellation, rotation while paused, 44 CSS pixel touch targets, true falling positions, frozen defeat presentation while paused, and retry without retained movement. A worker-controlled offline reload retained version 0.9.0, loaded Storm Crown, and scheduled its original music. Existing stamp IDs and supplied character assets are preserved. These automated checks do not establish physical-device performance, audio quality, Home Screen behavior, or thumb comfort; physical iPhone/iPad validation remains open.
+
 ## Version 0.5.0 verification
 
 The production build cleared the full campaign in WebKit and Chromium using keyboard input and a controlled 60 Hz simulation clock. WebKit emulation also covered iPhone and iPad viewport sizes in both orientations, a direction slide with a second jump pointer held, native Space activation of Pause, pause/resume, and offline reload with the worker in control. Music scheduled notes offline. The physical-device gate remains open for Safari and the Home Screen app.

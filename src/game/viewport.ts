@@ -41,3 +41,13 @@ export function getViewport(
   const cameraY = LOGICAL_HEIGHT - height;
   return { scale, width, height, cameraY };
 }
+
+// Keep a jumping character below the HUD on short landscape viewports.
+export function cameraHeight(
+  viewport: GameViewport,
+  playerY: number,
+  topInset: number,
+) {
+  const safeTop = Math.min(viewport.height * 0.48, topInset / viewport.scale);
+  return Math.min(viewport.cameraY, playerY - safeTop);
+}

@@ -1,3 +1,5 @@
+import yardStamps from "./fixtures/counterweight-yard-stamps.json" with { type: "json" };
+import roofStamps from "./fixtures/roofline-exchange-stamps.json" with { type: "json" };
 import stormReplay from "./fixtures/storm-crown-replay.json" with { type: "json" };
 import emberReplay from "./fixtures/ember-terminal-replay.json" with { type: "json" };
 import assert from "node:assert/strict";
@@ -116,3 +118,27 @@ test("retry retains guardian damage and defeats", () => {
   assert.equal(retried.bossHits.get(boss), 3);
   assert.ok(retried.defeated.has(boss));
 });
+
+for (const [id, segments] of [
+  ["counterweight-yard", yardStamps],
+  ["roofline-exchange", roofStamps],
+] as const) {
+  test(`${id} optional path clears with every stamp and zero retries`, () => {
+    const level = LEVELS.find((route) => route.id === id)!;
+    let attempt = makeAttempt(level);
+    let cleared = false;
+    for (const segment of segments) {
+      for (let frame = 0; frame < segment.frames; frame++) {
+        const result = stepRun(attempt, level, segment, 1 / 60);
+        attempt = result.attempt;
+        cleared ||= result.events.some((event) => event.kind === "clear");
+      }
+    }
+    assert.ok(cleared);
+    assert.equal(attempt.run.deaths, 0);
+    assert.deepEqual(
+      [...attempt.run.collected].sort(),
+      level.stamps.map((stamp) => stamp.id).sort(),
+    );
+  });
+}

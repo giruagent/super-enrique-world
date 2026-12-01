@@ -1,3 +1,4 @@
+import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
   defeatPose,
   PLAYER_DEFEAT_SECONDS,
@@ -10,6 +11,8 @@ import { drawDyeDeck, drawDyeLoom } from "./dye-art.ts";
 import { makeAttempt, stepRun } from "./run.ts";
 import {
   drawDeckDetail,
+  drawHoist,
+  drawShaft,
   drawEnemy,
   drawRelayLantern,
   drawExchange,
@@ -22,7 +25,7 @@ import {
   ATLAS_FILE,
   SPRITE_MAP_FILE,
 } from "./assets/enrique.ts";
-import { PLAYER, validateLevel, type Level } from "./model.ts";
+import { PLAYER, stepPlayer, validateLevel, type Level } from "./model.ts";
 import {
   LEVELS,
   getNextLevel,
@@ -38,7 +41,7 @@ import {
 } from "./fullscreen.ts";
 import { preventWebKitPinchZoom } from "./gesture-zoom.ts";
 import { readProgress, recordClear } from "./progress.ts";
-import { getViewport } from "./viewport.ts";
+import { cameraHeight, getViewport } from "./viewport.ts";
 import {
   checkpointAnnouncement,
   relayHudLabel,
@@ -83,6 +86,9 @@ export function startGame() {
   const status = $("#hud-status");
   const stampStatus = $("#stamp-status");
   const powerStatus = $("#power-status");
+  const bossStatus = $("#boss-status");
+  const bossLabel = $("#boss-label");
+  const bossMeter = $("#boss-health") as HTMLMeterElement;
   const touchControls = $(".touch-controls");
   const actionButtons =
     touchControls.querySelectorAll<HTMLButtonElement>("[data-action]");
@@ -103,6 +109,12 @@ export function startGame() {
   let attempt = makeAttempt(level);
   let cameraX = 0;
   let viewport = getViewport(480, 270, false);
+  let cameraY = 0;
+  let cameraTopInset = 110;
+  const effects: Effect[] = [];
+  let landedAt = -1;
+
+  let launchAt: number | undefined;
   let elapsed = 0;
   let clearAt = 0;
   let death: { started: number; retry: typeof attempt } | undefined;
@@ -116,8 +128,15 @@ export function startGame() {
     death = undefined;
     pendingClear = false;
     bossDefeats.length = 0;
+    effects.length = 0;
+    landedAt = -1;
+
+    launchAt = undefined;
+    bossStatus.hidden = true;
   };
   let facingLeft = false;
+  let playerAnimation = "idle";
+  let playerAnimationAt = 0;
   let lastFrame = 0;
   let accumulator = 0;
   let bannerUntil = 0;
@@ -139,8 +158,12 @@ export function startGame() {
       button.disabled = !unlocked;
       button.setAttribute("aria-pressed", String(id === level.id));
       button.dataset.state = cleared ? "cleared" : unlocked ? "open" : "locked";
+      const route = LEVELS.find((route) => route.id === id)!;
+      const stamps = route.stamps.filter((stamp) =>
+        progress.bankedStamps.includes(stamp.id),
+      ).length;
       button.querySelector(".map-state")!.textContent = cleared
-        ? "Cleared"
+        ? `Cleared · ◇ ${stamps}/3`
         : unlocked
           ? "Open"
           : "Locked";
@@ -195,7 +218,13 @@ export function startGame() {
     button.addEventListener("click", () => selectRoute(route.id));
     routeMap.append(button);
   }
-  selectRoute(level.id);
+  selectRoute(
+    LEVELS.find(
+      (route) =>
+        !progress.cleared.includes(route.id) &&
+        isLevelUnlocked(route.id, progress.cleared),
+    )?.id ?? level.id,
+  );
   touchControls.inert = true;
   gameColumn.dataset.mode = "menu";
 
@@ -207,13 +236,17 @@ export function startGame() {
   const setMode = (next: Mode) => {
     const previous = mode;
     mode = next;
-    if (next === "clear") clearAt = elapsed;
+    if (next === "clear") {
+      clearAt = elapsed;
+      attempt.player = { ...attempt.player, vx: 0, vy: 0 };
+    }
     screens.menu.hidden = next !== "menu";
     screens.pause.hidden = next !== "paused";
     screens.clear.hidden = next !== "clear";
     hud.hidden = next !== "playing";
-    touchControls.inert = next !== "playing";
+    touchControls.inert = next !== "playing" || Boolean(death) || pendingClear;
     gameColumn.dataset.mode = next;
+    gameColumn.dataset.transition = String(Boolean(death) || pendingClear);
     audio.setPlaying(next === "playing");
     if (next === "playing") audio.unlock();
     if (next !== "playing") clearInputs();
@@ -239,6 +272,7 @@ export function startGame() {
     audio.selectTrack(LEVELS.indexOf(level));
     attempt = makeAttempt(level);
     cameraX = 0;
+    cameraY = cameraHeight(viewport, attempt.player.y, cameraTopInset);
     facingLeft = false;
     stampStatus.textContent = stampHudLabel(0, level.stamps.length);
     status.textContent = relayHudLabel(0, level.checkpoints.length);
@@ -372,7 +406,8 @@ export function startGame() {
   actionButtons.forEach((button) => {
     const action = button.dataset.action as GameAction;
     button.addEventListener("pointerdown", (event) => {
-      if (mode !== "playing" || event.button !== 0) return;
+      if (mode !== "playing" || death || pendingClear || event.button !== 0)
+        return;
       event.preventDefault();
       controls.pressPointer(action, event.pointerId);
       try {
@@ -424,7 +459,7 @@ export function startGame() {
       setMode(mode === "playing" ? "paused" : "playing");
       return;
     }
-    if (mode !== "playing") return;
+    if (mode !== "playing" || death || pendingClear) return;
     if (
       ["arrowleft", "arrowright", " ", "z", "a", "d", "escape", "p"].includes(
         key,
@@ -446,7 +481,10 @@ export function startGame() {
       controls.setKeyboard("right", false, key);
     if (key === " " || key === "z") controls.setKeyboard("jump", false, key);
   });
-  window.addEventListener("blur", clearInputs);
+  window.addEventListener("blur", () => {
+    clearInputs();
+    if (mode === "playing") setMode("paused");
+  });
   window.addEventListener("pagehide", () => {
     if (mode === "playing") setMode("paused");
   });
@@ -470,31 +508,74 @@ export function startGame() {
     canvas.width = Math.max(1, Math.floor(rect.width * dpr));
     canvas.height = Math.max(1, Math.floor(rect.height * dpr));
     viewport = nextViewport;
+    const canvasRect = canvas.getBoundingClientRect();
+    const hudRect = hud.getBoundingClientRect();
+    cameraTopInset = Math.max(92, hudRect.bottom - canvasRect.top + 12);
     cameraX = cameraTarget();
+    cameraY = cameraHeight(viewport, attempt.player.y, cameraTopInset);
+  }
+  function measureHud() {
+    const bottom = hud.hidden
+      ? 0
+      : hud.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
+    cameraTopInset = Math.max(92, bottom + 12);
+    gameColumn.style.setProperty(
+      "--hud-bottom",
+      `${Math.max(112, bottom + 8)}px`,
+    );
   }
   if (typeof ResizeObserver !== "undefined") {
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
+    const hudObserver = new ResizeObserver(measureHud);
+    hudObserver.observe(hud);
   }
   resize();
+  measureHud();
+
+  function emitEffect(kind: Effect["kind"], x: number, y: number) {
+    effects.push({ kind, x, y, started: elapsed });
+  }
 
   function update(dt: number) {
     if (mode === "paused") return;
     elapsed += dt;
+    gameColumn.dataset.transition = String(Boolean(death) || pendingClear);
+    while (effects[0] && elapsed - effects[0].started > EFFECT_SECONDS)
+      effects.shift();
+    while (
+      bossDefeats[0] &&
+      elapsed - bossDefeats[0].started > BOSS_DEFEAT_SECONDS
+    )
+      bossDefeats.shift();
     if (mode !== "playing") return;
     if (death) {
       clearInputs();
       if (elapsed - death.started >= PLAYER_DEFEAT_SECONDS) {
         attempt = death.retry;
         death = undefined;
+        touchControls.inert = false;
+        audio.setPlaying(true);
+        effects.length = 0;
         cameraX = cameraTarget();
-        showBanner("Back at your lantern. Loose stamps reset.");
+        cameraY = cameraHeight(viewport, attempt.player.y, cameraTopInset);
+        updateHud();
+        showBanner(
+          `Back at ${attempt.run.checkpoint === "entrance" ? "the entrance" : "your lantern"}. Loose stamps reset.`,
+        );
       }
       return;
     }
     if (pendingClear) {
       clearInputs();
+      attempt.player = stepPlayer(
+        attempt.player,
+        { left: false, right: false, jump: false },
+        dt,
+        level,
+      );
       if (
+        (launchAt === undefined || elapsed - launchAt >= 0.85) &&
         bossDefeats.every(
           (effect) => elapsed - effect.started >= BOSS_DEFEAT_SECONDS,
         )
@@ -516,6 +597,9 @@ export function startGame() {
     if (result.events.some((event) => event.kind === "retry")) {
       death = { started: elapsed, retry: result.attempt };
       clearInputs();
+      touchControls.inert = true;
+      bossStatus.hidden = true;
+      audio.setPlaying(false);
       audio.play("hit");
       showBanner("Signal interrupted. Returning to your lantern.");
       return;
@@ -530,6 +614,24 @@ export function startGame() {
       }
     }
     attempt = result.attempt;
+    if (
+      !previous.player.grounded &&
+      attempt.player.grounded &&
+      previous.player.vy > 60
+    ) {
+      landedAt = elapsed;
+      emitEffect(
+        "landing",
+        attempt.player.x + PLAYER.width / 2,
+        attempt.player.y + PLAYER.height,
+      );
+    }
+    for (const enemy of attempt.defeated) {
+      if (!previous.defeated.has(enemy) && !bossName(enemy)) {
+        const body = enemyBounds(enemy, attempt.time);
+        emitEffect("stomp", body.x + body.w / 2, body.y + body.h / 2);
+      }
+    }
     if (attempt.player.vx !== 0) facingLeft = attempt.player.vx < 0;
 
     for (const event of result.events) {
@@ -539,14 +641,9 @@ export function startGame() {
           audio.play(event.kind);
           break;
         case "retry":
-          audio.play("hit");
-          clearInputs();
-          cameraX = cameraTarget();
-          showBanner(
-            `Back at ${attempt.run.checkpoint === "entrance" ? "the route entrance" : "your relay"}. Loose stamps reset.`,
-          );
           break;
         case "power":
+          emitEffect("power", attempt.player.x + 7, attempt.player.y + 8);
           audio.play("power");
           showBanner(
             {
@@ -558,6 +655,11 @@ export function startGame() {
           );
           break;
         case "boss":
+          emitEffect(
+            "stomp",
+            attempt.player.x + 7,
+            attempt.player.y + PLAYER.height,
+          );
           audio.play(event.remaining ? "stomp" : "relay");
           showBanner(
             event.remaining
@@ -579,10 +681,12 @@ export function startGame() {
           );
           break;
         case "shield-hit":
+          emitEffect("shield", attempt.player.x + 7, attempt.player.y + 8);
           audio.play("hit");
           showBanner("Relay shield absorbed the hit");
           break;
         case "relay":
+          emitEffect("relay", event.checkpoint.x, event.checkpoint.y - 30);
           audio.play("relay");
           showBanner(
             checkpointAnnouncement(
@@ -592,24 +696,25 @@ export function startGame() {
           );
           break;
         case "stamp":
+          emitEffect("stamp", attempt.player.x + 7, attempt.player.y);
           audio.play("stamp");
           showBanner(
             `Copper stamp collected. ${attempt.run.collected.size} of ${level.stamps.length} stamps collected.`,
           );
           break;
         case "clear":
-          if (
-            bossDefeats.some(
-              (effect) => elapsed - effect.started < BOSS_DEFEAT_SECONDS,
-            )
-          ) {
-            pendingClear = true;
-            clearInputs();
-          } else finishRoute();
+          pendingClear = true;
+          launchAt = elapsed;
+          touchControls.inert = true;
+          clearInputs();
           break;
       }
     }
 
+    updateHud();
+  }
+
+  function updateHud() {
     const { run, guard, springUntil, sailUntil, overdriveUntil, time } =
       attempt;
     const springSeconds = Math.ceil(springUntil - time);
@@ -628,16 +733,38 @@ export function startGame() {
         (Math.abs(enemy.x - attempt.player.x) < 270 ||
           attempt.player.x > level.exit.x - 100),
     );
+    const bossWasHidden = bossStatus.hidden;
+    const powerWasHidden = powerStatus.hidden;
+    bossStatus.hidden = !guardian || Boolean(death);
     if (guardian) {
       const remaining =
         bossHealth(guardian) - (attempt.bossHits.get(guardian) ?? 0);
       const phase = bossPhase(guardian, time);
-      powerLabels.push(
-        `${bossName(guardian)} · ${remaining}/${bossHealth(guardian)} · ${phase === "open" ? "Stomp the crown" : phase === "warning" ? "Prepare" : phase === "recover" ? "Armor closing" : "Charge — jump clear"}`,
+      const cue =
+        phase === "open"
+          ? "Crown open"
+          : phase === "warning"
+            ? "Prepare"
+            : phase === "recover"
+              ? "Armor closing"
+              : "Charge — jump clear";
+      setTextIfChanged(
+        bossLabel,
+        `${bossName(guardian)} · ${remaining}/${bossHealth(guardian)} · ${cue}`,
       );
+      bossMeter.max = bossHealth(guardian);
+      bossMeter.value = remaining;
+      bossMeter.setAttribute("aria-label", `${bossName(guardian)} health`);
+      bossStatus.dataset.phase = phase;
     }
     powerStatus.hidden = powerLabels.length === 0;
     setTextIfChanged(powerStatus, powerLabels.join(" · "));
+    if (
+      bossWasHidden !== bossStatus.hidden ||
+      powerWasHidden !== powerStatus.hidden
+    ) {
+      measureHud();
+    }
     const latest =
       level.checkpoints.findIndex(
         (checkpoint) => checkpoint.id === run.checkpoint,
@@ -737,32 +864,21 @@ export function startGame() {
       const x =
         shape.x -
         (shape.parallax === 1 ? cameraX : decorCamera * shape.parallax);
-      const y = shape.y - viewport.cameraY;
+      const y = shape.y - cameraY;
       if (x + shape.w < 0 || x > viewWidth) continue;
       if (shape.kind === "loom") drawDyeLoom(context, shape, x, y);
+      else if (shape.kind === "hoist") drawHoist(context, shape, x, y);
       else {
         context.fillStyle = shape.color;
         context.fillRect(x, y, shape.w, shape.h);
       }
     }
     context.save();
-    context.translate(-cameraX, -viewport.cameraY);
+    context.translate(-cameraX, -cameraY);
     context.fillStyle = level.palette.hazard;
     for (const gap of level.hazards) {
       if (gap.x + gap.w < cameraX || gap.x > cameraX + viewWidth) continue;
-      context.beginPath();
-      context.moveTo(gap.x, 244);
-      context.lineTo(gap.x + 7, 235);
-      context.lineTo(gap.x + 14, 244);
-      context.lineTo(gap.x + 21, 235);
-      context.lineTo(gap.x + 28, 244);
-      context.lineTo(gap.x + 35, 235);
-      context.lineTo(gap.x + 42, 244);
-      context.lineTo(gap.x + gap.w, 244);
-      context.lineTo(gap.x + gap.w, 270);
-      context.lineTo(gap.x, 270);
-      context.closePath();
-      context.fill();
+      drawShaft(context, gap.x, gap.w, level.palette.hazard);
     }
     for (const platform of level.platforms) {
       if (platform.x + platform.w < cameraX || platform.x > cameraX + viewWidth)
@@ -773,12 +889,17 @@ export function startGame() {
       context.fillRect(platform.x, platform.y, platform.w, 5);
       context.fillStyle = level.palette.platformMark;
       context.fillRect(platform.x + 8, platform.y + 9, 14, 2);
-      for (let x = platform.x + 34; x < platform.x + platform.w - 6; x += 42) {
+      for (
+        let x = platform.x + 34;
+        platform.solid && x < platform.x + platform.w - 6;
+        x += 42
+      ) {
         context.fillStyle = level.palette.platformSeam;
         context.fillRect(x, platform.y + 11, 1, platform.h - 14);
       }
       context.fillStyle = level.palette.hazard;
-      context.fillRect(platform.x + 7, platform.y + 7, 12, 2);
+      if (platform.solid)
+        context.fillRect(platform.x + 7, platform.y + 7, 12, 2);
       if (level.id === DYE_STEPS.id) drawDyeDeck(context, platform);
       else drawDeckDetail(context, platform, level);
       if (platform.h >= 38 && platform.w > 100) {
@@ -815,12 +936,20 @@ export function startGame() {
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();
-        context.translate(stamp.x, stamp.y);
+        context.translate(
+          stamp.x,
+          stamp.y +
+            (prefersReducedMotion.matches
+              ? 0
+              : Math.sin(elapsed * 3 + stamp.x) * 1.5),
+        );
         context.rotate(Math.PI / 4);
         context.fillStyle = level.palette.stamp;
         context.fillRect(-6, -6, 12, 12);
         context.fillStyle = "#70472f";
         context.fillRect(-2, -2, 4, 4);
+        context.fillStyle = "#fff0c1";
+        context.fillRect(-4, -4, 3, 1);
         context.restore();
       }
     if (
@@ -830,21 +959,22 @@ export function startGame() {
       drawExchange(
         context,
         level,
-        mode === "clear",
-        prefersReducedMotion.matches ? 1 : elapsed - clearAt,
+        mode === "clear" || launchAt !== undefined,
+        prefersReducedMotion.matches ? 1 : elapsed - (launchAt ?? clearAt),
       );
     }
     for (const enemy of level.enemies) {
       if (
         !defeated.has(enemy) &&
-        enemy.x + enemy.range + 18 > cameraX &&
-        enemy.x - enemy.range - 18 < cameraX + viewWidth
+        enemy.x + enemy.range + 54 > cameraX &&
+        enemy.x - enemy.range - 54 < cameraX + viewWidth
       )
         drawEnemy(
           context,
           enemy,
           encounterTime,
           attempt.bossHits.get(enemy) ?? 0,
+          prefersReducedMotion.matches,
         );
     }
     for (const effect of bossDefeats) {
@@ -895,8 +1025,21 @@ export function startGame() {
           prefersReducedMotion.matches ? 0 : encounterTime,
         );
     }
+    for (const effect of effects)
+      drawEffect(
+        context,
+        effect,
+        elapsed - effect.started,
+        prefersReducedMotion.matches,
+      );
     drawPlayer();
-    if (guard || encounterTime < hitGraceUntil || encounterTime < springUntil) {
+    if (
+      !death &&
+      (guard ||
+        encounterTime < hitGraceUntil ||
+        encounterTime < springUntil ||
+        encounterTime < attempt.overdriveUntil)
+    ) {
       context.strokeStyle =
         guard || encounterTime < hitGraceUntil ? "#95fff3b0" : "#ffe49bb0";
       context.lineWidth = 1;
@@ -917,29 +1060,39 @@ export function startGame() {
         )
       : undefined;
     const x = player.x,
-      y =
-        Math.min(player.y, viewport.cameraY + viewport.height - 40) +
-        (pose?.rise ?? 0);
+      y = player.y + (pose?.rise ?? 0);
     const name = death
       ? "hurt"
-      : player.grounded
-        ? Math.abs(player.vx) > 1
-          ? "run"
-          : "idle"
-        : player.vy < 0
-          ? "jump_rise"
-          : "fall";
+      : (mode === "clear" || pendingClear) && player.grounded
+        ? "victory"
+        : player.grounded
+          ? Math.abs(player.vx) > 1
+            ? "run"
+            : "idle"
+          : Math.abs(player.vy) < 30
+            ? "jump_apex"
+            : player.vy < 0
+              ? "jump_rise"
+              : "fall";
+    if (playerAnimation !== name) {
+      playerAnimation = name;
+      playerAnimationAt = elapsed;
+    }
     const animation =
       spriteAnimations.get(name) ?? spriteAnimations.get("idle");
-    const rect =
-      animation?.frames[
-        death
-          ? Math.min(
-              animation.frames.length - 1,
-              Math.floor((elapsed - death.started) * animation.fps),
-            )
-          : Math.floor(elapsed * animation.fps) % animation.frames.length
-      ];
+    const animationTime = death
+      ? elapsed - death.started
+      : mode === "clear"
+        ? elapsed - clearAt
+        : elapsed - playerAnimationAt;
+    const frameIndex = animation
+      ? Math.floor(animationTime * animation.fps)
+      : 0;
+    const index =
+      animation && (name === "idle" || name === "run")
+        ? frameIndex % animation.frames.length
+        : Math.min((animation?.frames.length ?? 1) - 1, frameIndex);
+    const rect = animation?.frames[index];
     if (atlas && rect) {
       const destination = getSpriteDestination(
         x + PLAYER.width / 2,
@@ -948,6 +1101,21 @@ export function startGame() {
       );
       context.save();
       context.globalAlpha = pose?.opacity ?? 1;
+      if (
+        !pose &&
+        !prefersReducedMotion.matches &&
+        elapsed - landedAt < 0.12 &&
+        player.grounded &&
+        mode === "playing"
+      ) {
+        const amount =
+          Math.sin(Math.max(0, (elapsed - landedAt) / 0.12) * Math.PI) * 0.07;
+        const footX = player.x + 7,
+          footY = player.y + PLAYER.height;
+        context.translate(footX, footY);
+        context.scale(1 + amount, 1 - amount);
+        context.translate(-footX, -footY);
+      }
       if (facingLeft) {
         context.translate(destination[0] * 2 + destination[2], 0);
         context.scale(-1, 1);
@@ -978,10 +1146,23 @@ export function startGame() {
       update(1 / 60);
       accumulator -= 1 / 60;
     }
-    const target = death || pendingClear ? cameraX : cameraTarget();
+    const target =
+      death || pendingClear || mode === "paused" || mode === "clear"
+        ? cameraX
+        : cameraTarget();
     cameraX = prefersReducedMotion.matches
       ? target
       : cameraX + (target - cameraX) * Math.min(1, dt * 5);
+    if (!death && !pendingClear && mode === "playing") {
+      const verticalTarget = cameraHeight(
+        viewport,
+        attempt.player.y,
+        cameraTopInset,
+      );
+      cameraY = prefersReducedMotion.matches
+        ? verticalTarget
+        : cameraY + (verticalTarget - cameraY) * Math.min(1, dt * 10);
+    }
     draw();
     audio.tick();
     requestAnimationFrame(frame);
@@ -1001,7 +1182,15 @@ export function startGame() {
     .then(([map, image]) => {
       atlas = image;
       const size = { width: image.naturalWidth, height: image.naturalHeight };
-      for (const name of ["idle", "run", "jump_rise", "fall", "hurt"]) {
+      for (const name of [
+        "idle",
+        "run",
+        "jump_rise",
+        "jump_apex",
+        "fall",
+        "hurt",
+        "victory",
+      ]) {
         const animation = getAnimation(map, size, name);
         if (animation) spriteAnimations.set(name, animation);
       }

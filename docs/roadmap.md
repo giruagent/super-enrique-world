@@ -32,9 +32,13 @@ Ember Terminal adds Skitters, Hoppers, the Copper Furnace and Night Sentinel, tw
 
 Automated replay and production WebKit/Chromium checks clear all four routes with zero retries. Responsive map and offline checks cover emulated phones, tablet, and desktop. Physical iPhone/iPad validation remains open.
 
+## 0.9.0 · Five-route quality pass
+
+Reviewed complete mandatory runs through all five districts, upper stamp paths, retries, combat and camera behavior. The pass adds vertical jump framing, separates boss health from power status, corrects falling sprite position and boss edge culling, and polishes landing, pickup, victory, and launch animation. Yard hoists and shaft markings replace incomplete scenery. Physical iPhone/iPad validation remains a release task.
+
 ## Next · District identity
 
-Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Add a campaign overview that shows completed routes and banked stamps without gating the ending behind collection.
+Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.
 
 **Milestone gate.** Verify a legal no-power-up, zero-stamp clear on every route with enemies active. Playtest optional routes for readability and rewarding detours. Confirm that pre-0.4.0 saves still unlock the same routes and retain all banked stamps.
 
@@ -42,7 +46,7 @@ Build the Yard around a telegraphed moving hoist and Roofline around alternate r
 
 Run the [PWA runbook](pwa-deployment.md) on a recent iPhone and iPad in portrait, landscape, Safari, and the Home Screen app. Cover simultaneous inputs, rotation while paused, mute persistence, an interruption and resume, offline relaunch, and an update while a session is open. Record model, OS, display mode, and outcome. Also cover desktop keyboard play.
 
-Target a 60 Hz simulation, approximately 16.7 ms per frame on the supported test devices, and a fully precached build of at most 2 MiB transferred. Investigate repeatable stalls before increasing texture or audio budgets. Finish when mandatory paths and relays are readable, each district plays differently, and all three routes can be completed with sound muted and the network disabled.
+Target a 60 Hz simulation, approximately 16.7 ms per frame on the supported test devices, and a fully precached build of at most 2 MiB transferred. Investigate repeatable stalls before increasing texture or audio budgets. Finish when mandatory paths and relays are readable, each district plays differently, and all five routes can be completed with sound muted and the network disabled.
 
 ## Earlier releases
 

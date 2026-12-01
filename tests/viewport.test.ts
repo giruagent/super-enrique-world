@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getViewport } from "../src/game/viewport.ts";
+import { getViewport, cameraHeight } from "../src/game/viewport.ts";
 
 function close(actual: number, expected: number) {
   assert.ok(
@@ -61,4 +61,12 @@ test("rejects non-finite dimensions", () => {
     assert.throws(() => getViewport(dimension, 270, true), RangeError);
     assert.throws(() => getViewport(480, dimension, true), RangeError);
   }
+});
+
+test("short landscape camera follows high jumps below the HUD and returns to the floor", () => {
+  const viewport = getViewport(852, 295, true);
+  assert.ok(cameraHeight(viewport, 90, 112) < viewport.cameraY);
+  assert.equal(cameraHeight(viewport, 208, 112), viewport.cameraY);
+  const portrait = getViewport(393, 852, true);
+  assert.equal(cameraHeight(portrait, 90, 150), portrait.cameraY);
 });
