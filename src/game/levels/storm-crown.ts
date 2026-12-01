@@ -17,6 +17,9 @@ export const STORM_CROWN: Level = {
     skyBottom: "#9684a4",
     ridges: ["#454b70", "#303958", "#232d48"],
   },
+  scenery: EMBER_TERMINAL.scenery.map((shape) =>
+    shape.x === 510 ? { ...shape, x: 425 } : shape,
+  ),
   platforms: [
     { x: 0, y: 230, w: 310, h: 40, solid: true },
     { x: 350, y: 210, w: 250, h: 60, solid: true },
