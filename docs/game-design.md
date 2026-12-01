@@ -24,7 +24,7 @@ Blur, pause, restart, and route exit clear input. Defeat and clear sequences dis
 
 Winders patrol a deck. Skitters reverse faster. Hoppers rise in short bursts. Drones dip in the air. Descending onto an enemy stomps it and bounces Enrique. Side contact causes damage.
 
-A relay shield absorbs one hit. A spring coil boosts jumps for five seconds. A silk sail slows descent while Jump is held for seven seconds. Overdrive blocks enemy contact damage for five seconds. Falls still cause a retry. Active effects appear in the HUD and timers pause with play.
+A relay shield absorbs one hit. A spring coil boosts jumps for five seconds. A silk sail slows descent while Jump is held for seven seconds. Overdrive blocks enemy contact damage for five seconds. Falls still cause a retry. Active effects appear in the HUD and timers pause with play. Shield plates hover beside the shoulders, spring coils fit the boots, a silk scarf opens into a wing during held-jump descent, and overdrive leaves copper exhaust feathers. Reduced motion holds decorative motion still; equipment remains visible.
 
 ## Guardians
 

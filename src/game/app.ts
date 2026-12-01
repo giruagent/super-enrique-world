@@ -1,3 +1,4 @@
+import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
   defeatPose,
@@ -1033,19 +1034,18 @@ export function startGame() {
         prefersReducedMotion.matches,
       );
     drawPlayer();
-    if (
-      !death &&
-      (guard ||
-        encounterTime < hitGraceUntil ||
-        encounterTime < springUntil ||
-        encounterTime < attempt.overdriveUntil)
-    ) {
-      context.strokeStyle =
-        guard || encounterTime < hitGraceUntil ? "#95fff3b0" : "#ffe49bb0";
-      context.lineWidth = 1;
-      context.beginPath();
-      context.ellipse(player.x + 7, player.y + 8, 15, 20, 0, 0, Math.PI * 2);
-      context.stroke();
+    if (!death) {
+      drawPowerEquipment(context, {
+        player,
+        shield: guard,
+        spring: encounterTime < springUntil,
+        sail: encounterTime < attempt.sailUntil,
+        overdrive: encounterTime < attempt.overdriveUntil,
+        grace: encounterTime < hitGraceUntil,
+        facingLeft,
+        time: encounterTime,
+        reducedMotion: prefersReducedMotion.matches,
+      });
     }
     context.restore();
     gameMessage.hidden = elapsed >= bannerUntil || mode !== "playing";

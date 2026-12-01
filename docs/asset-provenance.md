@@ -38,3 +38,7 @@ Enrique’s defeat uses the supplied atlas’s existing hurt frames. Guardian di
 ## Campaign quality pass (0.9.0)
 
 Landing dust, pickup and shield effects, shaft markings, and complete Yard hoists are original Canvas artwork. The Storm Crown score is an original arrangement in the local synthesizer. Apex and victory animations reuse the supplied character map and atlas without editing their files.
+
+## Power equipment (0.9.1)
+
+Relay shield plates, spring boots, the silk scarf/glider, copper overdrive feathers, and protection sparks in `src/game/power-art.ts` are original Canvas artwork created for this project. They overlay the supplied character without modifying its atlas or map. No external art or runtime dependencies were added.

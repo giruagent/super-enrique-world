@@ -35,6 +35,10 @@ npm run preview -- --host 127.0.0.1
 
 Open http://127.0.0.1:4173/super-enrique-world/. In browser devtools, verify the manifest and character requests use that prefix, the worker scope is /super-enrique-world/, the page becomes worker-controlled after activation, and no external request is needed for an offline run. For a cold offline reload, first load online, wait for navigator.serviceWorker.controller, switch the browser context offline, then reload.
 
+## Version 0.9.1 verification
+
+The production phone-landscape WebKit replay cleared all five routes with zero retries after replacing the power bubble. A WebKit visual sheet exercised all four equipment looks, deployed glide, and combined powers. Focused rendering tests cover facing direction and static reduced-motion equipment. Physical Apple-device validation remains open.
+
 ## Version 0.9.0 verification
 
 Production output at `/super-enrique-world/` cleared all five routes with zero retries using real keyboard events and a controlled 60 Hz simulation clock. WebKit runs covered iPhone 15 portrait (393×852), landscape (852×393), iPad (1180×820), and reduced-motion phone landscape; Chromium covered desktop (1440×900). Start, traversal, and clear screenshots were inspected for camera framing, scenery, and HUD layout.
