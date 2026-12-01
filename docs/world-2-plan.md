@@ -1,6 +1,6 @@
 # World 2 · The Glasswater Conservatory
 
-Status: design plan, not implemented. Follow this sequence after the current Storm Crown presentation work is verified. Every world contains five levels; the fifth is its boss finale. World 1 remains the existing five workshop routes.
+Status: first playable milestone in progress (0.10.0). Lantern Landing and world navigation are implemented; levels 7–10 remain planned. Every world contains five levels; the fifth is its boss finale. World 1 remains the existing five workshop routes.
 
 ## World identity
 

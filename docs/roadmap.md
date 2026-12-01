@@ -54,7 +54,7 @@ A successful Storm Colossus stomp now compresses and recoils its armor, flashes 
 
 ## Next world · Glasswater Conservatory
 
-Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contains five levels, with a boss finale in its fifth level. This is a planned milestone, not shipped content.
+Follow the [World 2 plan](world-2-plan.md) for levels 6–10. Every world contains five levels, with a boss finale in its fifth level. The 0.10.0 branch implements Lantern Landing and world navigation; levels 7–10 remain planned. See the [milestone evidence](world-2-progress.md) and [quality standards](quality-standards.md).
 
 ## Next · District identity
 

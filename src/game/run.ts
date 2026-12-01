@@ -1,3 +1,4 @@
+import { stepTerrainPlayer } from "./terrain.ts";
 import {
   bossGuarded,
   COLOSSUS_CYCLE,
@@ -17,7 +18,6 @@ import {
   makeRun,
   playerTouchesExit,
   respawn,
-  stepPlayer,
   touchedCheckpoint,
   type Checkpoint,
   type InputState,
@@ -85,11 +85,12 @@ export function stepRun(
   dt: number,
 ) {
   const time = attempt.time + dt;
-  const player = stepPlayer(
+  const player = stepTerrainPlayer(
     attempt.player,
     input,
     dt,
     level,
+    time,
     attempt.springUntil > time,
     attempt.sailUntil > time,
   );

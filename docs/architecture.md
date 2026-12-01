@@ -37,3 +37,9 @@ Node's test runner covers asset selection, route data and global IDs, sequential
 Route definitions are hand-authored data. Validate new geometry and encounter placements alongside the simulation tests. Canvas owns visual rendering. The DOM owns controls, status, labels, and focus. Production and campaign replay tests call the same deterministic attempt step. Only the browser adapter plays cues, updates focus, saves a clear, and draws the scene.
 
 Presentation effects are bounded by lifetime. The renderer discards expired effects, freezes effects during pause, and clears them on route transitions. The camera freezes during player defeat and final guardian dissolution. Boss health uses a native DOM meter, while timed power status occupies a separate HUD row.
+
+## Glasswater foundation (0.10.0)
+
+World IDs and five-slot route groups live in worlds.ts. Only published routes enter LEVELS, so unfinished routes cannot be played or written into a save. Existing version-1 progress is unchanged. The world map can preview each region, and selecting a playable route selects its world.
+
+terrain.ts evaluates deterministic horizontal ferry positions and carries grounded riders before normal movement. Ferries are one-way platforms with eased travel and endpoint boarding rests. The fixed-step run clock drives their position; pause and retry require no independent timer. Checkpoints remain on permanent terrain. Glasswater artwork lives in glasswater-art.ts.

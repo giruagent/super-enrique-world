@@ -1,3 +1,4 @@
+import { WORLDS } from "../src/game/worlds.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { LEVELS } from "../src/game/levels/index.ts";
 import { ENEMY_KINDS, POWER_KINDS, bossName } from "../src/game/encounters.ts";
@@ -17,6 +18,14 @@ try {
         JSON.stringify(
           {
             player: PLAYER,
+            worlds: WORLDS,
+            terrain: {
+              ferry: {
+                required: ["x", "y", "w", "h", "travel", "period"],
+                minPeriod: 2,
+                oneWay: true,
+              },
+            },
             world: { floor: 270, retryBelow: 300, tickHz: 60 },
             enemies: ENEMY_KINDS,
             powers: POWER_KINDS,

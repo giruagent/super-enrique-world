@@ -13,3 +13,5 @@
 - Preserve the supplied files in `public/character/` byte-for-byte. Record the source, authorship, and permissions of new art; the app icons may be composited from the supplied user-created atlas and original project colors.
 
 - For new routes, enemies, power-ups, or art, start with [the level creator guide](docs/level-creator.md). Use its catalog, validation, and deterministic replay commands before registering a route on the campaign map.
+
+- Follow [game quality standards](docs/quality-standards.md) for all gameplay and content changes; record milestone evidence and open gates.

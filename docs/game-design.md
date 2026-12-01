@@ -1,6 +1,6 @@
 # Game design
 
-Enrique carries the night delivery signal through five hillside workshop districts. Indigo textiles, copper machinery, and warm workshop light define the world.
+Enrique carries the night delivery signal through five hillside workshop districts and into the Glasswater Conservatory. Every world contains five route slots, ending in a boss finale. World 2 currently publishes only its first route, Lantern Landing. Indigo textiles, copper machinery, and warm workshop light define the world.
 
 ## Campaign
 

@@ -1,6 +1,8 @@
 import { PLAYER, rectanglesOverlap, type MotionState } from "./model.ts";
 
 export const ENEMY_KINDS = [
+  "reedling",
+  "moth",
   "winder",
   "drone",
   "skitter",
@@ -80,14 +82,19 @@ export function enemyBounds(enemy: Enemy, time: number) {
   const lift =
     enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
-      : drone
+      : drone || enemy.kind === "moth"
         ? -Math.sin(phase * 2) * 7
         : 0;
   return {
     x:
       enemy.kind === "colossus"
         ? enemy.x + colossusMotion(time).position * enemy.range - w / 2
-        : enemy.x + Math.sin(phase) * enemy.range - w / 2,
+        : enemy.x +
+          (enemy.kind === "reedling" || enemy.kind === "moth"
+            ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
+            : Math.sin(phase)) *
+            enemy.range -
+          w / 2,
     y: enemy.y - h - lift,
     w,
     h,

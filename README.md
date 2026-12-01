@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.9.3** replaces the shared power bubble with shield plates, spring boots, a silk scarf/glider, and copper overdrive trails. Version 0.9 adds a jump-following landscape camera, a separate boss meter, landing and pickup feedback, improved Yard scenery, and a unique Storm Crown score. Ember Terminal’s final stamp is reachable before its last guardian. Player and guardian defeats now have clear animations, and the Colossus has a longer vulnerability window and a dramatic recoil burst when struck.
+**Version 0.10.0** begins World 2 with Lantern Landing: new conservatory scenery, Reedlings, Pollen Moths, a glass ferry, and an original score. Clear Storm Crown to unlock it. The map separates both worlds; the remaining four Glasswater levels are in development. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 

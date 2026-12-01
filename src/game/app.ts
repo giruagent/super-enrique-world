@@ -1,3 +1,10 @@
+import { ferryBounds } from "./terrain.ts";
+import { WORLDS, worldForRoute } from "./worlds.ts";
+import {
+  drawCanal,
+  drawConservatory,
+  drawGlassDeck,
+} from "./glasswater-art.ts";
 import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
@@ -76,6 +83,42 @@ export function startGame() {
   const fullscreenIcon = $(".fullscreen-icon");
   const startButton = $("#start-button") as HTMLButtonElement;
   const routeMap = $("#route-map");
+  const worldNav = document.createElement("div");
+  worldNav.className = "world-nav";
+  worldNav.setAttribute("role", "group");
+  worldNav.setAttribute("aria-label", "World map regions");
+  routeMap.before(worldNav);
+  const worldNote = document.createElement("p");
+  worldNote.className = "world-note";
+  routeMap.after(worldNote);
+  function showWorld(id: string) {
+    for (const node of routeMap.querySelectorAll<HTMLButtonElement>("button"))
+      node.hidden = worldForRoute(node.value)?.id !== id;
+    for (const button of worldNav.querySelectorAll<HTMLButtonElement>("button"))
+      button.setAttribute("aria-pressed", String(button.value === id));
+    worldNote.textContent =
+      id === "glasswater"
+        ? "2-1 Lantern Landing · Playable after Storm Crown. Levels 2-2 through 2-5 are in development."
+        : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+    routeMap.dataset.world = id;
+    startButton.disabled = worldForRoute(level.id)?.id !== id;
+  }
+  for (const [index, world] of WORLDS.entries()) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = world.id;
+    button.textContent = `${index + 1} · ${world.title}`;
+    button.addEventListener("click", () => {
+      const playable = LEVELS.find(
+        (route) =>
+          worldForRoute(route.id)?.id === world.id &&
+          isLevelUnlocked(route.id, progress.cleared),
+      );
+      if (playable) selectRoute(playable.id);
+      else showWorld(world.id);
+    });
+    worldNav.append(button);
+  }
   let level: Level = DYE_STEPS;
   let progress = (() => {
     try {
@@ -180,6 +223,7 @@ export function startGame() {
     if (!selected || !isLevelUnlocked(levelId, progress.cleared)) return;
     resetDefeats();
     level = selected;
+    showWorld(worldForRoute(level.id)?.id ?? "workshop");
     powerStatus.hidden = true;
     cameraX = 0;
     facingLeft = false;
@@ -211,7 +255,7 @@ export function startGame() {
     const marker = document.createElement("span");
     marker.className = "map-marker";
     marker.setAttribute("aria-hidden", "true");
-    marker.textContent = String(index + 1);
+    marker.textContent = String((index % 5) + 1);
     const name = document.createElement("span");
     name.className = "map-name";
     name.textContent = route.title;
@@ -799,7 +843,7 @@ export function startGame() {
       level.stamps.some((stamp) => stamp.id === id),
     ).length;
     $("#clear-summary").textContent =
-      `${routeClearSummary(level.title, saved.available ? (nextLevel?.title ?? null) : null, routeBankedCount, level.stamps.length, saved.available)} ${run.deaths} ${run.deaths === 1 ? "retry" : "retries"}.`;
+      `${routeClearSummary(level.title, saved.available ? (nextLevel?.title ?? null) : null, routeBankedCount, level.stamps.length, saved.available, worldForRoute(level.id)?.routes.at(-1) !== level.id)} ${run.deaths} ${run.deaths === 1 ? "retry" : "retries"}.`;
     $("#next-button").hidden = !nextLevel || !saved.available;
     $("#next-button").textContent = nextLevel
       ? `Next: ${nextLevel.title}`
@@ -849,7 +893,8 @@ export function startGame() {
     context.fillStyle = sky;
     context.fillRect(0, 0, viewWidth, viewHeight);
     const decorCamera = prefersReducedMotion.matches ? 0 : cameraX;
-    for (let layer = 0; layer < 3; layer++) {
+    const garden = worldForRoute(level.id)?.id === "glasswater";
+    for (let layer = 0; !garden && layer < 3; layer++) {
       const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
       context.fillStyle = level.palette.ridges[layer]!;
       const ridgeY = viewHeight * (0.55 + layer * 0.1);
@@ -862,9 +907,11 @@ export function startGame() {
         context.fill();
       }
     }
-    drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
+    if (garden) drawConservatory(context, decorCamera, viewWidth, viewHeight);
+    else
+      drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
-      if (shape.kind === "circle") continue;
+      if (shape.kind === "circle" || garden) continue;
       const x =
         shape.x -
         (shape.parallax === 1 ? cameraX : decorCamera * shape.parallax);
@@ -882,11 +929,22 @@ export function startGame() {
     context.fillStyle = level.palette.hazard;
     for (const gap of level.hazards) {
       if (gap.x + gap.w < cameraX || gap.x > cameraX + viewWidth) continue;
-      drawShaft(context, gap.x, gap.w, level.palette.hazard);
+      if (garden)
+        drawCanal(
+          context,
+          gap.x,
+          gap.w,
+          prefersReducedMotion.matches ? 0 : elapsed,
+        );
+      else drawShaft(context, gap.x, gap.w, level.palette.hazard);
     }
     for (const platform of level.platforms) {
       if (platform.x + platform.w < cameraX || platform.x > cameraX + viewWidth)
         continue;
+      if (garden) {
+        drawGlassDeck(context, platform);
+        continue;
+      }
       context.fillStyle = level.palette.platform;
       roundedRect(context, platform.x, platform.y, platform.w, platform.h, 3);
       context.fillStyle = level.palette.platformTop;
@@ -937,6 +995,8 @@ export function startGame() {
         prefersReducedMotion.matches ? 0 : encounterTime,
       );
     }
+    for (const ferry of level.ferries ?? [])
+      drawGlassDeck(context, ferryBounds(ferry, encounterTime), true);
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();

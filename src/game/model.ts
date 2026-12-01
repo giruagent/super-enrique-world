@@ -1,3 +1,4 @@
+import type { Ferry } from "./terrain.ts";
 import {
   ENEMY_KINDS,
   POWER_KINDS,
@@ -44,6 +45,7 @@ export type SceneryShape = {
 };
 
 export type Level = {
+  ferries?: Ferry[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -108,6 +110,23 @@ export function validateLevel(level: Level): string[] {
       errors.push("Platform geometry is outside level bounds.");
       break;
     }
+  }
+  for (const ferry of level.ferries ?? []) {
+    if (
+      ![ferry.x, ferry.y, ferry.w, ferry.h, ferry.travel, ferry.period].every(
+        Number.isFinite,
+      ) ||
+      ferry.period < 2 ||
+      ferry.travel <= 0 ||
+      ferry.w < 44 ||
+      ferry.h <= 0 ||
+      ferry.x < 0 ||
+      ferry.x + ferry.w + ferry.travel > level.width ||
+      ferry.y < 30 ||
+      ferry.y > 260 ||
+      ferry.solid
+    )
+      errors.push("Ferry geometry or timing is invalid.");
   }
   for (const hazard of level.hazards) {
     if (
@@ -197,6 +216,7 @@ function validateEncounters(level: Level) {
       enemy.y < 21 ||
       enemy.y > 270 ||
       (enemy.kind !== "drone" &&
+        enemy.kind !== "moth" &&
         !level.platforms.some(
           (p) => p.y === enemy.y && p.x <= left && p.x + p.w >= right,
         ))

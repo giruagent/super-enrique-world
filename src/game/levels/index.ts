@@ -1,3 +1,4 @@
+import { LANTERN_LANDING } from "./lantern-landing.ts";
 import { STORM_CROWN } from "./storm-crown.ts";
 import { EMBER_TERMINAL } from "./ember-terminal.ts";
 import type { Level } from "../model.ts";
@@ -224,6 +225,7 @@ export const LEVELS: readonly Level[] = [
   ROOFLINE_EXCHANGE,
   EMBER_TERMINAL,
   STORM_CROWN,
+  LANTERN_LANDING,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

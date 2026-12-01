@@ -10,6 +10,8 @@ Start with the repository [agent instructions](../AGENTS.md), [game design](game
 4. Author a JSON array of input segments such as `[{"frames":30,"right":true},{"frames":24,"right":true,"jump":true}]`. Unspecified buttons default to released. Run `npm run level -- replay /tmp/lantern-harbor.json /tmp/inputs.json`. A successful run must reach the actual clear event. The tool reports retries, stamps, and defeated enemies. See the [Ember replay](../tests/fixtures/ember-terminal-replay.json) for a full working example. Keep a replay for the main route and check optional branches separately.
 5. Add a typed module under [levels](../src/game/levels), register it in [the ordered campaign](../src/game/levels/index.ts), and rerun validation using its route ID. The map reads that order automatically. Add the replay to the campaign regression suite and check the built game in a narrow touch viewport and offline.
 
+All additions must meet the [game quality standards](quality-standards.md). The world catalog in src/game/worlds.ts defines exactly five slots per world; register only verified playable routes in LEVELS.
+
 ## Authoring rules
 
 - Coordinates are logical pixels, with positive Y downward. The world floor is Y=270 and the retry threshold is Y=300. Physics steps at 60 Hz. Player dimensions and movement values come from the catalog.
@@ -24,3 +26,7 @@ Start with the repository [agent instructions](../AGENTS.md), [game design](game
 Trace enemy and pickup kinds through [encounters.ts](../src/game/encounters.ts), rules through [run.ts](../src/game/run.ts), and drawing through [workshop-art.ts](../src/game/workshop-art.ts). Add matching validation and a replay or targeted regression. Surface gameplay events through the existing HUD and status region in [app.ts](../src/game/app.ts). Keep art and audio original, record their provenance, and package any new files on the same origin so the production build can cache them offline.
 
 Storm Crown adds the `colossus` enemy. Use a broad deck with at least 38 logical pixels plus the patrol range clear on either side of its center. Its six-hit encounter has warning, charge, a 1.2-second open phase, and recovery. Guardian hit totals survive retry during a run. Use [the Storm Crown replay](../tests/fixtures/storm-crown-replay.json) to verify the complete encounter.
+
+## Glasswater ferries and enemies
+
+Optional ferries define x/y/w/h plus positive travel and a period of at least two seconds. They are one-way horizontal platforms with eased endpoint rests. Keep checkpoints and enemy patrols on permanent terrain. Validate the entire travel envelope and leave headroom; the terrain adapter carries grounded riders without changing jump input. Reedlings pause before reversing, and Moths hover between endpoints. Use Lantern Landing as the first reference. Its mandatory and all-stamp replays are in tests/fixtures.

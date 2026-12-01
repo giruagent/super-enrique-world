@@ -26,6 +26,10 @@ const melodies = [
     60, 0, 67, 72, 74, 72, 67, 0, 63, 0, 70, 75, 77, 75, 70, 0, 65, 0, 72, 77,
     79, 77, 72, 0, 62, 0, 69, 74, 72, 69, 67, 0,
   ],
+  [
+    79, 0, 86, 83, 81, 0, 79, 74, 76, 0, 83, 81, 79, 0, 74, 0, 77, 0, 84, 81,
+    79, 0, 76, 72, 74, 0, 81, 79, 76, 74, 72, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -33,6 +37,7 @@ const bass = [
   [48, 53, 52, 55],
   [48, 46, 44, 43],
   [36, 39, 41, 38],
+  [48, 52, 53, 50],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -152,7 +157,7 @@ export class GameAudio {
     const now = this.context.currentTime;
     const melody = melodies[this.track] ?? melodies[0];
     const roots = bass[this.track] ?? bass[0]!;
-    const interval = 30 / [112, 126, 136, 102, 118][this.track]!;
+    const interval = 30 / [112, 126, 136, 102, 118, 96][this.track]!;
     if (this.nextNote < now) this.nextNote = now + 0.02;
     while (this.nextNote < now + 0.09) {
       const pitch = melody[this.step]!;

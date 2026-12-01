@@ -69,3 +69,11 @@ test("route clear feedback names the district and only reports a saved unlock", 
     "Roofline Exchange restored. 0 of 3 copper stamps banked. Campaign complete.",
   );
 });
+
+test("unfinished world continuation does not claim the campaign is complete", () => {
+  assert.ok(
+    routeClearSummary("Lantern Landing", null, 3, 3, true, true).includes(
+      "in development",
+    ),
+  );
+});
