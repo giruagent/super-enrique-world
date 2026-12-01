@@ -32,9 +32,17 @@ Ember Terminal adds Skitters, Hoppers, the Copper Furnace and Night Sentinel, tw
 
 Automated replay and production WebKit/Chromium checks clear all four routes with zero retries. Responsive map and offline checks cover emulated phones, tablet, and desktop. Physical iPhone/iPad validation remains open.
 
+## 0.8.0–0.8.1 · Guardian combat and defeat feedback
+
+Storm Crown introduced the six-hit Storm Colossus. Its charge cycle now transitions continuously as it changes direction, with a longer readable warning and a single stomp window per cycle. Boss damage persists across retries. Player defeat plays the supplied hurt animation before the relay retry; guardian defeats dissolve with original sparks before route completion.
+
 ## 0.9.0 · Five-route quality pass
 
 Reviewed complete mandatory runs through all five districts, upper stamp paths, retries, combat and camera behavior. The pass adds vertical jump framing, separates boss health from power status, corrects falling sprite position and boss edge culling, and polishes landing, pickup, victory, and launch animation. Yard hoists and shaft markings replace incomplete scenery. Physical iPhone/iPad validation remains a release task.
+
+## 0.9.1 · Power-up visual identity
+
+Replaced the generic protection ring with readable equipment tied to each active power: hovering relay plates, spring boots, a silk scarf that opens into a glider while descending with Jump held, and directional copper overdrive trails. Effects respect reduced motion and combine when powers overlap. The character atlas and map remain unchanged.
 
 ## Next · District identity
 

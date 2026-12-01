@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.9.1** replaces the shared power bubble with shield plates, spring boots, a silk scarf/glider, and copper overdrive trails. The 0.9.0 campaign pass polishes all five routes with a jump-following landscape camera, separate boss health and power status, landing and pickup effects, victory poses, readable shafts, complete Yard hoists, and an original Storm Crown score. Ember Terminal’s final stamp is placed before the last guardian and its launch tower is visible from the fight.
+**Version 0.9.1** replaces the shared power bubble with shield plates, spring boots, a silk scarf/glider, and copper overdrive trails. Version 0.9 adds a jump-following landscape camera, a separate boss meter, landing and pickup feedback, improved Yard scenery, and a unique Storm Crown score. Ember Terminal’s final stamp is reachable before its last guardian. Player and guardian defeats now have clear animations, and the Colossus charge cycle is easier to read.
 
 ## Play
 
