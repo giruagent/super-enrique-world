@@ -72,6 +72,10 @@ Keep every world's five routes in the same three-row campaign-map path so switch
 
 Use high-quality atlas resampling and snap Enrique's rendered sprite edges to the canvas backing-store pixel grid while preserving the smooth, painted art.
 
+## 0.11.6 · Guardian supply caches
+
+Boss encounters now produce deterministic, limited-time shield and pulse caches. Pulse shots auto-target nearby guardians, obey open-crown windows and one-hit-per-cycle rules, and work from a dedicated touch control or X key. Focused tests cover repeatable drops, collection, input tap edges, blocked shots, and boss-cycle limits.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

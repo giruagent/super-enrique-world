@@ -7,6 +7,7 @@ import {
   bossName,
   enemyBounds,
   type Enemy,
+  type BossSupply,
   type PowerUp,
 } from "./encounters.ts";
 import type { Checkpoint, Level, Platform, SceneryShape } from "./model.ts";
@@ -307,6 +308,55 @@ export function drawPowerUp(
     ctx.lineTo(4, -4);
   }
   ctx.stroke();
+  ctx.restore();
+}
+
+export function drawBossSupply(
+  ctx: CanvasRenderingContext2D,
+  supply: BossSupply,
+  time: number,
+  reducedMotion: boolean,
+) {
+  const bob = reducedMotion ? 0 : Math.sin(time * 4.2 + supply.index) * 2;
+  const shield = supply.kind === "shield";
+  const tint = shield ? "#9af8ed" : "#ffdc89";
+  ctx.save();
+  ctx.translate(supply.x, supply.y + bob);
+  ctx.shadowColor = tint;
+  ctx.shadowBlur = reducedMotion ? 5 : 11;
+  ctx.fillStyle = "#172338";
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(9, -5);
+  ctx.lineTo(8, 5);
+  ctx.lineTo(0, 11);
+  ctx.lineTo(-8, 5);
+  ctx.lineTo(-9, -5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = tint;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  if (shield) {
+    ctx.moveTo(-4, -4);
+    ctx.lineTo(4, -4);
+    ctx.lineTo(3, 1);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-3, 1);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(-4, 3);
+    ctx.lineTo(0, -4);
+    ctx.lineTo(1, 0);
+    ctx.lineTo(5, -1);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-1, 1);
+    ctx.closePath();
+  }
+  ctx.fillStyle = tint;
+  ctx.fill();
   ctx.restore();
 }
 

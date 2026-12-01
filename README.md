@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.11.5** uses high-quality canvas resampling and pixel-aligned sprite edges to reduce softness while running. World switching retains one shared three-row route-map shape, and the desktop campaign menu fits without page scrolling. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
+**Version 0.11.6** adds guardian supply caches and a pulse weapon, with deterministic drop timing and replay-safe boss damage. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Choose an open district on the campaign map and start the route. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, and Escape or P to pause. Touch controls support simultaneous movement and jumping. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+Choose an open district on the campaign map and start the route. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
 
 Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 

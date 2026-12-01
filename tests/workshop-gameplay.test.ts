@@ -11,6 +11,7 @@ import {
 } from "../src/game/encounters.ts";
 import { InputController } from "../src/game/input.ts";
 import { DYE_STEPS } from "../src/game/levels/dye-steps.ts";
+import { STORM_CROWN } from "../src/game/levels/storm-crown.ts";
 import {
   PLAYER,
   activateCheckpoint,
@@ -46,6 +47,116 @@ test("a quick touch tap survives between simulation ticks and consumes exactly o
   input.pressPointer("jump", 5);
   input.clear();
   assert.equal(input.consume().jumpPressed, false);
+});
+
+test("attack taps queue once and cancelled touch presses are discarded", () => {
+  const input = new InputController();
+  input.pressPointer("attack", 19);
+  input.releasePointer(19);
+  assert.equal(input.consume().attackPressed, true);
+  assert.equal(input.consume().attackPressed, false);
+  input.pressPointer("attack", 20);
+  input.releasePointer(20, true);
+  assert.equal(input.consume().attackPressed, false);
+  input.setKeyboard("attack", true, "x");
+  input.setKeyboard("attack", false, "x");
+  assert.equal(input.consume().attackPressed, true);
+});
+
+test("boss supply drops are reproducible and can be collected", () => {
+  const start = () => {
+    const attempt = makeAttempt(STORM_CROWN);
+    attempt.player = { ...playerAt(900, 208), grounded: true };
+    return attempt;
+  };
+  const first = start();
+  const second = start();
+  let spawned = false;
+  for (let frame = 0; frame < 190; frame++) {
+    const firstStep = stepRun(first, STORM_CROWN, idle, 1 / 60);
+    const secondStep = stepRun(second, STORM_CROWN, idle, 1 / 60);
+    Object.assign(first, firstStep.attempt);
+    Object.assign(second, secondStep.attempt);
+    if (first.bossSupply) {
+      spawned = true;
+      assert.deepEqual(first.bossSupply, second.bossSupply);
+      break;
+    }
+  }
+  assert.ok(spawned);
+  const supply = first.bossSupply!;
+  first.player = {
+    ...playerAt(supply.x, supply.y - PLAYER.height),
+    grounded: true,
+  };
+  const collected = stepRun(first, STORM_CROWN, idle, 1 / 60);
+  assert.ok(
+    collected.events.some(
+      (event) => event.kind === "boss-supply" && event.state === "collected",
+    ),
+  );
+  assert.equal(collected.attempt.bossSupply, undefined);
+  if (supply.kind === "shield") assert.equal(collected.attempt.guard, true);
+  else assert.equal(collected.attempt.pulseCharges, 2);
+});
+
+test("pulse weapon hits an open boss once per attack cycle and preserves blocked ammo", () => {
+  const boss = STORM_CROWN.enemies.find((enemy) => enemy.kind === "colossus")!;
+  const attempt = makeAttempt(STORM_CROWN);
+  attempt.player = { ...playerAt(1070, 208), grounded: true };
+  attempt.time = 2.1;
+  attempt.pulseCharges = 2;
+  const hit = stepRun(
+    attempt,
+    STORM_CROWN,
+    { ...idle, attackPressed: true },
+    1 / 60,
+  );
+  assert.equal(hit.attempt.bossHits.get(boss), 1);
+  assert.equal(hit.attempt.pulseCharges, 1);
+  assert.ok(hit.events.some((event) => event.kind === "boss-shot"));
+  const duplicate = stepRun(
+    hit.attempt,
+    STORM_CROWN,
+    { ...idle, attackPressed: true },
+    1 / 60,
+  );
+  assert.equal(duplicate.attempt.bossHits.get(boss), 1);
+  assert.equal(duplicate.attempt.pulseCharges, 1);
+  const guarded = {
+    ...attempt,
+    player: { ...playerAt(800, 208), grounded: true },
+    time: 1,
+    pulseCharges: 2,
+  };
+  const blocked = stepRun(
+    guarded,
+    STORM_CROWN,
+    { ...idle, attackPressed: true },
+    1 / 60,
+  );
+  assert.equal(blocked.attempt.bossHits.get(boss), undefined);
+  assert.equal(blocked.attempt.pulseCharges, 2);
+});
+
+test("retry clears loose boss supplies and ammo while preserving boss damage", () => {
+  const boss = STORM_CROWN.enemies.find((enemy) => enemy.kind === "colossus")!;
+  const attempt = makeAttempt(STORM_CROWN);
+  attempt.player = { ...playerAt(900, 301), vy: 80 };
+  attempt.pulseCharges = 2;
+  attempt.bossSupply = {
+    kind: "pulse",
+    index: 0,
+    x: 1000,
+    y: 218,
+    expiresAt: 8,
+  };
+  attempt.bossHits = new Map([[boss, 2]]);
+  const result = stepRun(attempt, STORM_CROWN, idle, 1 / 60);
+  assert.ok(result.events.some((event) => event.kind === "retry"));
+  assert.equal(result.attempt.pulseCharges, 0);
+  assert.equal(result.attempt.bossSupply, undefined);
+  assert.equal(result.attempt.bossHits.get(boss), 2);
 });
 
 test("releasing a redundant keyboard alias preserves the other held key", () => {

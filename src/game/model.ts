@@ -272,6 +272,7 @@ export type InputState = {
   right: boolean;
   jump: boolean;
   jumpPressed?: boolean;
+  attackPressed?: boolean;
 };
 export type MotionState = {
   x: number;

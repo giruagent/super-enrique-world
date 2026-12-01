@@ -92,7 +92,8 @@
                     <span aria-hidden="true">▶</span> Start route
                   </button>
                   <p class="key-hint">
-                    ← → Move <span>Space Jump</span> <span>P Pause</span>
+                    ← → Move <span>Space Jump</span> <span>X Pulse</span>
+                    <span>P Pause</span>
                   </p>
                 </div>
               </div>
@@ -179,10 +180,18 @@
             <button data-action="jump" class="jump-button" aria-label="Jump">
               JUMP
             </button>
+            <button
+              data-action="attack"
+              class="weapon-button"
+              aria-label="Fire pulse weapon"
+              hidden
+            >
+              FIRE
+            </button>
           </div>
           <p id="live-status" class="live-status" role="status">
-            Arrows/A-D move; hold Space/Z to jump higher. Touch: hold direction
-            + Jump.
+            Arrows/A-D move; hold Space/Z to jump higher; press X to fire a
+            pulse charge. Touch: hold direction + Jump.
           </p>
         </div>
       </section>

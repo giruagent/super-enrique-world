@@ -33,6 +33,7 @@ import {
   drawRelayLantern,
   drawExchange,
   drawPowerUp,
+  drawBossSupply,
   drawWorkshopSkyline,
 } from "./workshop-art.ts";
 import {
@@ -143,6 +144,9 @@ export function startGame() {
   const bossLabel = $("#boss-label");
   const bossMeter = $("#boss-health") as HTMLMeterElement;
   const touchControls = $(".touch-controls");
+  const attackButton = touchControls.querySelector<HTMLButtonElement>(
+    '[data-action="attack"]',
+  )!;
   const actionButtons =
     touchControls.querySelectorAll<HTMLButtonElement>("[data-action]");
   const audio = new GameAudio();
@@ -525,9 +529,17 @@ export function startGame() {
     }
     if (mode !== "playing" || death || pendingClear) return;
     if (
-      ["arrowleft", "arrowright", " ", "z", "a", "d", "escape", "p"].includes(
-        key,
-      )
+      [
+        "arrowleft",
+        "arrowright",
+        " ",
+        "z",
+        "a",
+        "d",
+        "x",
+        "escape",
+        "p",
+      ].includes(key)
     )
       event.preventDefault();
     if (event.repeat) return;
@@ -536,6 +548,7 @@ export function startGame() {
     if (key === "arrowright" || key === "d")
       controls.setKeyboard("right", true, key);
     if (key === " " || key === "z") controls.setKeyboard("jump", true, key);
+    if (key === "x") controls.setKeyboard("attack", true, key);
   });
   window.addEventListener("keyup", (event) => {
     const key = event.key.toLowerCase();
@@ -544,6 +557,7 @@ export function startGame() {
     if (key === "arrowright" || key === "d")
       controls.setKeyboard("right", false, key);
     if (key === " " || key === "z") controls.setKeyboard("jump", false, key);
+    if (key === "x") controls.setKeyboard("attack", false, key);
   });
   window.addEventListener("blur", () => {
     clearInputs();
@@ -598,8 +612,14 @@ export function startGame() {
   resize();
   measureHud();
 
-  function emitEffect(kind: Effect["kind"], x: number, y: number) {
-    effects.push({ kind, x, y, started: elapsed });
+  function emitEffect(
+    kind: Effect["kind"],
+    x: number,
+    y: number,
+    toX?: number,
+    toY?: number,
+  ) {
+    effects.push({ kind, x, y, toX, toY, started: elapsed });
   }
 
   function update(dt: number) {
@@ -652,9 +672,16 @@ export function startGame() {
     }
     const input = controls.consume();
     for (const button of actionButtons) {
+      const action = button.dataset.action;
       button.classList.toggle(
         "held",
-        input[button.dataset.action as GameAction],
+        action === "attack"
+          ? input.attackPressed
+          : action === "jump"
+            ? input.jump
+            : action === "left"
+              ? input.left
+              : input.right,
       );
     }
     const previous = attempt;
@@ -664,6 +691,7 @@ export function startGame() {
       clearInputs();
       touchControls.inert = true;
       bossStatus.hidden = true;
+      attackButton.hidden = true;
       audio.setPlaying(false);
       audio.play("hit");
       showBanner("Signal interrupted. Returning to your lantern.", false);
@@ -735,6 +763,21 @@ export function startGame() {
             false,
           );
           break;
+        case "boss-shot":
+          emitEffect("pulse", event.x, event.y, event.toX, event.toY);
+          break;
+        case "boss-supply":
+          if (event.state === "spawned") {
+            live.textContent = "A relay cache has appeared near the guardian.";
+          } else {
+            emitEffect("power", event.supply.x, event.supply.y);
+            audio.play("power");
+            live.textContent =
+              event.supply.kind === "shield"
+                ? "Relay shield acquired. It absorbs one hit."
+                : `Pulse charge acquired. ${attempt.pulseCharges} shots ready.`;
+          }
+          break;
         case "exit-locked":
           showBanner(
             level.enemies
@@ -791,6 +834,7 @@ export function startGame() {
     const springSeconds = Math.ceil(springUntil - time);
     const powerLabels = [
       guard ? "Shield" : "",
+      attempt.pulseCharges > 0 ? `Pulse ×${attempt.pulseCharges}` : "",
       springSeconds > 0 ? `Coil ${springSeconds}s` : "",
       sailUntil > time ? `Sail ${Math.ceil(sailUntil - time)}s` : "",
       overdriveUntil > time
@@ -832,6 +876,15 @@ export function startGame() {
     }
     powerStatus.hidden = powerLabels.length === 0;
     setTextIfChanged(powerStatus, powerLabels.join(" · "));
+    attackButton.hidden =
+      !guardian || attempt.pulseCharges === 0 || Boolean(death);
+    if (attempt.pulseCharges > 0) {
+      attackButton.textContent = `FIRE ${attempt.pulseCharges}`;
+      attackButton.setAttribute(
+        "aria-label",
+        `Fire pulse weapon, ${attempt.pulseCharges} charges remaining`,
+      );
+    }
     if (
       bossWasHidden !== bossStatus.hidden ||
       powerWasHidden !== powerStatus.hidden
@@ -1133,6 +1186,18 @@ export function startGame() {
           prefersReducedMotion.matches ? 0 : encounterTime,
         );
     }
+    if (
+      attempt.bossSupply &&
+      attempt.time < attempt.bossSupply.expiresAt &&
+      attempt.bossSupply.x >= cameraX - 20 &&
+      attempt.bossSupply.x <= cameraX + viewWidth + 20
+    )
+      drawBossSupply(
+        context,
+        attempt.bossSupply,
+        encounterTime,
+        prefersReducedMotion.matches,
+      );
     for (const effect of effects)
       drawEffect(
         context,

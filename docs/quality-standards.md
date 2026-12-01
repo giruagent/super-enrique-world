@@ -2,6 +2,8 @@
 
 These are release gates, not a claim that every gate has passed. Every world has five levels and ends with a boss. Finish and verify one level before registering the next.
 
+- Keep combat pickups deterministic in the fixed-step simulation so campaign replays can verify drop timing, collection, and boss damage. Temporary weapons must obey the boss vulnerability and per-cycle damage rules and preserve their charges when a shot is blocked.
+
 ## Playability and fairness
 
 - Keep a deterministic zero-retry clear for every route, with enemies active and no mandatory power-up or stamp collection. Keep separate evidence that all three stamps can be collected and banked.

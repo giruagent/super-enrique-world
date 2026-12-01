@@ -26,6 +26,13 @@ export type PowerUp = {
   x: number;
   y: number;
 };
+export type BossSupply = {
+  kind: "shield" | "pulse";
+  index: number;
+  x: number;
+  y: number;
+  expiresAt: number;
+};
 export const SPRING_SECONDS = 5;
 export const POWER_RADIUS = 9;
 
@@ -184,7 +191,10 @@ export function enemyBounds(enemy: Enemy, time: number) {
   };
 }
 
-export function powerTouches(player: MotionState, power: PowerUp) {
+export function powerTouches(
+  player: MotionState,
+  power: Pick<PowerUp, "x" | "y">,
+) {
   return rectanglesOverlap(
     { x: player.x, y: player.y, w: PLAYER.width, h: PLAYER.height },
     {

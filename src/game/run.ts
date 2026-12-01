@@ -4,6 +4,7 @@ import {
   COLOSSUS_CYCLE,
   bossHealth,
   bossName,
+  enemyBounds,
   enemyContact,
   powerTouches,
   SPRING_SECONDS,
@@ -12,6 +13,7 @@ import {
   stompBounce,
   tidekeeperWave,
   type Enemy,
+  type BossSupply,
   type PowerUp,
 } from "./encounters.ts";
 import {
@@ -39,6 +41,10 @@ export type Attempt = {
   overdriveUntil: number;
   bossHits: ReadonlyMap<Enemy, number>;
   bossAttackCycles: ReadonlyMap<Enemy, number>;
+  bossSupply?: BossSupply;
+  bossSupplyIndex: number;
+  nextBossSupplyAt?: number;
+  pulseCharges: number;
   hitGraceUntil: number;
   defeated: ReadonlySet<Enemy>;
   taken: ReadonlySet<PowerUp>;
@@ -49,6 +55,15 @@ export type RunEvent =
   | { kind: "boss"; name: string; remaining: number }
   | { kind: "exit-locked" }
   | { kind: "power"; power: PowerUp["kind"] }
+  | { kind: "boss-supply"; state: "spawned" | "collected"; supply: BossSupply }
+  | {
+      kind: "boss-shot";
+      name: string;
+      x: number;
+      y: number;
+      toX: number;
+      toY: number;
+    }
   | { kind: "relay"; checkpoint: Checkpoint };
 
 export function makeAttempt(level: Level, run = makeRun(level)): Attempt {
@@ -75,6 +90,8 @@ export function makeAttempt(level: Level, run = makeRun(level)): Attempt {
     overdriveUntil: 0,
     bossHits: new Map(),
     bossAttackCycles: new Map(),
+    bossSupplyIndex: 0,
+    pulseCharges: 0,
     hitGraceUntil: 0,
     defeated: new Set(),
     taken: new Set(),
@@ -99,6 +116,37 @@ export function stepRun(
   );
   const next = { ...attempt, player, time };
   const events: RunEvent[] = [];
+  const damageBoss = (enemy: Enemy, source: "stomp" | "pulse") => {
+    const name = bossName(enemy);
+    if (!name) return;
+    if (enemy.kind === "colossus" || enemy.kind === "tidekeeper")
+      next.bossAttackCycles = new Map([
+        ...next.bossAttackCycles,
+        [
+          enemy,
+          Math.floor(
+            time /
+              (enemy.kind === "tidekeeper" ? TIDEKEEPER_CYCLE : COLOSSUS_CYCLE),
+          ),
+        ],
+      ]);
+    const hits = (next.bossHits.get(enemy) ?? 0) + 1;
+    next.bossHits = new Map([...next.bossHits, [enemy, hits]]);
+    events.push({ kind: "boss", name, remaining: bossHealth(enemy) - hits });
+    if (source === "pulse") {
+      const bounds = enemyBounds(enemy, time);
+      events.push({
+        kind: "boss-shot",
+        name,
+        x: player.x + PLAYER.width / 2,
+        y: player.y + PLAYER.height / 2,
+        toX: bounds.x + bounds.w / 2,
+        toY: bounds.y + bounds.h / 2,
+      });
+    }
+    if (hits >= bossHealth(enemy))
+      next.defeated = new Set([...next.defeated, enemy]);
+  };
   const retry = () => ({
     attempt: {
       ...makeAttempt(level, respawn(attempt.run)),
@@ -111,6 +159,128 @@ export function stepRun(
   });
   if (player.y > 300) return retry();
   if (player.vy < attempt.player.vy - 150) events.push({ kind: "jump" });
+
+  const livingBosses = level.enemies.filter(
+    (enemy) => bossName(enemy) && !next.defeated.has(enemy),
+  );
+  if (livingBosses.length === 0) {
+    next.bossSupply = undefined;
+    next.nextBossSupplyAt = undefined;
+  } else {
+    const nearestBoss = livingBosses
+      .map((enemy) => {
+        const bounds = enemyBounds(enemy, time);
+        return { enemy, center: bounds.x + bounds.w / 2 };
+      })
+      .sort(
+        (first, second) =>
+          Math.abs(first.center - (player.x + PLAYER.width / 2)) -
+          Math.abs(second.center - (player.x + PLAYER.width / 2)),
+      )[0]!;
+    if (Math.abs(nearestBoss.center - (player.x + PLAYER.width / 2)) <= 340) {
+      if (next.nextBossSupplyAt === undefined)
+        next.nextBossSupplyAt = time + 2.5;
+      if (!next.bossSupply && time >= next.nextBossSupplyAt) {
+        const index = next.bossSupplyIndex;
+        const platform = level.platforms
+          .filter((item) => item.y === nearestBoss.enemy.y)
+          .sort(
+            (first, second) =>
+              Math.abs(first.x + first.w / 2 - nearestBoss.center) -
+              Math.abs(second.x + second.w / 2 - nearestBoss.center),
+          )[0];
+        if (platform) {
+          const side =
+            stableRoll(level.id, nearestBoss.enemy.kind, index, "side") < 0.5
+              ? -1
+              : 1;
+          const x = Math.max(
+            platform.x + 26,
+            Math.min(
+              platform.x + platform.w - 26,
+              nearestBoss.center + side * 92,
+            ),
+          );
+          const kind = next.guard
+            ? "pulse"
+            : stableRoll(level.id, nearestBoss.enemy.kind, index, "kind") < 0.5
+              ? "shield"
+              : "pulse";
+          next.bossSupply = {
+            kind,
+            index,
+            x,
+            y: platform.y - 12,
+            expiresAt: time + 8,
+          };
+          next.bossSupplyIndex += 1;
+          events.push({
+            kind: "boss-supply",
+            state: "spawned",
+            supply: next.bossSupply,
+          });
+        }
+        next.nextBossSupplyAt =
+          time +
+          12 +
+          stableRoll(level.id, nearestBoss.enemy.kind, index, "delay") * 5;
+      }
+    }
+  }
+  if (next.bossSupply && time >= next.bossSupply.expiresAt) {
+    next.bossSupply = undefined;
+  } else if (
+    next.bossSupply &&
+    powerTouches(player, next.bossSupply) &&
+    (next.bossSupply.kind !== "shield" || !next.guard) &&
+    (next.bossSupply.kind !== "pulse" || next.pulseCharges < 3)
+  ) {
+    const supply = next.bossSupply;
+    if (supply.kind === "shield") next.guard = true;
+    else next.pulseCharges = Math.min(3, next.pulseCharges + 2);
+    next.bossSupply = undefined;
+    events.push({ kind: "boss-supply", state: "collected", supply });
+  }
+  if (input.attackPressed && next.pulseCharges > 0) {
+    const target = livingBosses
+      .map((enemy) => {
+        const bounds = enemyBounds(enemy, time);
+        return {
+          enemy,
+          bounds,
+          centerX: bounds.x + bounds.w / 2,
+          centerY: bounds.y + bounds.h / 2,
+        };
+      })
+      .filter(
+        ({ centerX, centerY }) =>
+          Math.abs(centerX - (player.x + PLAYER.width / 2)) <= 330 &&
+          Math.abs(centerY - (player.y + PLAYER.height / 2)) <= 100,
+      )
+      .sort(
+        (first, second) =>
+          Math.abs(first.centerX - (player.x + PLAYER.width / 2)) -
+          Math.abs(second.centerX - (player.x + PLAYER.width / 2)),
+      )[0];
+    if (
+      target &&
+      !bossGuarded(target.enemy, time) &&
+      !(
+        (target.enemy.kind === "colossus" ||
+          target.enemy.kind === "tidekeeper") &&
+        next.bossAttackCycles.get(target.enemy) ===
+          Math.floor(
+            time /
+              (target.enemy.kind === "tidekeeper"
+                ? TIDEKEEPER_CYCLE
+                : COLOSSUS_CYCLE),
+          )
+      )
+    ) {
+      next.pulseCharges -= 1;
+      damageBoss(target.enemy, "pulse");
+    }
+  }
 
   for (const power of level.powerUps) {
     if (next.taken.has(power) || !powerTouches(player, power)) continue;
@@ -173,28 +343,7 @@ export function stepRun(
     if (contact === "stomp") {
       const boss = bossName(enemy);
       if (boss) {
-        if (enemy.kind === "colossus" || enemy.kind === "tidekeeper")
-          next.bossAttackCycles = new Map([
-            ...next.bossAttackCycles,
-            [
-              enemy,
-              Math.floor(
-                time /
-                  (enemy.kind === "tidekeeper"
-                    ? TIDEKEEPER_CYCLE
-                    : COLOSSUS_CYCLE),
-              ),
-            ],
-          ]);
-        const hits = (next.bossHits.get(enemy) ?? 0) + 1;
-        next.bossHits = new Map([...next.bossHits, [enemy, hits]]);
-        events.push({
-          kind: "boss",
-          name: boss,
-          remaining: bossHealth(enemy) - hits,
-        });
-        if (hits >= bossHealth(enemy))
-          next.defeated = new Set([...next.defeated, enemy]);
+        damageBoss(enemy, "stomp");
       } else {
         next.defeated = new Set([...next.defeated, enemy]);
         events.push({ kind: "stomp" });
@@ -248,4 +397,18 @@ export function stepRun(
     } else events.push({ kind: "clear" });
   }
   return { attempt: next, events };
+}
+
+function stableRoll(
+  levelId: string,
+  bossKind: string,
+  index: number,
+  salt: string,
+) {
+  let hash = 2166136261;
+  for (const character of `${levelId}:${bossKind}:${index}:${salt}`) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) / 4294967296;
 }

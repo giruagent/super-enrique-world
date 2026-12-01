@@ -1,10 +1,12 @@
 export type EffectKind =
-  "landing" | "stomp" | "stamp" | "power" | "relay" | "shield";
+  "landing" | "stomp" | "stamp" | "power" | "relay" | "shield" | "pulse";
 export type Effect = {
   kind: EffectKind;
   x: number;
   y: number;
   started: number;
+  toX?: number;
+  toY?: number;
 };
 export const EFFECT_SECONDS = 0.55;
 
@@ -27,6 +29,27 @@ export function drawEffect(
   const dust = effect.kind === "landing" || effect.kind === "stomp";
   ctx.save();
   ctx.globalAlpha = pose.opacity;
+  if (
+    effect.kind === "pulse" &&
+    effect.toX !== undefined &&
+    effect.toY !== undefined
+  ) {
+    ctx.strokeStyle = "#9bfff1";
+    ctx.lineWidth = 5 - pose.opacity * 2;
+    ctx.shadowColor = "#62e9ff";
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(effect.x, effect.y);
+    ctx.lineTo(effect.toX, effect.toY);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff3c0";
+    ctx.beginPath();
+    ctx.arc(effect.toX, effect.toY, 3 + pose.opacity * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle =
     effect.kind === "stamp" ? "#ffdb90" : dust ? "#d6bfbd" : "#a0f2e0";
   const count = dust ? 4 : 6;

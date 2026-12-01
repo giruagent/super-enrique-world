@@ -1,5 +1,9 @@
 # Glasswater milestone record · 0.11.0
 
+## Guardian supply caches · 0.11.6
+
+Guardian arenas now produce limited-time shield or pulse caches from deterministic route-and-boss seeds. Pulse shots auto-target a nearby guardian during its vulnerable phase, respect one-hit-per-cycle protection, and are usable with X on keyboard or FIRE on touch. Retry keeps guardian damage and resets loose caches and ammunition. Focused tests cover deterministic spawning, collection, input cancellation, blocked shots, and cycle limits.
+
 ## Crisp character rendering · 0.11.5
 
 - Enrique's sprite destination edges now snap to device-backed canvas pixels each frame, and Canvas uses high-quality sprite resampling where supported. This reduces movement softness without changing the supplied atlas or disabling its smooth shading.
