@@ -76,6 +76,10 @@ Use high-quality atlas resampling and snap Enrique's rendered sprite edges to th
 
 Boss encounters now produce deterministic, limited-time shield and pulse caches. Pulse shots auto-target nearby guardians, obey open-crown windows and one-hit-per-cycle rules, and work from a dedicated touch control or X key. Focused tests cover repeatable drops, collection, input tap edges, blocked shots, and boss-cycle limits.
 
+## 0.11.7 · Pulse impact animation
+
+Replace the static pulse trace with a fast electric projectile and a readable impact burst. Reduced motion keeps the shot line and hit marker static. The animation remains inside the existing bounded effect lifetime and does not change combat timing.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

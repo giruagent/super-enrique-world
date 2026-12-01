@@ -38,6 +38,8 @@ The Tidekeeper takes six stomps, with one damaging stomp per 5.4-second cycle. I
 
 Guardian fights can produce a deterministic supply cache after 2.5 seconds nearby, then every 12–17 seconds. The cache selects a relay shield or pulse charges; when Enrique already carries a shield, the next cache becomes a pulse cache. Caches settle on the arena deck and expire after eight seconds. A pulse cache grants two charges, up to three held at once. Press X or touch FIRE to automatically target a nearby guardian. Pulse shots obey the guardian's open window and one-hit-per-cycle limit; blocked shots keep their charge. Guardian hit progress survives a retry, while loose cache items and ammunition reset.
 
+The pulse weapon launches as a bright teal bolt with a quick jagged trail, then breaks into a compact crown-side spark burst on impact. Reduced motion keeps a steady, readable shot line and hit marker without the flying projectile or burst travel.
+
 ## Feedback and access
 
 Landing dust, stomp puffs, pickup rings, and shield sparks give immediate visual feedback. Enrique uses the supplied apex, hurt, and victory animations. A hit defeat fades for 0.8 seconds before retry. Falling follows the actual fall position. Defeated guardians dissolve for 1.1 seconds. Final guardian clears wait for the dissolve, and exit clears show the signal capsule launching before the summary. Pause freezes these sequences.

@@ -25,7 +25,7 @@ The loom façades, awnings, masonry, and stitched walkway treatments in `src/gam
 
 ## Guardian supply cache (0.11.6)
 
-The shield-and-pulse cache icon in `src/game/workshop-art.ts` is original Canvas artwork created for this project. It uses no external image, sound, or font asset. The pulse beam effect in `src/game/effects.ts` is also drawn from Canvas primitives.
+The shield-and-pulse cache icon in `src/game/workshop-art.ts` is original Canvas artwork created for this project. It uses no external image, sound, or font asset. The pulse projectile, electric trail, and impact sparks in `src/game/effects.ts` are also drawn from Canvas primitives. Version 0.11.7 adds their motion and reduced-motion variants without adding external assets.
 
 ## Ember Terminal and campaign map (0.6.0)
 

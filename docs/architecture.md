@@ -39,7 +39,7 @@ Node's test runner covers asset selection, route data and global IDs, sequential
 
 Route definitions are hand-authored data. Validate new geometry and encounter placements alongside the simulation tests. Canvas owns visual rendering. The DOM owns controls, status, labels, and focus. Production and campaign replay tests call the same deterministic attempt step. Only the browser adapter plays cues, updates focus, saves a clear, and draws the scene.
 
-Presentation effects are bounded by lifetime. The renderer discards expired effects, freezes effects during pause, and clears them on route transitions. The camera freezes during player defeat and final guardian dissolution. Boss health uses a native DOM meter, while timed power status occupies a separate HUD row.
+Presentation effects are bounded by lifetime. The renderer discards expired effects, freezes effects during pause, and clears them on route transitions. Pulse shots animate on their existing effect lifetime: a fast projectile path resolves to an impact burst, while reduced motion shows a static trajectory and hit marker. The camera freezes during player defeat and final guardian dissolution. Boss health uses a native DOM meter, while timed power status occupies a separate HUD row.
 
 ## Glasswater world (0.10.0–0.11.0)
 

@@ -1,5 +1,9 @@
 # Glasswater milestone record · 0.11.0
 
+## Pulse impact animation · 0.11.7
+
+Pulse fire now flies along an energized, branching trail before bursting into a short crown-side impact ring and sparks. The reduced-motion presentation preserves the shot direction and hit marker without decorative travel. Combat rules and the effect's bounded lifetime are unchanged.
+
 ## Guardian supply caches · 0.11.6
 
 Guardian arenas now produce limited-time shield or pulse caches from deterministic route-and-boss seeds. Pulse shots auto-target a nearby guardian during its vulnerable phase, respect one-hit-per-cycle protection, and are usable with X on keyboard or FIRE on touch. Retry keeps guardian damage and resets loose caches and ammunition. Focused tests cover deterministic spawning, collection, input cancellation, blocked shots, and cycle limits.
