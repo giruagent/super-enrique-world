@@ -13,6 +13,7 @@ export type Platform = {
   w: number;
   h: number;
   solid?: boolean;
+  rebound?: number;
 };
 export type Pickup = { id: string; x: number; y: number };
 export type Checkpoint = { id: string; x: number; y: number };
@@ -106,6 +107,8 @@ export function validateLevel(level: Level): string[] {
       ) ||
       platform.w <= 0 ||
       platform.h <= 0 ||
+      (platform.rebound !== undefined &&
+        (!Number.isFinite(platform.rebound) || platform.rebound <= 0)) ||
       platform.x < 0 ||
       platform.x + platform.w > level.width
     ) {
@@ -374,8 +377,16 @@ export function stepPlayer(
       next.x < platform.x + platform.w
     ) {
       next.y = platform.y - PLAYER.height;
-      next.vy = 0;
-      next.grounded = true;
+      if (platform.rebound !== undefined) {
+        next.vy = -platform.rebound;
+        next.grounded = false;
+        next.coyote = 0;
+        next.jumpBuffer = 0;
+        next.jumpHeld = false;
+      } else {
+        next.vy = 0;
+        next.grounded = true;
+      }
     }
   }
   return next;
