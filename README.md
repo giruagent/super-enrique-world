@@ -27,6 +27,7 @@ Sound starts when you start play, respects the Game sound toggle, and pauses wit
 | `npm run format:check` | Check Prettier formatting.                                    |
 | `npm run check`        | Run typecheck, lint, formatting, and tests.                   |
 | `npm run build`        | Build for `/super-enrique-world/`, the production Pages path. |
+| `npm run test:pwa`     | Run the production offline regression in Chromium and WebKit. |
 | `npm run preview`      | Serve the production build locally.                           |
 
 See [the PWA and deployment runbook](docs/pwa-deployment.md) for path-prefixed preview, offline testing, worker updates, and GitHub Pages setup.
