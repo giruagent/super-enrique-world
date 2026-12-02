@@ -51,7 +51,16 @@ export type Attempt = {
 };
 
 export type RunEvent =
-  | { kind: "jump" | "bounce" | "stomp" | "shield-hit" | "retry" | "stamp" | "clear" }
+  | {
+      kind:
+        | "jump"
+        | "bounce"
+        | "stomp"
+        | "shield-hit"
+        | "retry"
+        | "stamp"
+        | "clear";
+    }
   | { kind: "boss"; name: string; remaining: number }
   | { kind: "exit-locked" }
   | { kind: "power"; power: PowerUp["kind"] }
@@ -158,18 +167,7 @@ export function stepRun(
     events: [{ kind: "retry" }] satisfies RunEvent[],
   });
   if (player.y > 300) return retry();
-  const bounced =
-    attempt.player.vy >= 0 &&
-    player.vy < 0 &&
-    level.platforms.some(
-      (platform) =>
-        platform.rebound !== undefined &&
-        attempt.player.y + PLAYER.height <= platform.y + 3 &&
-        attempt.player.y + PLAYER.height + attempt.player.vy * Math.min(dt, 1 / 30) >= platform.y &&
-        player.x + PLAYER.width > platform.x &&
-        player.x < platform.x + platform.w,
-    );
-  if (bounced) events.push({ kind: "bounce" });
+  if (player.reboundPhase === "launch") events.push({ kind: "bounce" });
   else if (player.vy < attempt.player.vy - 150) events.push({ kind: "jump" });
 
   const livingBosses = level.enemies.filter(

@@ -286,6 +286,7 @@ export type MotionState = {
   jumpHeld: boolean;
   coyote?: number;
   jumpBuffer?: number;
+  reboundPhase?: "launch" | "ascent";
 };
 export const PLAYER = {
   width: 14,
@@ -318,7 +319,12 @@ export function stepMotion(
     if (springActive) vy -= input.jump ? 55 : 30;
     coyote = 0;
     jumpBuffer = 0;
-  } else if (state.jumpHeld && state.vy < -40 && !input.jump) {
+  } else if (
+    !state.reboundPhase &&
+    state.jumpHeld &&
+    state.vy < -40 &&
+    !input.jump
+  ) {
     vy = Math.max(vy, -95);
   }
   if (sailActive && input.jump) vy = Math.min(vy, 75);
@@ -332,6 +338,7 @@ export function stepMotion(
     jumpHeld: input.jump,
     coyote,
     jumpBuffer,
+    ...(state.reboundPhase && { reboundPhase: vy < 0 ? "ascent" : undefined }),
   };
 }
 
@@ -382,7 +389,7 @@ export function stepPlayer(
         next.grounded = false;
         next.coyote = 0;
         next.jumpBuffer = 0;
-        next.jumpHeld = false;
+        next.reboundPhase = "launch";
       } else {
         next.vy = 0;
         next.grounded = true;
