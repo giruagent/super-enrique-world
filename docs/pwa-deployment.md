@@ -12,7 +12,7 @@ To add the game from Safari, use Share → Add to Home Screen (the exact wording
 
 The Full screen control requests the standard or WebKit-prefixed Fullscreen API on `.game-column` when available. iPhone Safari does not expose element fullscreen for normal web pages ([WebKit bug 206854](https://bugs.webkit.org/show_bug.cgi?id=206854)); there the control switches that wrapper to an expanded in-page game view, leaves browser chrome visible, and hides page scrolling. The wrapper and frame suppress pinch/pan gestures and selection only over game interaction surfaces; ordinary page zoom remains available outside them. The frame fills the viewport in both dimensions and the game uses a uniform cover scale. Its logical camera view follows the canvas size: portrait preserves at least 176 logical units of horizontal view and adds sky on tall screens, while wide landscape stays anchored to the world floor. This crops world view without distorting sprites or geometry; normal play remains 480×270. A compact accessible exit/toggle sits at the top corner, and coarse-pointer touch controls overlay the bottom with safe-area spacing. Add the game to the Home Screen for an app-style display without Safari's normal browser controls. The button exposes its toggle state to assistive technology and can be exited with the button or Escape where available.
 
-After one successful online load, allow the service worker to install and activate before testing offline. The worker precaches the entire build output: HTML, hashed JS/CSS, manifest, icons, character map, and character atlas. With the worker controlling the page, reload offline under the production path and complete the route. Same-origin static assets are served from the versioned shell cache; navigation is network-first and falls back to the cached app shell when offline. Runtime requests to other origins are not cached. There is no backend. Progress relies on browser localStorage and is not synchronized between devices.
+After one successful online load, allow the service worker to install and activate before testing offline. The worker precaches the entire build output: HTML, hashed JS/CSS, manifest, icons, character map, and character atlas. With the worker controlling the page, reload offline under the production path and complete the route. Same-origin static assets are served from the versioned shell cache; navigation is network-first and falls back to the cached app shell when offline. For exact precached static URLs, the worker ignores `Vary` during cache lookup so Chromium can reuse the same build file when a page request includes `Origin` but the precache request did not. This does not apply to navigations, the cached HTML, or other URLs. Runtime requests to other origins are not cached. There is no backend. Progress relies on browser localStorage and is not synchronized between devices.
 
 ## Updates
 
@@ -34,6 +34,17 @@ npm run preview -- --host 127.0.0.1
 ```
 
 Open http://127.0.0.1:4173/super-enrique-world/. In browser devtools, verify the manifest and character requests use that prefix, the worker scope is /super-enrique-world/, the page becomes worker-controlled after activation, and no external request is needed for an offline run. For a cold offline reload, first load online, wait for navigator.serviceWorker.controller, switch the browser context offline, then reload.
+
+## Automated offline regression
+
+After `npm ci`, install the test browsers and run the production smoke test:
+
+```sh
+npx playwright install chromium webkit
+npm run test:pwa
+```
+
+The test serves the build at the Pages subpath with `Vary: Origin`, waits for worker control, stops the server, then verifies offline reload and start, pause, and resume in Chromium desktop and iPhone-emulated WebKit. Playwright is a development dependency; neither the browsers nor the test enter the deployed build. This does not replace physical-device validation.
 
 ## Version 0.9.2 verification
 
