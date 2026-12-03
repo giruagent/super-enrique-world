@@ -71,6 +71,24 @@ export const WORLDS = [
       "The Saltwarden",
     ],
   },
+  {
+    id: "jade-canopy",
+    title: "Jade Canopy",
+    routes: [
+      "rootfall-trail",
+      "fern-gully",
+      "thorn-terrace",
+      "sunken-shrine",
+      "the-strangler",
+    ],
+    titles: [
+      "Rootfall Trail",
+      "Fern Gully",
+      "Thorn Terrace",
+      "Sunken Shrine",
+      "The Strangler",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>

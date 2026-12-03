@@ -32,6 +32,8 @@ test("audit reports composition evidence without pretending to judge creativity"
           .length,
         driftDecks: level.platforms.filter((p) => p.drift !== undefined).length,
         surgeZones: level.surges?.length ?? 0,
+        mudZones: level.muds?.length ?? 0,
+        vineColumns: level.vines?.length ?? 0,
         enemyKinds: [...new Set(level.enemies.map(({ kind }) => kind))],
         powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
         checkpoints: level.checkpoints.length,

@@ -10,6 +10,11 @@ import driftwoodReplay from "./fixtures/driftwood-row-main.json" with { type: "j
 import tidepoolReplay from "./fixtures/tidepool-terrace-main.json" with { type: "json" };
 import saltglassReplay from "./fixtures/saltglass-lighthouse-main.json" with { type: "json" };
 import saltwardenReplay from "./fixtures/the-saltwarden-main.json" with { type: "json" };
+import rootfallReplay from "./fixtures/rootfall-trail-main.json" with { type: "json" };
+import fernReplay from "./fixtures/fern-gully-main.json" with { type: "json" };
+import thornReplay from "./fixtures/thorn-terrace-main.json" with { type: "json" };
+import shrineReplay from "./fixtures/sunken-shrine-main.json" with { type: "json" };
+import stranglerReplay from "./fixtures/the-strangler-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -48,6 +53,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "tidepool-terrace",
       "saltglass-lighthouse",
       "the-saltwarden",
+      "rootfall-trail",
+      "fern-gully",
+      "thorn-terrace",
+      "sunken-shrine",
+      "the-strangler",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -71,7 +81,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 20);
+  assert.equal(LEVELS.length, 25);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -151,6 +161,11 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       "tidepool-terrace": tidepoolReplay,
       "saltglass-lighthouse": saltglassReplay,
       "the-saltwarden": saltwardenReplay,
+      "rootfall-trail": rootfallReplay,
+      "fern-gully": fernReplay,
+      "thorn-terrace": thornReplay,
+      "sunken-shrine": shrineReplay,
+      "the-strangler": stranglerReplay,
     };
     const fixture = replayFixtures[level.id];
     if (fixture) {

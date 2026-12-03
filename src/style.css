@@ -973,6 +973,10 @@ h2 {
 .route-map[data-world="glasswater"] {
   background: radial-gradient(ellipse at 75% 25%, #35676c, #132e3b 72%);
 }
+.route-map[data-world="jade-canopy"] {
+  background: radial-gradient(ellipse at 75% 25%, #22412f, #101d17 72%);
+  border-color: #8fc79a66;
+}
 .route-map[data-world="sunspray-coast"] {
   background: radial-gradient(ellipse at 75% 25%, #6b5a3f, #2c2a22 72%);
   border-color: #f3d08a66;

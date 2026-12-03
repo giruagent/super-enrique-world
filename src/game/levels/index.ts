@@ -19,6 +19,11 @@ import { DRIFTWOOD_ROW } from "./driftwood-row.ts";
 import { TIDEPOOL_TERRACE } from "./tidepool-terrace.ts";
 import { SALTGLASS_LIGHTHOUSE } from "./saltglass-lighthouse.ts";
 import { THE_SALTWARDEN } from "./the-saltwarden.ts";
+import { ROOTFALL_TRAIL } from "./rootfall-trail.ts";
+import { FERN_GULLY } from "./fern-gully.ts";
+import { THORN_TERRACE } from "./thorn-terrace.ts";
+import { SUNKEN_SHRINE } from "./sunken-shrine.ts";
+import { THE_STRANGLER } from "./the-strangler.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -256,6 +261,11 @@ export const LEVELS: readonly Level[] = [
   TIDEPOOL_TERRACE,
   SALTGLASS_LIGHTHOUSE,
   THE_SALTWARDEN,
+  ROOTFALL_TRAIL,
+  FERN_GULLY,
+  THORN_TERRACE,
+  SUNKEN_SHRINE,
+  THE_STRANGLER,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

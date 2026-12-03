@@ -1,6 +1,7 @@
 import { stepTerrainPlayer } from "./terrain.ts";
 import {
   beachStompGuarded,
+  jungleStompGuarded,
   bossGuarded,
   COLOSSUS_CYCLE,
   bossHealth,
@@ -14,6 +15,8 @@ import {
   powerTouches,
   SALTWARDEN_CYCLE,
   saltwardenWaves,
+  STRANGLER_CYCLE,
+  stranglerWaves,
   SPRING_SECONDS,
   TIDEKEEPER_CYCLE,
   shellbudOpen,
@@ -139,7 +142,8 @@ export function stepRun(
       enemy.kind === "colossus" ||
       enemy.kind === "tidekeeper" ||
       enemy.kind === "moldmaster" ||
-      enemy.kind === "saltwarden"
+      enemy.kind === "saltwarden" ||
+      enemy.kind === "strangler"
     )
       next.bossAttackCycles = new Map([
         ...next.bossAttackCycles,
@@ -314,6 +318,7 @@ export function stepRun(
       ...(tidekeeperWave(enemy, time) ? [tidekeeperWave(enemy, time)!] : []),
       ...moldmasterWaves(enemy, time, bossHits),
       ...saltwardenWaves(enemy, time, bossHits),
+      ...stranglerWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -355,7 +360,8 @@ export function stepRun(
       contact === "stomp" &&
       ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
         candyStompGuarded(enemy, time) ||
-        beachStompGuarded(enemy, time))
+        beachStompGuarded(enemy, time) ||
+        jungleStompGuarded(enemy, time))
     ) {
       next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
@@ -368,7 +374,8 @@ export function stepRun(
         ((enemy.kind === "colossus" ||
           enemy.kind === "tidekeeper" ||
           enemy.kind === "moldmaster" ||
-          enemy.kind === "saltwarden") &&
+          enemy.kind === "saltwarden" ||
+          enemy.kind === "strangler") &&
           next.bossAttackCycles.get(enemy) ===
             Math.floor(time / bossCycleSeconds(enemy))))
     ) {
@@ -445,7 +452,9 @@ function bossCycleSeconds(enemy: Enemy) {
       ? MOLDMASTER_CYCLE
       : enemy.kind === "saltwarden"
         ? SALTWARDEN_CYCLE
-        : COLOSSUS_CYCLE;
+        : enemy.kind === "strangler"
+          ? STRANGLER_CYCLE
+          : COLOSSUS_CYCLE;
 }
 
 function stableRoll(

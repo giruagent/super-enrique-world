@@ -57,11 +57,19 @@ export type Surge = {
   period: number;
 };
 
+/** Ground drag zone: damped movement and a shorter jump while standing inside. */
+export type Mud = { x: number; y: number; w: number; h: number };
+
+/** Climbable column: capped fall speed, and Jump climbs instead of jumping. */
+export type Vine = { x: number; y: number; w: number; h: number };
+
 export type Level = {
   ferries?: Ferry[];
   lifts?: (Platform & { travelY: number; period: number })[];
   updrafts?: { x: number; y: number; w: number; h: number; strength: number }[];
   surges?: Surge[];
+  muds?: Mud[];
+  vines?: Vine[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -194,6 +202,28 @@ export function validateLevel(level: Level): string[] {
       surge.period < 2
     )
       errors.push("Surge geometry, strength, or period is invalid.");
+  for (const mud of level.muds ?? [])
+    if (
+      ![mud.x, mud.y, mud.w, mud.h].every(Number.isFinite) ||
+      mud.x < 0 ||
+      mud.x + mud.w > level.width ||
+      mud.y < 0 ||
+      mud.y + mud.h > 300 ||
+      mud.w < 60 ||
+      mud.h <= 0
+    )
+      errors.push("Mud geometry is invalid or narrower than 60px.");
+  for (const vine of level.vines ?? [])
+    if (
+      ![vine.x, vine.y, vine.w, vine.h].every(Number.isFinite) ||
+      vine.x < 0 ||
+      vine.x + vine.w > level.width ||
+      vine.y < 0 ||
+      vine.y + vine.h > 300 ||
+      vine.w < 44 ||
+      vine.h < 40
+    )
+      errors.push("Vine geometry is invalid or smaller than 44x40px.");
   for (const hazard of level.hazards) {
     if (
       !Number.isFinite(hazard.x) ||
