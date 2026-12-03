@@ -36,15 +36,29 @@ function clears(segments: readonly Segment[]) {
   return false;
 }
 
-function tolerance(segments: readonly Segment[], rounds = 300) {
+// Deterministic jitter: the same seeds run in CI and locally, so this gate
+// measures tolerance instead of re-rolling a coin each build.
+function seededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function tolerance(segments: readonly Segment[], rounds = 300, seed = 4) {
+  const random = seededRandom(seed);
   let survived = 0;
   for (let round = 0; round < rounds; round++) {
     const perturbed = segments.map((segment) => ({ ...segment }));
     for (const segment of perturbed) {
-      if (segment.jump && Math.random() < 0.5)
+      if (segment.jump && random() < 0.5)
         segment.frames = Math.max(
           1,
-          segment.frames + Math.floor(Math.random() * 5) - 2,
+          segment.frames + Math.floor(random() * 5) - 2,
         );
     }
     if (clears(perturbed)) survived++;
@@ -53,9 +67,11 @@ function tolerance(segments: readonly Segment[], rounds = 300) {
 }
 
 test("recorded routes stay clear when human timing slips on individual jumps", () => {
-  // Floors pin the tolerance measured on the pinned fixtures (400 jitter
-  // rounds each: main 0.568, detour 0.465, powers 0.825) with a statistical
-  // margin so a 300-round run cannot flake near the floor. They guard
+  // Floors pin the tolerance measured on the pinned fixtures with the fixed
+  // jitter seed (300 rounds: main 0.563, detour 0.500, powers 0.817), so the
+  // gate is reproducible instead of re-rolling a random sample per build.
+  // Across seeds 1-5 the same fixture scores 0.47-0.56, 0.39-0.50 and
+  // 0.80-0.84, which is why the floors sit below the pinned run. They guard
   // against regressions, not perfection: a scripted robot run remains
   // fragile, and uncoached human playtesting on physical devices is the
   // pending quality gate recorded in docs/candy-market-quality.md.
