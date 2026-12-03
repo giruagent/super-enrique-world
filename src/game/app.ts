@@ -149,9 +149,15 @@ export function startGame() {
   const worldNote = document.createElement("p");
   worldNote.className = "world-note";
   routeMap.after(worldNote);
+  const mapTitle = $("#map-title");
   function showWorld(id: string) {
     for (const node of routeMap.querySelectorAll<HTMLButtonElement>("button"))
       node.hidden = worldForRoute(node.value)?.id !== id;
+    const worldIndex = WORLDS.findIndex((world) => world.id === id);
+    const activeWorld = WORLDS[worldIndex];
+    mapTitle.textContent = activeWorld
+      ? `World ${worldIndex + 1} · ${activeWorld.title}`
+      : "Campaign map";
     for (const button of worldNav.querySelectorAll<HTMLButtonElement>("button"))
       button.setAttribute("aria-pressed", String(button.value === id));
     worldNote.textContent =
@@ -173,7 +179,11 @@ export function startGame() {
     const button = document.createElement("button");
     button.type = "button";
     button.value = world.id;
-    button.textContent = `${index + 1} · ${world.title}`;
+    // Six worlds no longer fit as text tabs on a phone: the chip carries the
+    // number and the active world's title sits in the map header.
+    button.textContent = String(index + 1);
+    button.setAttribute("aria-label", `World ${index + 1} · ${world.title}`);
+    button.title = `World ${index + 1} · ${world.title}`;
     button.addEventListener("click", () => {
       const playable = LEVELS.find(
         (route) =>

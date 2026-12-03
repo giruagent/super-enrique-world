@@ -183,11 +183,11 @@ test("every world uses the same three-row route-map path", () => {
   );
   assert.match(
     styles,
-    /\.map-node\[data-map-step="3"\]\s*\{[^}]*grid-area:\s*2\s*\/\s*2/s,
+    /\.map-node\[data-map-step="3"\]\s*\{[^}]*grid-area:\s*2\s*\/\s*1/s,
   );
   assert.match(
     styles,
-    /\.map-node\[data-map-step="4"\]\s*\{[^}]*grid-area:\s*2\s*\/\s*1/s,
+    /\.map-node\[data-map-step="4"\]\s*\{[^}]*grid-area:\s*2\s*\/\s*2/s,
   );
   assert.match(
     styles,
@@ -197,4 +197,29 @@ test("every world uses the same three-row route-map path", () => {
     styles,
     /\.route-map\[data-world="glasswater"\] \.map-node\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s,
   );
+});
+
+test("the world selector is a compact chip row, not six text tabs", () => {
+  const nav = ruleFor(".world-nav");
+  const chip = ruleFor(".world-nav button");
+
+  assert.match(nav, /display:\s*grid/);
+  assert.match(
+    nav,
+    /grid-template-columns:\s*repeat\(6,\s*minmax\(44px,\s*1fr\)\)/,
+  );
+  assert.match(chip, /min-height:\s*44px/);
+  assert.match(chip, /min-width:\s*0/);
+  assert.doesNotMatch(chip, /flex:\s*1/);
+});
+
+test("the menu can never overflow its column or scroll", () => {
+  assert.match(ruleFor("#screen-menu"), /overflow:\s*hidden/);
+  assert.match(ruleFor(".menu-panel"), /min-width:\s*0/);
+  assert.match(ruleFor(".menu-panel"), /max-width:\s*100%/);
+  assert.match(ruleFor(".title-content"), /min-width:\s*0/);
+  // The chip label is the number; app.ts moves the world title into the map header.
+  assert.match(gameApp, /button\.textContent = String\(index \+ 1\)/);
+  assert.match(gameApp, /aria-label", `World \$\{index \+ 1\}/);
+  assert.match(gameApp, /mapTitle\.textContent = activeWorld/);
 });

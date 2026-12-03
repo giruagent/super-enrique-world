@@ -138,6 +138,8 @@ body.fullscreen-active {
   background: #100c20bf;
 }
 #screen-menu {
+  overflow: hidden;
+  overscroll-behavior: none;
   background:
     linear-gradient(90deg, #151025fa 0%, #151025cb 40%, #18112724 100%),
     linear-gradient(0deg, #130f20, #130f2000 32%);
@@ -154,6 +156,8 @@ body.fullscreen-active {
   position: relative;
   isolation: isolate;
   width: min(100%, 1160px);
+  min-width: 0;
+  max-width: 100%;
   padding: clamp(4px, 4vw, 54px);
   border: 0;
   box-shadow: none;
@@ -162,6 +166,7 @@ body.fullscreen-active {
 .title-content {
   position: relative;
   width: min(100%, 415px);
+  min-width: 0;
 }
 .title-art {
   position: absolute;
@@ -233,10 +238,14 @@ h2 {
   color: var(--amber);
 }
 .map-label {
-  font-size: 0.75rem;
+  max-width: 100%;
+  font-size: 0.72rem;
   font-weight: 850;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   margin-bottom: 8px;
 }
 .route-map {
@@ -261,6 +270,7 @@ h2 {
   border-radius: 0 26px 26px 0;
 }
 .map-node {
+  min-width: 0;
   min-height: 48px;
   display: grid;
   grid-template-columns: 24px 1fr;
@@ -286,6 +296,7 @@ h2 {
 }
 .map-name {
   font-size: 0.72rem;
+  overflow-wrap: break-word;
   font-weight: 850;
   line-height: 1.15;
 }
@@ -553,11 +564,11 @@ h2 {
 }
 
 .map-node[data-map-step="3"] {
-  grid-area: 2 / 2;
+  grid-area: 2 / 1;
 }
 
 .map-node[data-map-step="4"] {
-  grid-area: 2 / 1;
+  grid-area: 2 / 2;
 }
 
 .power-chip {
@@ -666,30 +677,41 @@ h2 {
 }
 
 .world-nav {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
   gap: 6px;
   margin-bottom: 8px;
 }
 .world-nav button {
-  flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: 6px;
-  font-size: 0.72rem;
+  padding: 0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   border: 1px solid #8da6a580;
   border-radius: 12px;
   background: #1c283c;
   color: #fff2d9;
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 850;
 }
 .world-nav button[aria-pressed="true"] {
   border-color: #c6e8bc;
   background: #315a58;
+  color: #eaffef;
 }
-@media (max-width: 360px) {
-  .world-nav:has(> :nth-child(3)) button {
-    padding-inline: 3px;
+/* Six chips still fit a 320px phone; below that they stack in two rows. */
+@media (max-width: 340px) {
+  .world-nav {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+  }
+  .map-node {
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 0 4px;
+  }
+  .map-name {
+    font-size: 0.6rem;
   }
 }
 .world-note {
@@ -855,6 +877,67 @@ h2 {
   .title-content .map-label,
   .title-content .world-note {
     display: none;
+  }
+}
+
+/* Small handsets: the menu must still fit one screen without scroll. */
+@media (max-height: 620px) and (orientation: portrait) {
+  .screen {
+    padding-block-start: calc(var(--top) + 40px);
+    padding-block-end: calc(var(--bottom) + 4px);
+  }
+  h1 {
+    font-size: clamp(2.1rem, 11vw, 3rem);
+    margin-bottom: 8px;
+  }
+  .map-label {
+    margin-bottom: 4px;
+  }
+  .route-map {
+    gap: 4px 6px;
+    padding: 5px;
+  }
+  .map-node {
+    min-block-size: 44px;
+    padding-block: 2px;
+  }
+  .map-name {
+    font-size: 0.64rem;
+  }
+  .map-state {
+    font-size: 0.58rem;
+  }
+  #menu-intro,
+  .panel .key-hint {
+    display: none;
+  }
+  #start-button {
+    min-block-size: 46px;
+  }
+}
+
+@media (max-height: 340px) and (orientation: landscape) {
+  .screen {
+    padding-block-start: calc(var(--top) + 36px);
+    padding-block-end: calc(var(--bottom) + 2px);
+  }
+  .route-map {
+    gap: 3px 5px;
+    padding: 4px;
+  }
+  .map-node {
+    min-block-size: 42px;
+    padding-block: 1px;
+  }
+  .map-name {
+    font-size: 0.62rem;
+    line-height: 1.1;
+  }
+  .map-state {
+    font-size: 0.55rem;
+  }
+  #start-button {
+    min-block-size: 44px;
   }
 }
 
