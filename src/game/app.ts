@@ -76,7 +76,11 @@ type Mode = "menu" | "playing" | "paused" | "clear";
 
 export function startGame(
   draftLevel?: Level,
-  mountDraftMenu?: (routeMap: HTMLElement) => void,
+  mountDraftMenu?: (menu: {
+    routeMap: HTMLElement;
+    worldTitle: HTMLElement;
+    mapTitle: HTMLElement;
+  }) => void,
 ) {
   const isDraft = Boolean(draftLevel);
   const canvas = $("#game-canvas") as HTMLCanvasElement;
@@ -289,9 +293,11 @@ export function startGame(
   }
   if (isDraft) {
     if (mountDraftMenu) {
-      mountDraftMenu(routeMap);
-      $("#menu-title").textContent = "Candy World";
-      $("#map-title").textContent = "World 3 · Routes 11–15";
+      mountDraftMenu({
+        routeMap,
+        worldTitle: $("#menu-title"),
+        mapTitle: $("#map-title"),
+      });
     } else {
       routeMap.hidden = true;
     }
@@ -305,7 +311,7 @@ export function startGame(
       `${level.title} platform game`,
     );
     $("#menu-intro").textContent = level.intro;
-    startButton.lastChild!.textContent = " Start Candy Market";
+    startButton.lastChild!.textContent = ` Start ${level.title}`;
     $("#clear-eyebrow").textContent = level.title;
     $("#pause-summary").textContent = `${level.title} is holding the line.`;
     attempt = makeAttempt(level);

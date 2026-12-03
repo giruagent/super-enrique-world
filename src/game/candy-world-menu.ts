@@ -8,7 +8,17 @@ const routes = [
   "The Moldmaster",
 ] as const;
 
-export function mountCandyWorldMenu(routeMap: HTMLElement) {
+export function mountCandyWorldMenu({
+  routeMap,
+  worldTitle,
+  mapTitle,
+}: {
+  routeMap: HTMLElement;
+  worldTitle: HTMLElement;
+  mapTitle: HTMLElement;
+}) {
+  worldTitle.textContent = "Candy World";
+  mapTitle.textContent = "World 3 · Routes 11–15";
   const list = document.createElement("ol");
   list.className = "candy-world-routes";
   list.setAttribute("aria-label", "Candy World routes");
