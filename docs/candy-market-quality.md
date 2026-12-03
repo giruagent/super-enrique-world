@@ -29,4 +29,4 @@ Measured on the merged content (version 0.13.0):
 
 - Scripted full-run browser playback diverges from the fixed-step simulation because the app consumes real requestAnimationFrame deltas, so scripted input transitions land off the 60 Hz step grid. The deterministic CLI replays and campaign-integration browser checks stand; a scripted full-route browser clear of the recomposed Candy Market remains pending.
 - Uncoached human playtesting on physical iPhone/iPad remains the decisive gate for enjoyment, pacing and comfort; the jitter floors above do not replace it.
-- The remaining two Candy World routes and their boss are not implemented; see [Cookie Ovens quality](cookie-ovens-quality.md) and [Syrup Canals quality](syrup-canals-quality.md).
+- All five Candy World routes are now published; see the Cookie Ovens, Syrup Canals, Spun Sugar Tower, and Moldmaster quality records.

@@ -61,6 +61,16 @@ const melodies = [
     72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 77, 81, 0, 79, 77, 0, 76, 0, 81, 84, 0,
     83, 81, 0, 79, 0, 76, 72, 0, 74, 77, 0,
   ],
+  // Spun Sugar Tower: airy rising calls over a spinning waltz bass.
+  [
+    81, 0, 84, 88, 0, 86, 84, 0, 79, 0, 83, 86, 0, 88, 86, 0, 84, 0, 88, 91, 0,
+    89, 88, 0, 83, 0, 86, 84, 0, 81, 79, 0,
+  ],
+  // The Moldmaster: low copper pulses under a six-beat gelatin theme.
+  [
+    67, 0, 70, 74, 0, 72, 70, 0, 65, 0, 69, 72, 0, 74, 70, 0, 63, 0, 67, 70, 0,
+    72, 70, 0, 62, 0, 67, 70, 0, 69, 65, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -76,6 +86,8 @@ const bass = [
   [41, 50, 46, 48],
   [38, 41, 43, 38],
   [36, 40, 41, 43],
+  [41, 45, 43, 48],
+  [38, 41, 43, 36],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -197,7 +209,7 @@ export class GameAudio {
     const roots = bass[this.track] ?? bass[0]!;
     const interval =
       30 /
-      [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114][
+      [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114, 122, 94][
         this.track
       ]!;
     if (this.nextNote < now) this.nextNote = now + 0.02;

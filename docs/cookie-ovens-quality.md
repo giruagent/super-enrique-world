@@ -42,4 +42,4 @@ Measured on the implementing branch with the shared fixed-step simulation:
 
 - The deterministic CLI and scripted browser playback both clear, but real-time input mixtures and timing-jitter tolerance have not been measured for these fixtures. The three 38-pixel rack steps require full jumps; the low mandatory route is the friendlier baseline.
 - Uncoached human playtesting on physical iPhone/iPad remains the decisive gate for enjoyment, pacing, and touch comfort.
-- Candy World still has two unimplemented routes and its boss: Spun Sugar Tower and The Moldmaster.
+- Candy World now publishes all five routes; see [Spun Sugar Tower](spun-sugar-tower-quality.md) and [The Moldmaster](the-moldmaster-quality.md).

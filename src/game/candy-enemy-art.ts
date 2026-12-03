@@ -1,7 +1,10 @@
 import {
+  bossHealth,
+  bossPhase,
   candyEnemyMotion,
   candyEnemyPhase,
   enemyBounds,
+  moldmasterMotion,
   type Enemy,
 } from "./encounters.ts";
 
@@ -718,4 +721,142 @@ function drawJawbreaker(
     ctx.fillRect(1, 4, 1, 1);
     ctx.fillRect(18, 3.4, 0.9, 0.9);
   }
+}
+
+export function drawMoldmaster(
+  ctx: CanvasRenderingContext2D,
+  enemy: Enemy,
+  time: number,
+  hits = 0,
+  reducedMotion = false,
+  hitAge = Number.POSITIVE_INFINITY,
+) {
+  const phase = bossPhase(enemy, time);
+  const motion = moldmasterMotion(enemy, time);
+  const impact = Math.max(0, 1 - hitAge / 0.42);
+  const wobble = reducedMotion ? 0 : Math.sin(time * 3.2) * 1.2;
+  const compress = reducedMotion
+    ? 0
+    : phase === "warning"
+      ? 2.5
+      : phase === "recover"
+        ? 1.5
+        : 0;
+  ctx.save();
+  ctx.translate(44, 52);
+  ctx.scale(motion.direction, 1);
+  ctx.translate(-44, -52);
+
+  // Copper mold cradle and feet.
+  ctx.fillStyle = "#1d1724";
+  ctx.beginPath();
+  ctx.ellipse(44, 51, 36, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#7b4b3d";
+  ctx.fillRect(12, 40, 10, 11);
+  ctx.fillRect(66, 40, 10, 11);
+  ctx.fillStyle = "#c7865a";
+  ctx.fillRect(10, 39, 14, 4);
+  ctx.fillRect(64, 39, 14, 4);
+
+  // Gelatin dome, squashed during warning and slack after an impact.
+  const squash = compress + (reducedMotion ? 0 : impact * 3);
+  ctx.fillStyle = impact > 0.72 ? "#fff4cf" : "#8fbca4";
+  ctx.strokeStyle = "#3f6d63";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(
+    44,
+    32 + squash + wobble,
+    32,
+    19 - squash * 0.4,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#cfe0b8";
+  ctx.beginPath();
+  ctx.ellipse(40, 26 + wobble, 20, 9, -0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mold ridges and copper bands.
+  ctx.strokeStyle = "#5d8a76";
+  ctx.lineWidth = 2;
+  for (let ridge = -2; ridge <= 2; ridge++) {
+    ctx.beginPath();
+    ctx.moveTo(44 + ridge * 11, 14 + wobble);
+    ctx.quadraticCurveTo(44 + ridge * 13, 30, 44 + ridge * 10, 47 + squash);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#b9774f";
+  ctx.fillRect(12, 33 + wobble, 64, 3);
+  ctx.fillStyle = "#e0a66f";
+  ctx.fillRect(12, 33 + wobble, 64, 1);
+
+  // Crown opening exposes a bright core only during the open window.
+  const open = phase === "open";
+  ctx.fillStyle =
+    phase === "warning"
+      ? "#ffb36f"
+      : phase === "charge"
+        ? "#ff7d78"
+        : open
+          ? "#a6ffe1"
+          : "#6d7a72";
+  ctx.beginPath();
+  ctx.ellipse(44, 14 + wobble, 19, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#8d5b45";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  if (open) {
+    ctx.fillStyle = "#f4ffe0";
+    ctx.beginPath();
+    ctx.ellipse(44, 13 + wobble, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!reducedMotion) {
+      ctx.fillStyle = "#fff4b8";
+      ctx.fillRect(24, 4, 1.5, 1.5);
+      ctx.fillRect(62, 3, 1.5, 1.5);
+    }
+  } else {
+    ctx.fillStyle = "#4a6057";
+    ctx.fillRect(34, 12 + wobble, 20, 3);
+  }
+
+  // Six mold cells show remaining hits.
+  for (let cell = 0; cell < bossHealth(enemy); cell++) {
+    ctx.fillStyle = cell < bossHealth(enemy) - hits ? "#b8ffe3" : "#4b5a53";
+    ctx.fillRect(17 + cell * 9, 37, 5, 3);
+  }
+
+  // Warning posture: drip marks and a floor arrow.
+  if (phase === "warning" && !reducedMotion) {
+    ctx.fillStyle = "#ffd29a";
+    for (let drip = 0; drip < 3; drip++)
+      ctx.fillRect(18 + drip * 24, 8 + (drip % 2) * 3, 2, 5);
+  }
+  if (phase === "charge" && !reducedMotion) {
+    ctx.fillStyle = "#e8a47688";
+    for (let trail = 0; trail < 3; trail++)
+      ctx.fillRect(4 - trail * 6, 43 - trail * 3, 5, 2);
+  }
+  if (impact > 0) {
+    ctx.globalAlpha = impact;
+    ctx.strokeStyle = "#fff0b1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(
+      44,
+      16,
+      18 + (reducedMotion ? 0 : (1 - impact) * 12),
+      0,
+      Math.PI * 2,
+    );
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
 }

@@ -96,6 +96,10 @@ Ten new ordinary candy enemies are implemented as reusable engine kinds with ori
 
 Candy World's third route publishes the first group of catalog enemies: taffy pullers, caramel drips, licorice eels, marshmallow bobbers, and gumdrop sentries. Five quays and two optional upper walks carry three stamps and two lanterns through a canal lock. The mandatory route clears with no power-ups, and the all-stamp route banks all three IDs without a retry. See [Syrup Canals quality](syrup-canals-quality.md). Spun Sugar Tower and The Moldmaster remain unimplemented.
 
+## 0.17.0 · Spun Sugar Tower and The Moldmaster
+
+Candy World completes. Spun Sugar Tower publishes the remaining five catalog enemies across a vertical tower with two gummy balconies and three stamps. The Moldmaster adds a six-hit gelatin guardian with a 5-second warning/charge/open/recover cycle, an alternating floor spill, a safe arena perch, guardian supply caches, and a `completion: "guardians"` finale. Both routes have deterministic mandatory and all-stamp replays, and the full five-route Candy campaign is now playable in sequence. See [Spun Sugar Tower quality](spun-sugar-tower-quality.md) and [The Moldmaster quality](the-moldmaster-quality.md).
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

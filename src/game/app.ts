@@ -4,7 +4,11 @@ import {
   drawCandyMarket,
   drawCandySyrup,
   drawCookieOvens,
+  drawMoldmasterArena,
+  drawMoldmasterWave,
   drawOvenPit,
+  drawSpunSugarTower,
+  drawSugarGlassPit,
   drawSyrupCanals,
   drawSyrupCanalPit,
 } from "./candy-art.ts";
@@ -27,6 +31,7 @@ import {
   bossHealth,
   bossName,
   bossPhase,
+  moldmasterWave,
   tidekeeperWave,
 } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
@@ -118,7 +123,7 @@ export function startGame() {
       id === "glasswater"
         ? "2-1 Lantern Landing · World 2 · Clear each route to unlock the next. The Tidekeeper waits in the reservoir."
         : id === "candy-world"
-          ? "World 3 · Candy World · Cookie Ovens opens Syrup Canals. Two routes remain."
+          ? "World 3 · Candy World · Syrup Canals opens Spun Sugar Tower. The Moldmaster guards the finale."
           : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
@@ -1022,6 +1027,10 @@ export function startGame() {
       drawCookieOvens(context, decorCamera, viewWidth, viewHeight);
     else if (level.id === "syrup-canals")
       drawSyrupCanals(context, decorCamera, viewWidth, viewHeight);
+    else if (level.id === "spun-sugar-tower")
+      drawSpunSugarTower(context, decorCamera, viewWidth, viewHeight);
+    else if (level.id === "the-moldmaster")
+      drawMoldmasterArena(context, decorCamera, viewWidth, viewHeight);
     else if (candy)
       drawCandyMarket(context, decorCamera, viewWidth, viewHeight);
     else
@@ -1055,6 +1064,8 @@ export function startGame() {
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
       else if (level.id === "syrup-canals")
         drawSyrupCanalPit(context, gap.x, gap.w);
+      else if (level.id === "spun-sugar-tower")
+        drawSugarGlassPit(context, gap.x, gap.w);
       else if (candy) drawCandySyrup(context, gap.x, gap.w);
       else drawShaft(context, gap.x, gap.w, level.palette.hazard);
     }
@@ -1197,9 +1208,13 @@ export function startGame() {
           prefersReducedMotion.matches,
           elapsed - bossHitAt,
         );
-      const wave = tidekeeperWave(enemy, attempt.time);
-      if (wave && wave.x + wave.w > cameraX && wave.x < cameraX + viewWidth)
-        drawTidekeeperWave(context, wave);
+      const wave =
+        tidekeeperWave(enemy, attempt.time) ??
+        moldmasterWave(enemy, attempt.time);
+      if (wave && wave.x + wave.w > cameraX && wave.x < cameraX + viewWidth) {
+        if (enemy.kind === "moldmaster") drawMoldmasterWave(context, wave);
+        else drawTidekeeperWave(context, wave);
+      }
     }
     for (const effect of bossDefeats) {
       const age = elapsed - effect.started;

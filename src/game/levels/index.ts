@@ -12,6 +12,8 @@ import { DYE_STEPS } from "./dye-steps.ts";
 import { CANDY_MARKET } from "./candy-market.ts";
 import { COOKIE_OVENS } from "./cookie-ovens.ts";
 import { SYRUP_CANALS } from "./syrup-canals.ts";
+import { SPUN_SUGAR_TOWER } from "./spun-sugar-tower.ts";
+import { THE_MOLDMASTER } from "./the-moldmaster.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -242,6 +244,8 @@ export const LEVELS: readonly Level[] = [
   CANDY_MARKET,
   COOKIE_OVENS,
   SYRUP_CANALS,
+  SPUN_SUGAR_TOWER,
+  THE_MOLDMASTER,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

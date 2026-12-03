@@ -362,3 +362,196 @@ export function drawSyrupCanalPit(
   context.fillRect(x, 268, width, 1);
   context.restore();
 }
+
+export function drawMoldmasterWave(
+  context: CanvasRenderingContext2D,
+  wave: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    direction: number;
+  },
+) {
+  context.save();
+  context.translate(wave.x + wave.w / 2, wave.y + wave.h / 2);
+  context.scale(wave.direction, 1);
+  context.fillStyle = "#d68a4f";
+  context.beginPath();
+  context.moveTo(-10, 6);
+  context.quadraticCurveTo(-4, -8, 7, -4);
+  context.quadraticCurveTo(12, 0, 8, 6);
+  context.closePath();
+  context.fill();
+  context.fillStyle = "#ffe6b0";
+  context.beginPath();
+  context.ellipse(0, 1, 5, 2.4, 0, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#8a4d33";
+  context.fillRect(-4, 3, 3, 1.4);
+  context.restore();
+}
+
+/** Tall candy-floss tower: arched windows, spun filaments, wafer ribs. */
+export function drawSpunSugarTower(
+  context: CanvasRenderingContext2D,
+  camera: number,
+  width: number,
+  height: number,
+) {
+  const floor = height * 0.9;
+  const offset = camera * 0.2;
+  context.save();
+  context.fillStyle = "#2b2144";
+  context.fillRect(0, 0, width, height);
+
+  // Arched windows show a pink sky beyond the tower.
+  const windowSpacing = 236;
+  const first = Math.floor((offset - windowSpacing) / windowSpacing);
+  const last = Math.ceil((offset + width) / windowSpacing);
+  for (let index = first; index <= last; index++) {
+    const x = index * windowSpacing - offset + 44;
+    const top = height * 0.24;
+    const bottom = floor - 24;
+    context.fillStyle = "#452c61";
+    context.beginPath();
+    context.moveTo(x - 8, bottom);
+    context.lineTo(x - 8, top + 20);
+    context.quadraticCurveTo(x + 24, top - 18, x + 56, top + 20);
+    context.lineTo(x + 56, bottom);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#e9a6bc55";
+    context.beginPath();
+    context.moveTo(x + 1, bottom - 4);
+    context.lineTo(x + 1, top + 24);
+    context.quadraticCurveTo(x + 24, top + 2, x + 47, top + 24);
+    context.lineTo(x + 47, bottom - 4);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "#f7d6b066";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x + 24, top + 8);
+    context.lineTo(x + 24, bottom);
+    context.moveTo(x + 1, top + 52);
+    context.lineTo(x + 47, top + 52);
+    context.stroke();
+  }
+
+  // Spun-sugar filaments and wafer ribs.
+  const threadOffset = camera * 0.32;
+  for (let index = 0; index < width / 120 + 2; index++) {
+    const x = index * 120 - (threadOffset % 120);
+    context.strokeStyle = index % 2 === 0 ? "#f3bad055" : "#d99bc055";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.bezierCurveTo(x + 30, 70, x - 20, 130, x + 18, 210);
+    context.stroke();
+    context.fillStyle = "#5d3b66";
+    context.fillRect(x + 44, 44 + (index % 3) * 18, 30, 3);
+  }
+
+  // Wafer support beams recede behind the playable ledges.
+  context.fillStyle = "#4d3259";
+  for (let beam = 0; beam < width / 180 + 2; beam++) {
+    const x = beam * 180 - ((camera * 0.26) % 180);
+    context.fillRect(x, floor - 90, 8, 90);
+    context.fillStyle = "#8a5c63";
+    context.fillRect(x, floor - 92, 48, 4);
+    context.fillStyle = "#4d3259";
+  }
+  context.restore();
+}
+
+/** Mold press chamber: vats, conveyor, and a great circular mold frame. */
+export function drawMoldmasterArena(
+  context: CanvasRenderingContext2D,
+  camera: number,
+  width: number,
+  height: number,
+) {
+  const floor = height * 0.92;
+  const offset = camera * 0.18;
+  context.save();
+  context.fillStyle = "#1e2f31";
+  context.fillRect(0, 0, width, height);
+
+  // Great mold ring behind the arena.
+  const ringX = width * 0.62 - camera * 0.08;
+  const ringY = height * 0.4;
+  context.strokeStyle = "#4f6a5e88";
+  context.lineWidth = 10;
+  context.beginPath();
+  context.arc(ringX, ringY, Math.min(width, height) * 0.3, 0, Math.PI * 2);
+  context.stroke();
+  context.strokeStyle = "#c08c5c55";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.arc(ringX, ringY, Math.min(width, height) * 0.3 - 8, 0, Math.PI * 2);
+  context.stroke();
+
+  // Press columns and vats on stone footings.
+  const spacing = 250;
+  const first = Math.floor((offset - spacing) / spacing);
+  const last = Math.ceil((offset + width) / spacing);
+  for (let index = first; index <= last; index++) {
+    const x = index * spacing - offset;
+    context.fillStyle = "#33443f";
+    context.fillRect(x + 26, height * 0.3, 26, floor - height * 0.3);
+    context.fillStyle = "#b38958";
+    context.fillRect(x + 22, height * 0.3, 34, 6);
+    context.fillStyle = "#42564c";
+    context.fillRect(x + 8, height * 0.5, 62, 54);
+    context.fillStyle = "#6f8b63";
+    context.fillRect(x + 14, height * 0.52, 50, 4);
+    context.fillStyle = "#a7c17c55";
+    context.fillRect(x + 18, height * 0.56, 42, 30);
+  }
+
+  // Conveyor belt and hanging molds.
+  context.fillStyle = "#2a3734";
+  context.fillRect(0, floor - 34, width, 10);
+  context.fillStyle = "#8a6a4c";
+  context.fillRect(0, floor - 32, width, 2);
+  for (let roller = 0; roller < width / 34 + 1; roller++)
+    context.fillRect(roller * 34 - ((camera * 0.2) % 34), floor - 26, 4, 2);
+  context.strokeStyle = "#5f5140";
+  context.lineWidth = 1;
+  for (let hook = 0; hook < width / 90 + 1; hook++) {
+    const x = hook * 90 - ((camera * 0.12) % 90);
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, 34);
+    context.stroke();
+    context.fillStyle = "#456358";
+    context.fillRect(x - 7, 34, 14, 10);
+  }
+  context.restore();
+}
+
+/** Translucent sugar-glass shards below a tower gap. */
+export function drawSugarGlassPit(
+  context: CanvasRenderingContext2D,
+  x: number,
+  width: number,
+) {
+  context.save();
+  context.fillStyle = "#2b1830";
+  context.fillRect(x, 250, width, 60);
+  context.fillStyle = "#d68aa0";
+  context.fillRect(x, 250, width, 3);
+  context.fillStyle = "#f3b7c788";
+  for (let shard = 5; shard + 8 < width; shard += 14) {
+    context.beginPath();
+    context.moveTo(x + shard, 262);
+    context.lineTo(x + shard + 4, 252 + (shard % 5));
+    context.lineTo(x + shard + 8, 264);
+    context.closePath();
+    context.fill();
+  }
+  context.fillStyle = "#522c43";
+  context.fillRect(x, 272, width, 38);
+  context.restore();
+}

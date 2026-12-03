@@ -1,6 +1,6 @@
 # Candy enemy catalog
 
-Status: ten new ordinary candy enemies are implemented as reusable engine kinds with original procedural art, deterministic animation cycles, stomp rules, validation support, and focused tests. The first five are published in Syrup Canals; the remaining five await Spun Sugar Tower. The Moldmaster and its minions remain unimplemented.
+Status: all ten new ordinary candy enemies are implemented as reusable engine kinds with original procedural art, deterministic animation cycles, stomp rules, validation support, and focused tests. The first five are published in Syrup Canals and the remaining five in Spun Sugar Tower. The Moldmaster boss is published; its optional minions remain unimplemented.
 
 ## Design rules
 
@@ -73,7 +73,7 @@ Do not combine a guarded enemy with a moving platform during its first appearanc
 
 ## Open gates
 
-- Syrup Canals placements and replays are recorded in [its quality record](syrup-canals-quality.md). Spun Sugar Tower still needs placements, teaching sequences, and replays for lollipop sentry, cotton drifter, wafer glider, meringue puffer, and jawbreaker skipper.
+- Syrup Canals placements and replays are recorded in [its quality record](syrup-canals-quality.md). Spun Sugar Tower placements and replays are recorded in [its quality record](spun-sugar-tower-quality.md).
 - Physical iPhone/iPad readability and frame pacing remain release gates.
 - Uncoached players have not yet judged whether the new silhouettes are distinguishable in motion.
-- Boss minions and the Moldmaster encounter remain unimplemented.
+- The Moldmaster encounter is published; Moldling, Royal Jelly, Chocolate Whisk, and Sugar Glass Knight minions remain unimplemented.

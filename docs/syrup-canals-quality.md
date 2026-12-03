@@ -46,4 +46,4 @@ No enemy overlaps the spawn, lantern landings, or the exit deck. Grounded kinds 
 - The main route includes a deliberate 60-frame wait for the eel. Human players may find the gap timing too tight or the wait too passive; uncoached playtesting is required.
 - Timing-jitter tolerance has not been measured for these fixtures.
 - Physical iPhone/iPad readability and frame pacing remain release gates.
-- Candy World still has two unimplemented routes and the Moldmaster boss: Spun Sugar Tower and The Moldmaster.
+- Candy World's remaining routes are now published: see [Spun Sugar Tower](spun-sugar-tower-quality.md) and [The Moldmaster](the-moldmaster-quality.md).

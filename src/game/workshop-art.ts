@@ -1,5 +1,5 @@
 import { drawGardenEnemy } from "./glasswater-art.ts";
-import { drawCandyEnemy } from "./candy-enemy-art.ts";
+import { drawCandyEnemy, drawMoldmaster } from "./candy-enemy-art.ts";
 import {
   colossusMotion,
   bossGuarded,
@@ -116,6 +116,11 @@ export function drawEnemy(
   ctx.translate(Math.round(x), Math.round(y));
   if (bossName(enemy)) {
     const guarded = bossGuarded(enemy, time);
+    if (enemy.kind === "moldmaster") {
+      drawMoldmaster(ctx, enemy, time, hits, reducedMotion, hitAge);
+      ctx.restore();
+      return;
+    }
     if (enemy.kind === "colossus") {
       const phase = bossPhase(enemy, time);
       const motion = colossusMotion(time);

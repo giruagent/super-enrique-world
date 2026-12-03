@@ -27,6 +27,7 @@ export const ENEMY_KINDS = [
   "furnace",
   "sentinel",
   "colossus",
+  "moldmaster",
 ] as const;
 export const POWER_KINDS = ["guard", "spring", "sail", "overdrive"] as const;
 
@@ -56,23 +57,30 @@ export const BOSS_NAMES = {
   sentinel: "Night Sentinel",
   colossus: "Storm Colossus",
   tidekeeper: "The Tidekeeper",
+  moldmaster: "The Moldmaster",
 } as const;
 
 export function bossName(enemy: Enemy) {
   return enemy.kind === "furnace" ||
     enemy.kind === "sentinel" ||
     enemy.kind === "colossus" ||
-    enemy.kind === "tidekeeper"
+    enemy.kind === "tidekeeper" ||
+    enemy.kind === "moldmaster"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
 
 export function bossHealth(enemy: Enemy) {
-  return enemy.kind === "colossus" || enemy.kind === "tidekeeper" ? 6 : 3;
+  return enemy.kind === "colossus" ||
+    enemy.kind === "tidekeeper" ||
+    enemy.kind === "moldmaster"
+    ? 6
+    : 3;
 }
 
 export const COLOSSUS_CYCLE = 3.5;
 export const TIDEKEEPER_CYCLE = 5.4;
+export const MOLDMASTER_CYCLE = 5;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -83,6 +91,16 @@ export function colossusMotion(time: number) {
 }
 
 export function bossPhase(enemy: Enemy, time: number) {
+  if (enemy.kind === "moldmaster") {
+    const phase = time % MOLDMASTER_CYCLE;
+    return phase < 1
+      ? "warning"
+      : phase < 2.1
+        ? "charge"
+        : phase < 4
+          ? "open"
+          : "recover";
+  }
   if (enemy.kind === "tidekeeper") {
     const phase = time % TIDEKEEPER_CYCLE;
     return phase < 1.15
@@ -126,9 +144,48 @@ export function tidekeeperMotion(enemy: Enemy, time: number) {
   };
 }
 
+export function moldmasterMotion(enemy: Enemy, time: number) {
+  const cycle = Math.floor(time / MOLDMASTER_CYCLE);
+  const phase = time - cycle * MOLDMASTER_CYCLE;
+  const direction = cycle % 2 === 0 ? 1 : -1;
+  const travel =
+    phase < 1
+      ? 0
+      : phase < 2.1
+        ? (phase - 1) / 1.1
+        : phase < 4
+          ? 1
+          : 1 - (phase - 4) / (MOLDMASTER_CYCLE - 4);
+  const progress = Math.max(0, Math.min(1, travel));
+  const eased = progress * progress * (3 - 2 * progress);
+  return {
+    x: enemy.x + direction * enemy.range * eased,
+    direction,
+    cycle,
+    phase,
+  };
+}
+
+export function moldmasterWave(enemy: Enemy, time: number) {
+  if (enemy.kind !== "moldmaster") return undefined;
+  const { cycle, phase, direction, x } = moldmasterMotion(enemy, time);
+  if (phase < 1 || phase >= 2.1) return undefined;
+  const travel = (phase - 1) * 340;
+  return {
+    x: x + direction * (46 + travel) - 9,
+    y: enemy.y - 18,
+    w: 20,
+    h: 12,
+    direction,
+    cycle,
+  };
+}
+
 export function bossGuarded(enemy: Enemy, time: number) {
   return (
-    (enemy.kind === "colossus" || enemy.kind === "tidekeeper") &&
+    (enemy.kind === "colossus" ||
+      enemy.kind === "tidekeeper" ||
+      enemy.kind === "moldmaster") &&
     bossPhase(enemy, time) !== "open"
   );
 }
@@ -405,7 +462,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
   const w =
     enemy.kind === "colossus"
       ? 76
-      : enemy.kind === "tidekeeper"
+      : enemy.kind === "tidekeeper" || enemy.kind === "moldmaster"
         ? 88
         : boss
           ? 36
@@ -413,7 +470,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
   const h =
     enemy.kind === "colossus"
       ? 46
-      : enemy.kind === "tidekeeper"
+      : enemy.kind === "tidekeeper" || enemy.kind === "moldmaster"
         ? 52
         : boss
           ? 26
@@ -440,14 +497,16 @@ export function enemyBounds(enemy: Enemy, time: number) {
               Math.sin(((shellPhase - 1.9) / 1.5) * Math.PI) * enemy.range
           : enemy.kind === "tidekeeper"
             ? tidekeeperMotion(enemy, time).x - w / 2
-            : candyMotion
-              ? enemy.x + candyMotion.offset - w / 2
-              : enemy.x +
-                (enemy.kind === "reedling" || enemy.kind === "moth"
-                  ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
-                  : Math.sin(phase)) *
-                  enemy.range -
-                w / 2,
+            : enemy.kind === "moldmaster"
+              ? moldmasterMotion(enemy, time).x - w / 2
+              : candyMotion
+                ? enemy.x + candyMotion.offset - w / 2
+                : enemy.x +
+                  (enemy.kind === "reedling" || enemy.kind === "moth"
+                    ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
+                    : Math.sin(phase)) *
+                    enemy.range -
+                  w / 2,
     y: enemy.y - h - lift,
     w,
     h,

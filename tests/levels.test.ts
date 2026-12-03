@@ -3,6 +3,8 @@ import { test } from "node:test";
 import candyMainReplay from "./fixtures/candy-market-main.json" with { type: "json" };
 import cookieMainReplay from "./fixtures/cookie-ovens-main.json" with { type: "json" };
 import syrupMainReplay from "./fixtures/syrup-canals-main.json" with { type: "json" };
+import spunMainReplay from "./fixtures/spun-sugar-tower-main.json" with { type: "json" };
+import moldmasterReplay from "./fixtures/the-moldmaster-replay.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -34,6 +36,8 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "candy-market",
       "cookie-ovens",
       "syrup-canals",
+      "spun-sugar-tower",
+      "the-moldmaster",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -57,7 +61,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 13);
+  assert.equal(LEVELS.length, 15);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -95,10 +99,35 @@ test("every route has a deterministic no-stamp path to its exit", () => {
   const jumpRight = { left: false, right: true, jump: true };
 
   for (const level of LEVELS) {
+    if (level.id === "the-moldmaster") {
+      let attempt = makeAttempt(level);
+      let cleared = false;
+      for (const segment of moldmasterReplay) {
+        for (let frame = 0; frame < segment.frames && !cleared; frame++) {
+          const result = stepRun(
+            attempt,
+            level,
+            {
+              left: segment.left ?? false,
+              right: segment.right ?? false,
+              jump: segment.jump ?? false,
+            },
+            1 / 60,
+          );
+          attempt = result.attempt;
+          cleared = result.events.some((event) => event.kind === "clear");
+        }
+      }
+      assert.ok(cleared, `${level.id}: defeats the guardian in simulation`);
+      assert.equal(attempt.run.deaths, 0);
+      assert.deepEqual([...attempt.bossHits.values()], [6]);
+      continue;
+    }
     if (
       level.id === "candy-market" ||
       level.id === "cookie-ovens" ||
-      level.id === "syrup-canals"
+      level.id === "syrup-canals" ||
+      level.id === "spun-sugar-tower"
     ) {
       // These routes combine gummies, short decks, and candy patrols rather
       // than tall terraces. Verify their actual exits through simulation.
@@ -107,7 +136,9 @@ test("every route has a deterministic no-stamp path to its exit", () => {
           ? candyMainReplay
           : level.id === "cookie-ovens"
             ? cookieMainReplay
-            : syrupMainReplay;
+            : level.id === "syrup-canals"
+              ? syrupMainReplay
+              : spunMainReplay;
       let attempt = makeAttempt(level);
       let cleared = false;
       for (const segment of fixture) {

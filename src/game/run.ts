@@ -5,6 +5,8 @@ import {
   bossHealth,
   bossName,
   candyStompGuarded,
+  moldmasterWave,
+  MOLDMASTER_CYCLE,
   enemyBounds,
   enemyContact,
   powerTouches,
@@ -129,16 +131,14 @@ export function stepRun(
   const damageBoss = (enemy: Enemy, source: "stomp" | "pulse") => {
     const name = bossName(enemy);
     if (!name) return;
-    if (enemy.kind === "colossus" || enemy.kind === "tidekeeper")
+    if (
+      enemy.kind === "colossus" ||
+      enemy.kind === "tidekeeper" ||
+      enemy.kind === "moldmaster"
+    )
       next.bossAttackCycles = new Map([
         ...next.bossAttackCycles,
-        [
-          enemy,
-          Math.floor(
-            time /
-              (enemy.kind === "tidekeeper" ? TIDEKEEPER_CYCLE : COLOSSUS_CYCLE),
-          ),
-        ],
+        [enemy, Math.floor(time / bossCycleSeconds(enemy))],
       ]);
     const hits = (next.bossHits.get(enemy) ?? 0) + 1;
     next.bossHits = new Map([...next.bossHits, [enemy, hits]]);
@@ -278,14 +278,10 @@ export function stepRun(
       !bossGuarded(target.enemy, time) &&
       !(
         (target.enemy.kind === "colossus" ||
-          target.enemy.kind === "tidekeeper") &&
+          target.enemy.kind === "tidekeeper" ||
+          target.enemy.kind === "moldmaster") &&
         next.bossAttackCycles.get(target.enemy) ===
-          Math.floor(
-            time /
-              (target.enemy.kind === "tidekeeper"
-                ? TIDEKEEPER_CYCLE
-                : COLOSSUS_CYCLE),
-          )
+          Math.floor(time / bossCycleSeconds(target.enemy))
       )
     ) {
       next.pulseCharges -= 1;
@@ -304,7 +300,7 @@ export function stepRun(
   }
   for (const enemy of level.enemies) {
     if (next.defeated.has(enemy)) continue;
-    const wave = tidekeeperWave(enemy, time);
+    const wave = tidekeeperWave(enemy, time) ?? moldmasterWave(enemy, time);
     if (
       wave &&
       player.x < wave.x + wave.w &&
@@ -338,14 +334,11 @@ export function stepRun(
     if (
       contact === "stomp" &&
       (bossGuarded(enemy, time) ||
-        ((enemy.kind === "colossus" || enemy.kind === "tidekeeper") &&
+        ((enemy.kind === "colossus" ||
+          enemy.kind === "tidekeeper" ||
+          enemy.kind === "moldmaster") &&
           next.bossAttackCycles.get(enemy) ===
-            Math.floor(
-              time /
-                (enemy.kind === "tidekeeper"
-                  ? TIDEKEEPER_CYCLE
-                  : COLOSSUS_CYCLE),
-            )))
+            Math.floor(time / bossCycleSeconds(enemy))))
     ) {
       next.player = stompBounce(player, enemy, time);
       next.hitGraceUntil = time + 0.3;
@@ -408,6 +401,14 @@ export function stepRun(
     } else events.push({ kind: "clear" });
   }
   return { attempt: next, events };
+}
+
+function bossCycleSeconds(enemy: Enemy) {
+  return enemy.kind === "tidekeeper"
+    ? TIDEKEEPER_CYCLE
+    : enemy.kind === "moldmaster"
+      ? MOLDMASTER_CYCLE
+      : COLOSSUS_CYCLE;
 }
 
 function stableRoll(

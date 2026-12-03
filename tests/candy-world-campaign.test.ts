@@ -24,7 +24,7 @@ const routeIds = [
   "the-moldmaster",
 ];
 
-test("Candy World keeps five stable slots with three published routes", () => {
+test("Candy World keeps five stable slots with all five routes published", () => {
   const candy = WORLDS.find((world) => world.id === "candy-world");
   assert.ok(candy);
   assert.deepEqual(candy.routes, routeIds);
@@ -33,9 +33,15 @@ test("Candy World keeps five stable slots with three published routes", () => {
     LEVELS.filter((level) =>
       (candy.routes as readonly string[]).includes(level.id),
     ).map(({ id }) => id),
-    ["candy-market", "cookie-ovens", "syrup-canals"],
+    [
+      "candy-market",
+      "cookie-ovens",
+      "syrup-canals",
+      "spun-sugar-tower",
+      "the-moldmaster",
+    ],
   );
-  assert.equal(LEVELS.at(-1)?.id, "syrup-canals");
+  assert.equal(LEVELS.at(-1)?.id, "the-moldmaster");
   for (const id of routeIds) assert.equal(worldForRoute(id)?.id, "candy-world");
 });
 
@@ -46,6 +52,10 @@ test("Candy Market, Cookie Ovens, and Syrup Canals follow The Tidekeeper", () =>
   assert.equal(getUnlockPrerequisite("cookie-ovens")?.id, "candy-market");
   assert.equal(getNextLevel("cookie-ovens")?.id, "syrup-canals");
   assert.equal(getUnlockPrerequisite("syrup-canals")?.id, "cookie-ovens");
+  assert.equal(getNextLevel("syrup-canals")?.id, "spun-sugar-tower");
+  assert.equal(getUnlockPrerequisite("spun-sugar-tower")?.id, "syrup-canals");
+  assert.equal(getNextLevel("spun-sugar-tower")?.id, "the-moldmaster");
+  assert.equal(getUnlockPrerequisite("the-moldmaster")?.id, "spun-sugar-tower");
   assert.equal(isLevelUnlocked("candy-market", []), false);
   assert.equal(isLevelUnlocked("candy-market", ["the-tidekeeper"]), true);
   assert.equal(isLevelUnlocked("candy-market", ["storm-crown"]), false);
@@ -66,6 +76,24 @@ test("Candy Market, Cookie Ovens, and Syrup Canals follow The Tidekeeper", () =>
     ]),
     true,
   );
+  assert.equal(
+    isLevelUnlocked("spun-sugar-tower", [
+      "the-tidekeeper",
+      "candy-market",
+      "cookie-ovens",
+      "syrup-canals",
+    ]),
+    true,
+  );
+  assert.equal(
+    isLevelUnlocked("the-moldmaster", [
+      "the-tidekeeper",
+      "candy-market",
+      "cookie-ovens",
+      "syrup-canals",
+    ]),
+    false,
+  );
 });
 
 test("normal app startup uses the shared campaign map without draft or alternate menu code", async () => {
@@ -81,7 +109,10 @@ test("normal app startup uses the shared campaign map without draft or alternate
   assert.doesNotMatch(app, /isDraft|draftLevel|mountDraftMenu|Draft progress/);
   assert.match(app, /className = "map-node"/);
   assert.match(app, /button\.dataset\.mapStep = String\(mapStep\)/);
-  assert.match(app, /World 3 · Candy World · Cookie Ovens opens Syrup Canals/);
+  assert.match(
+    app,
+    /World 3 · Candy World · Syrup Canals opens Spun Sugar Tower/,
+  );
   assert.match(
     app,
     /World 1 · Five routes\. Storm Crown guards the crossing to Glasswater\./,
