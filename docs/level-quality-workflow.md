@@ -4,6 +4,8 @@ Start with a player decision, not a target width or platform count. Use this wor
 
 ## 1. Establish the baseline
 
+Run `npm run level -- audit <route-id-or-json>` to record platform count, landing elevations, longest fixed deck, rebound pads, enemy and power-up kinds. This read-only report validates its input but does not grade creativity or claim that more platforms are always better. Compare these metrics alongside the section scorecard.
+
 Play the current route on a narrow viewport. Record where the player can hold one direction, where a landing is hidden, and where a reward does not change a decision. Record the existing mandatory and all-stamp replays before changing geometry. A longer replay is not proof of better play.
 
 ## 2. Write the section scorecard before coordinates
