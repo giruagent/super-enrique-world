@@ -84,6 +84,10 @@ Replace the static pulse trace with a fast electric projectile and a readable im
 
 Candy World's second route replaces the market street with a two-tier oven gallery. Four gummy launches lead into a low oven floor punctuated by short gaps; three stepped cooling racks hold the optional stamps, overdrive, and spring. Licorice rollers patrol below the racks, while isolated sugar hoppers guard the late floor. The route adds an original brick-and-ember background, matching hazard pit, and a local oven-bell score. Mandatory and all-stamp replays clear with zero retries. See [Cookie Ovens quality](cookie-ovens-quality.md); the remaining three routes and boss are still unimplemented.
 
+## 0.14.1 · Enemy art quality
+
+Reworked every ordinary enemy in the Workshop, Glasswater, and Candy districts with distinct silhouettes, darker rims, directional facing, and readable warning or movement postures. The licorice roller now shows a coiled wheel with cream and red bands, the sugar hopper a faceted crystal, the reedling a leaf mantle and satchel, and the workshop machines visible keys, rotors, coils, and lenses. Reduced motion preserves phase cues while freezing decoration. See [Enemy art quality](enemy-art-quality.md); collision bodies, replays, and boss art are unchanged.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

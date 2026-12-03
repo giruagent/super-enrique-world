@@ -110,7 +110,6 @@ export function drawEnemy(
     return;
   }
   const { x, y, w, h } = enemyBounds(enemy, time);
-  const drone = enemy.kind === "drone";
   const step = Math.floor(time * 12) % 2;
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
@@ -227,43 +226,257 @@ export function drawEnemy(
     ctx.restore();
     return;
   }
-  ctx.fillStyle = "#171937";
-  ctx.fillRect(1, 4, w - 2, h - 4);
-  ctx.fillStyle = drone
-    ? "#a288e9"
-    : enemy.kind === "skitter"
-      ? "#69d2b4"
-      : enemy.kind === "hopper"
-        ? "#ee9ac6"
-        : "#f3875c";
-  ctx.fillRect(0, 5, w, 6);
-  ctx.fillRect(3, 2, w - 6, 8);
-  ctx.fillStyle = drone ? "#e0c8ff" : "#ffd08b";
-  ctx.fillRect(4, 2, w - 8, 2);
-  ctx.fillStyle = "#242039";
-  ctx.fillRect(6, 6, 8, 4);
-  ctx.fillStyle = "#fff3bf";
-  ctx.fillRect(7, 6, 2, 2);
-  ctx.fillRect(12, 6, 2, 2);
-  if (enemy.kind === "hopper") {
-    ctx.fillStyle = "#ffd9ed";
-    ctx.fillRect(3, 0, 3, 5);
-    ctx.fillRect(14, 0, 3, 5);
-    ctx.fillRect(2, 12, 16, 2);
-  } else if (enemy.kind === "skitter") {
-    ctx.fillStyle = "#b9ffee";
-    for (let leg = 0; leg < 4; leg++)
-      ctx.fillRect(1 + leg * 5, 11, 2, 2 + ((leg + step) % 2));
-  } else if (drone) {
-    ctx.fillStyle = "#aaf8f2";
-    ctx.fillRect(2 + step, 0, 16 - step * 2, 1);
-    ctx.fillRect(7, 12, 6, 1 + step);
+  drawWorkshopEnemy(ctx, enemy, time, reducedMotion, step);
+  ctx.restore();
+}
+
+function drawWorkshopEnemy(
+  ctx: CanvasRenderingContext2D,
+  enemy: Enemy,
+  time: number,
+  reducedMotion: boolean,
+  step: number,
+) {
+  const direction =
+    enemyBounds(enemy, time + 1 / 30).x - enemyBounds(enemy, time).x;
+  const facing = direction < -0.2 ? -1 : 1;
+  ctx.save();
+  if (facing < 0) {
+    ctx.translate(20, 0);
+    ctx.scale(-1, 1);
+  }
+  if (enemy.kind === "drone") {
+    drawDrone(ctx, time, reducedMotion);
   } else {
-    ctx.fillStyle = "#eab279";
-    ctx.fillRect(2 + step, 12, 5, 2);
-    ctx.fillRect(13 - step, 12, 5, 2);
+    // Grounded workshop machines share a copper frame but keep distinct
+    // silhouettes: a winding beetle, a spring flea, and a coil hopper.
+    ctx.fillStyle = "#160f2466";
+    ctx.beginPath();
+    ctx.ellipse(10, 13.2, 8, 1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (enemy.kind === "winder") drawWinder(ctx, time, step);
+    else if (enemy.kind === "skitter") drawSkitter(ctx, step);
+    else drawHopper(ctx, time, step, reducedMotion);
   }
   ctx.restore();
+}
+
+function drawWinder(ctx: CanvasRenderingContext2D, time: number, step: number) {
+  // Three soft legs keep the silhouette grounded.
+  ctx.fillStyle = "#3a2b38";
+  for (let leg = 0; leg < 3; leg++) {
+    const lift = (leg + step) % 2;
+    ctx.fillRect(4.2 + leg * 5.2, 11, 1.4, 1.8 + lift * 0.7);
+  }
+  // Wind-up key on the back.
+  ctx.strokeStyle = "#f0c27a";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(3.4, 4.2);
+  ctx.lineTo(1.8, 4.2);
+  ctx.ellipse(1.9, 3.4, 1.7, 1.3, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Copper shell with a dark rim for separation from the skyline.
+  ctx.fillStyle = "#b96f42";
+  ctx.strokeStyle = "#6b3a2a";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.ellipse(10, 8, 7.6, 4.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#f0b56f";
+  ctx.beginPath();
+  ctx.ellipse(9.5, 6.6, 6.2, 2.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#7b4536";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(5, 10.5);
+  ctx.lineTo(15, 10.5);
+  ctx.stroke();
+  ctx.fillStyle = "#61372f";
+  for (let rivet = 0; rivet < 3; rivet++)
+    ctx.fillRect(5.5 + rivet * 3.2, 8.6, 1, 1);
+  // Head, antenna, and a bright eye.
+  ctx.fillStyle = "#e08b4f";
+  ctx.strokeStyle = "#6b3a2a";
+  ctx.beginPath();
+  ctx.ellipse(16.6, 8, 2.9, 2.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#f6d18a";
+  ctx.beginPath();
+  ctx.moveTo(17.4, 5.4);
+  ctx.lineTo(18.6, 3.8);
+  ctx.stroke();
+  ctx.fillStyle = "#fff2bf";
+  ctx.beginPath();
+  ctx.ellipse(17.4, 7.6, 1.3, 1.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#2b1a24";
+  ctx.fillRect(17.7, 7.2, 0.9, 1.1);
+  // Turning key cap.
+  ctx.fillStyle = "#f7d78f";
+  ctx.fillRect(1.4, 2.4, 0.8, 0.8);
+  if (Math.floor(time * 6) % 2 === 0) ctx.fillRect(10.6, 4.2, 1, 1);
+}
+
+function drawDrone(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  reducedMotion: boolean,
+) {
+  const rotor = reducedMotion ? 0 : Math.floor(time * 18) % 2;
+  // Rotor mast and spinning blade.
+  ctx.fillStyle = "#6f5c86";
+  ctx.fillRect(9.3, 1, 1.4, 3);
+  ctx.fillStyle = "#e8d3ff";
+  ctx.fillRect(2 + rotor, 0.2, 16 - rotor * 2, 0.9);
+  ctx.fillStyle = "#a98fe0";
+  ctx.fillRect(1.4 + rotor, 1.1, 3, 0.6);
+  ctx.fillRect(15.6 - rotor, 1.1, 3, 0.6);
+  // Enamel bell body.
+  ctx.fillStyle = "#5d4a78";
+  ctx.strokeStyle = "#c9b6ff";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(10, 7, 6.4, 4.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#a98fe0";
+  ctx.beginPath();
+  ctx.ellipse(10, 5.6, 5.2, 2.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#3b2d52";
+  ctx.beginPath();
+  ctx.ellipse(10, 10.2, 6.6, 1.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Single latch lens and hanging claw.
+  ctx.fillStyle = "#1c1726";
+  ctx.beginPath();
+  ctx.ellipse(10, 7.2, 2.7, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#9df6e4";
+  ctx.beginPath();
+  ctx.ellipse(10, 7.2, 1.5, 1.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#e7fff9";
+  ctx.fillRect(9.4, 6.5, 0.7, 0.7);
+  ctx.strokeStyle = "#d9b77e";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(8.4, 10.8);
+  ctx.lineTo(7.6, 12.8);
+  ctx.lineTo(9, 13.4);
+  ctx.moveTo(11.6, 10.8);
+  ctx.lineTo(12.4, 12.8);
+  ctx.lineTo(11, 13.4);
+  ctx.stroke();
+  // Warning lamp.
+  ctx.fillStyle = "#ffca78";
+  ctx.fillRect(15.4, 4.8, 1.2, 1.2);
+}
+
+function drawSkitter(ctx: CanvasRenderingContext2D, step: number) {
+  // Four spring legs and a low segmented carapace.
+  ctx.strokeStyle = "#2b6f68";
+  ctx.lineWidth = 1;
+  for (let leg = 0; leg < 4; leg++) {
+    const x = 2.4 + leg * 4.7;
+    const lift = (leg + step) % 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 10);
+    ctx.lineTo(x - 1.2, 12 + lift);
+    ctx.lineTo(x + 0.6, 13.4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#2f867c";
+  ctx.strokeStyle = "#1b5c54";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.ellipse(10, 7.8, 8, 3.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#83e0c8";
+  ctx.beginPath();
+  ctx.ellipse(9, 6.4, 6.2, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#1c5653";
+  ctx.fillRect(7.2, 5.2, 1, 4);
+  ctx.fillRect(11.4, 5.2, 1, 4);
+  // Head with alert antennae.
+  ctx.fillStyle = "#3c9e8d";
+  ctx.beginPath();
+  ctx.ellipse(16.6, 7.2, 3, 2.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fff7c4";
+  ctx.beginPath();
+  ctx.ellipse(17.4, 6.8, 1.2, 1.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#173f3d";
+  ctx.fillRect(17.8, 6.5, 0.8, 0.9);
+  ctx.strokeStyle = "#b9ffee";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(18.2, 4.8);
+  ctx.lineTo(19.2, 2.8);
+  ctx.moveTo(15.6, 4.6);
+  ctx.lineTo(14.6, 2.6);
+  ctx.stroke();
+}
+
+function drawHopper(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  step: number,
+  reducedMotion: boolean,
+) {
+  // Coil base.
+  ctx.strokeStyle = "#a95f7d";
+  ctx.lineWidth = 1;
+  for (let coil = 0; coil < 2; coil++) {
+    ctx.beginPath();
+    ctx.ellipse(10, 11.6 - coil * 0.9, 4.2 - coil, 1.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#d97b9e";
+  ctx.fillRect(3 + step, 12.6, 5, 1.2);
+  ctx.fillRect(12 - step, 12.6, 5, 1.2);
+  // Body and pale belly.
+  ctx.fillStyle = "#c96086";
+  ctx.strokeStyle = "#7b3c55";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.ellipse(10, 7.6, 7, 4.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#f5aec7";
+  ctx.beginPath();
+  ctx.ellipse(10, 6.3, 5.6, 2.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffe0ea";
+  ctx.beginPath();
+  ctx.ellipse(10, 9.4, 4.2, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Sugar tuft.
+  ctx.fillStyle = "#ffe3b0";
+  ctx.beginPath();
+  ctx.moveTo(7, 3.4);
+  ctx.lineTo(8.8, 1.2);
+  ctx.lineTo(10, 3);
+  ctx.lineTo(11.6, 1.1);
+  ctx.lineTo(13.2, 3.3);
+  ctx.closePath();
+  ctx.fill();
+  // Eyes and tiny cheek sparkles.
+  ctx.fillStyle = "#472533";
+  ctx.fillRect(7.2, 6.3, 1.5, 1.7);
+  ctx.fillRect(11.4, 6.3, 1.5, 1.7);
+  ctx.fillStyle = "#fff7d6";
+  ctx.fillRect(7.4, 6.4, 0.7, 0.7);
+  ctx.fillRect(11.6, 6.4, 0.7, 0.7);
+  if (!reducedMotion && Math.floor(time * 8) % 2 === 0)
+    ctx.fillRect(15.6, 3.2, 1, 1);
 }
 
 export function drawPowerUp(

@@ -227,47 +227,220 @@ export function drawGardenEnemy(
       ctx.fillRect(18 + i * 9, 38, 5, 4);
     }
   } else if (enemy.kind === "shellbud") {
-    const open = shellbudOpen(enemy, time);
-    ctx.fillStyle = "#314b43";
-    ctx.fillRect(3, 11, 4, 4);
-    ctx.fillRect(14, 11, 4, 4);
-    ctx.fillStyle = open ? "#e8d3a2" : "#9cbd8e";
-    ctx.beginPath();
-    ctx.ellipse(10, 8, 9, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
+    drawShellbud(ctx, enemy, time, reducedMotion);
+  } else if (enemy.kind === "moth") {
+    drawPollenMoth(ctx, time, reducedMotion);
+  } else {
+    drawReedling(ctx, enemy, time);
+  }
+  ctx.restore();
+}
+
+function drawReedling(
+  ctx: CanvasRenderingContext2D,
+  enemy: Enemy,
+  time: number,
+) {
+  const direction =
+    enemyBounds(enemy, time + 1 / 30).x - enemyBounds(enemy, time).x;
+  const facing = direction < -0.2 ? -1 : 1;
+  ctx.save();
+  if (facing < 0) {
+    ctx.translate(20, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.fillStyle = "#1d3b3266";
+  ctx.beginPath();
+  ctx.ellipse(10, 13.2, 7, 1, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Leaf legs and paper satchel.
+  ctx.strokeStyle = "#3f7160";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(7, 10.4);
+  ctx.lineTo(5.4, 13.2);
+  ctx.lineTo(7.4, 13.2);
+  ctx.moveTo(13, 10.4);
+  ctx.lineTo(14.6, 13.2);
+  ctx.lineTo(12.6, 13.2);
+  ctx.stroke();
+  ctx.fillStyle = "#c9a66f";
+  ctx.fillRect(5.2, 8, 3, 2.6);
+  ctx.fillStyle = "#7c5e42";
+  ctx.fillRect(6.4, 8, 0.8, 2.6);
+  // Warm body with a deep leaf mantle so the courier separates from pale stone.
+  ctx.fillStyle = "#d5a266";
+  ctx.strokeStyle = "#3f5f4a";
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.ellipse(9.6, 7.8, 6.2, 4.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#5f9b6f";
+  ctx.beginPath();
+  ctx.moveTo(3.4, 7.8);
+  ctx.quadraticCurveTo(5, 1.6, 11.4, 3.4);
+  ctx.quadraticCurveTo(8.4, 6.4, 3.4, 7.8);
+  ctx.fill();
+  ctx.strokeStyle = "#2f5644";
+  ctx.stroke();
+  ctx.strokeStyle = "#4d7f5e";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(5, 6.4);
+  ctx.lineTo(10.4, 4);
+  ctx.stroke();
+  // Head, eye, and seed antenna.
+  ctx.fillStyle = "#efce94";
+  ctx.strokeStyle = "#3f5f4a";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(15.8, 7.2, 3, 2.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#bda67c";
+  ctx.beginPath();
+  ctx.moveTo(16.6, 4.6);
+  ctx.lineTo(18, 2.4);
+  ctx.stroke();
+  ctx.fillStyle = "#f8e6a6";
+  ctx.beginPath();
+  ctx.ellipse(16.6, 6.6, 1.2, 1.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#27444b";
+  ctx.fillRect(17, 6.2, 0.8, 1);
+  ctx.restore();
+}
+
+function drawPollenMoth(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  reducedMotion: boolean,
+) {
+  const spread = reducedMotion ? 1 : 0.7 + Math.sin(time * 7) * 0.3;
+  // Broad patterned wings; reduced motion keeps the resting silhouette.
+  ctx.fillStyle = "#b8a4dc";
+  ctx.strokeStyle = "#6f5a8f";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(3.2, 5.6, 6.4, 5.2 * spread, -0.55, 0, Math.PI * 2);
+  ctx.ellipse(16.8, 5.6, 6.4, 5.2 * spread, 0.55, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#e4d5f5";
+  ctx.beginPath();
+  ctx.ellipse(3.6, 5.2, 3.6, 2.6 * spread, -0.55, 0, Math.PI * 2);
+  ctx.ellipse(16.4, 5.2, 3.6, 2.6 * spread, 0.55, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffd897";
+  ctx.beginPath();
+  ctx.ellipse(4.4, 5.6, 1.5, 1.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(15.6, 5.6, 1.5, 1.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Fuzzy body, head, and curled antennae.
+  ctx.fillStyle = "#4d3d63";
+  ctx.strokeStyle = "#2f273d";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.ellipse(10, 7.4, 2.4, 5.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#f0d39b";
+  ctx.beginPath();
+  ctx.ellipse(10, 3.8, 2.1, 2.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#2b2739";
+  ctx.fillRect(9, 3.4, 0.8, 1);
+  ctx.fillRect(10.6, 3.4, 0.8, 1);
+  ctx.strokeStyle = "#e8d3a2";
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(9, 2.4);
+  ctx.quadraticCurveTo(7.4, 0.8, 6.4, 1.6);
+  ctx.moveTo(11, 2.4);
+  ctx.quadraticCurveTo(12.6, 0.8, 13.6, 1.6);
+  ctx.stroke();
+}
+
+function drawShellbud(
+  ctx: CanvasRenderingContext2D,
+  enemy: Enemy,
+  time: number,
+  reducedMotion: boolean,
+) {
+  const open = shellbudOpen(enemy, time);
+  const direction =
+    enemyBounds(enemy, time + 1 / 30).x - enemyBounds(enemy, time).x;
+  const facing = direction < -0.2 ? -1 : 1;
+  ctx.save();
+  if (facing < 0) {
+    ctx.translate(20, 0);
+    ctx.scale(-1, 1);
+  }
+  // Root feet.
+  ctx.fillStyle = "#314b43";
+  ctx.fillRect(3.2, 11.2, 3.6, 2.6);
+  ctx.fillRect(13.2, 11.2, 3.6, 2.6);
+  if (open) {
+    // Four petals open wide to expose the pale stomp core.
     ctx.fillStyle = "#79a985";
     ctx.beginPath();
-    ctx.ellipse(5, open ? 2 : 6, 6, 4, -0.5, 0, Math.PI * 2);
-    ctx.ellipse(15, open ? 2 : 6, 6, 4, 0.5, 0, Math.PI * 2);
+    ctx.ellipse(5.2, 5.4, 5.4, 3.4, -0.7, 0, Math.PI * 2);
+    ctx.ellipse(14.8, 5.4, 5.4, 3.4, 0.7, 0, Math.PI * 2);
+    ctx.ellipse(7.4, 2.8, 4.2, 2.8, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(12.6, 2.8, 4.2, 2.8, 0.2, 0, Math.PI * 2);
     ctx.fill();
-  } else if (enemy.kind === "moth") {
-    const spread = reducedMotion ? 1 : 0.7 + Math.sin(time * 7) * 0.3;
-    ctx.fillStyle = "#c4b3e0";
+    ctx.strokeStyle = "#4b7157";
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.fillStyle = "#e8d3a2";
+    ctx.strokeStyle = "#8c7b52";
     ctx.beginPath();
-    ctx.ellipse(2, 5, 9, 6 * spread, -0.6, 0, Math.PI * 2);
-    ctx.ellipse(18, 5, 9, 6 * spread, 0.6, 0, Math.PI * 2);
+    ctx.ellipse(10, 7.6, 5.2, 3.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#ffdc9b";
-    ctx.fillRect(7, 1, 6, 12);
-    ctx.fillStyle = "#27444b";
-    ctx.fillRect(8, 3, 1, 2);
-    ctx.fillRect(11, 3, 1, 2);
+    ctx.stroke();
+    ctx.fillStyle = "#f7ecc4";
+    ctx.beginPath();
+    ctx.ellipse(10, 7.2, 3, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#314b43";
+    ctx.fillRect(8.2, 6.8, 1, 1.3);
+    ctx.fillRect(10.8, 6.8, 1, 1.3);
+    if (!reducedMotion) {
+      ctx.fillStyle = "#fff2b8";
+      ctx.fillRect(15.4, 2, 1, 1);
+      ctx.fillRect(4.4, 2.2, 0.8, 0.8);
+    }
   } else {
-    ctx.fillStyle = "#284c45";
-    ctx.fillRect(3, 10, 4, 4);
-    ctx.fillRect(13, 10, 4, 4);
-    ctx.fillStyle = "#edc990";
+    ctx.fillStyle = "#8fb886";
+    ctx.strokeStyle = "#4b7157";
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.ellipse(10, 7, 8, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(10, 8, 8.4, 5.6, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#83ba80";
+    ctx.stroke();
+    ctx.fillStyle = "#a9cb98";
     ctx.beginPath();
-    ctx.ellipse(6, 1, 7, 3, 0.5, 0, Math.PI * 2);
-    ctx.ellipse(14, 1, 7, 3, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(9.4, 6.4, 6.4, 2.8, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#27444b";
-    ctx.fillRect(6, 6, 2, 2);
-    ctx.fillRect(12, 6, 2, 2);
+    ctx.strokeStyle = "#5f8866";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(4.4, 8.6);
+    ctx.lineTo(15.6, 8.6);
+    ctx.moveTo(6, 5.2);
+    ctx.lineTo(6, 11);
+    ctx.moveTo(14, 5.2);
+    ctx.lineTo(14, 11);
+    ctx.stroke();
+    ctx.fillStyle = "#6f9c72";
+    ctx.beginPath();
+    ctx.ellipse(7.4, 2.6, 4, 2.4, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(12.6, 2.6, 4, 2.4, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#314b43";
+    ctx.fillRect(8.4, 7.4, 1, 1.2);
+    ctx.fillRect(10.8, 7.4, 1, 1.2);
   }
   ctx.restore();
 }

@@ -59,12 +59,16 @@ test("sugar hopper compresses, double-hops, recovers safely, and stays in its ra
       save() {},
       restore() {},
       translate() {},
+      scale() {},
       beginPath() {},
       fill() {},
       stroke() {},
       closePath() {},
       ellipse(_x: number, y: number, _rx: number, ry: number) {
         drawnY.push(y - ry, y + ry);
+      },
+      quadraticCurveTo(_x: number, y: number) {
+        drawnY.push(y);
       },
       moveTo(_x: number, y: number) {
         drawnY.push(y);
