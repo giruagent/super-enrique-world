@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+import { LEVELS } from "../src/game/levels/index.ts";
+
+const run = (...args: string[]) =>
+  spawnSync(process.execPath, ["scripts/level.ts", ...args], {
+    encoding: "utf8",
+  });
+
+test("audit reports composition evidence without pretending to judge creativity", () => {
+  const level = LEVELS.find(({ id }) => id === "candy-market")!;
+  const result = run("audit", level.id);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
+  const elevations = [...new Set(level.platforms.map(({ y }) => y))].sort(
+    (a, b) => a - b,
+  );
+  assert.equal(
+    result.stdout,
+    JSON.stringify(
+      {
+        id: level.id,
+        width: level.width,
+        platforms: level.platforms.length,
+        landingElevations: elevations,
+        longestFixedDeck: Math.max(
+          0,
+          ...level.platforms.filter((p) => !p.rebound).map(({ w }) => w),
+        ),
+        reboundPads: level.platforms.filter((p) => p.rebound !== undefined)
+          .length,
+        enemyKinds: [...new Set(level.enemies.map(({ kind }) => kind))],
+        powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
+        checkpoints: level.checkpoints.length,
+        stamps: level.stamps.length,
+        assessment:
+          "Composition evidence only; inspect decisions, rewards, recovery and playability through replays and playtesting.",
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+});
+
+test("audit rejects a missing level without partial output", () => {
+  const result = run("audit");
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(
+    result.stderr,
+    "Provide a level JSON path or a campaign route ID.\n",
+  );
+});

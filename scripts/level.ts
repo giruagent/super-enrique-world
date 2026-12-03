@@ -100,6 +100,43 @@ try {
       );
       break;
     }
+    case "audit": {
+      if (!input)
+        throw new Error("Provide a level JSON path or a campaign route ID.");
+      const level = LEVELS.find((route) => route.id === input) ?? load(input);
+      const errors = validateLevel(level);
+      if (errors.length) throw new Error(errors.join("\n"));
+      console.log(
+        JSON.stringify(
+          {
+            id: level.id,
+            width: level.width,
+            platforms: level.platforms.length,
+            landingElevations: [
+              ...new Set(level.platforms.map(({ y }) => y)),
+            ].sort((a, b) => a - b),
+            longestFixedDeck: Math.max(
+              0,
+              ...level.platforms
+                .filter((platform) => !platform.rebound)
+                .map(({ w }) => w),
+            ),
+            reboundPads: level.platforms.filter(
+              (platform) => platform.rebound !== undefined,
+            ).length,
+            enemyKinds: [...new Set(level.enemies.map(({ kind }) => kind))],
+            powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
+            checkpoints: level.checkpoints.length,
+            stamps: level.stamps.length,
+            assessment:
+              "Composition evidence only; inspect decisions, rewards, recovery and playability through replays and playtesting.",
+          },
+          null,
+          2,
+        ),
+      );
+      break;
+    }
     case "validate":
     case "replay": {
       if (!input)
@@ -221,7 +258,7 @@ try {
     }
     default:
       throw new Error(
-        "Usage: npm run level -- catalog | new ID FILE | validate LEVEL | replay LEVEL INPUTS",
+        "Usage: npm run level -- catalog | new ID FILE | audit LEVEL | validate LEVEL | replay LEVEL INPUTS",
       );
   }
 } catch (error) {

@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.11.7** sharpens the pulse weapon with a fast electric projectile, bright impact burst, and a reduced-motion presentation. Clear Storm Crown to unlock World 2. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
+**Version 0.13.0** revises Candy Market with elevated platform routes, original candy enemy encounters, and optional power-up paths. The [creative level workflow](docs/level-quality-workflow.md) and [Candy quality record](docs/candy-market-quality.md) distinguish implemented content from pending verification and playtesting. Development mode opens all implemented routes for testing; production retains sequential unlocks. The remaining four Candy routes are not playable yet. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 
@@ -15,7 +15,9 @@ npm ci
 npm run dev
 ```
 
-Choose an open district on the campaign map and start the route. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+Choose an open district on the campaign map and start the route. Clear The Tidekeeper to unlock Candy Market on the same map. The remaining Candy World routes are shown as unavailable and cannot be started. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+
+With `npm run dev`, all implemented routes are available from the campaign map without prerequisites. Unbuilt routes remain unavailable, and opening the map does not mark anything cleared. `npm run preview` serves the production build and uses normal progression.
 
 Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 
@@ -39,7 +41,7 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 | Path                          | Purpose                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------- |
 | `src/game/model.ts`           | Shared level types, movement, validation, and progress rules.             |
-| `src/game/levels/index.ts`    | Ten-route campaign catalog, district data, and sequential unlock rules.   |
+| `src/game/levels/index.ts`    | Campaign catalog, district data, and sequential unlock rules.             |
 | `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls. |
 | `src/game/run.ts`             | Fixed-step gameplay and encounter events, independent of the browser.     |
 | `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.           |

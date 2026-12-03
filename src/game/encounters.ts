@@ -9,6 +9,8 @@ export const ENEMY_KINDS = [
   "drone",
   "skitter",
   "hopper",
+  "licorice-roller",
+  "sugar-hopper",
   "furnace",
   "sentinel",
   "colossus",
@@ -139,6 +141,48 @@ export function shellbudOpen(enemy: Enemy, time: number) {
   return phase < 1.6;
 }
 
+function licoriceLeg(time: number) {
+  const roundTrip = ((time % 6.4) + 6.4) % 6.4;
+  const returning = roundTrip >= 3.2;
+  return {
+    phase: returning ? roundTrip - 3.2 : roundTrip,
+    direction: returning ? -1 : 1,
+  };
+}
+
+export function candyEnemyPhase(enemy: Enemy, time: number) {
+  if (enemy.kind === "licorice-roller") {
+    const { phase } = licoriceLeg(time);
+    return phase < 0.7 ? "windup" : phase < 2.1 ? "roll" : "rest";
+  }
+  if (enemy.kind === "sugar-hopper") {
+    const phase = ((time % 2.8) + 2.8) % 2.8;
+    return phase < 0.45 ? "compress" : phase < 1.55 ? "double-hop" : "recover";
+  }
+  return "patrol";
+}
+
+export function candyEnemyMotion(enemy: Enemy, time: number) {
+  if (enemy.kind === "licorice-roller") {
+    const { phase, direction } = licoriceLeg(time);
+    const progress = Math.max(0, Math.min(1, (phase - 0.7) / 1.4));
+    return {
+      offset: direction * (-enemy.range + 2 * enemy.range * progress),
+      lift: 0,
+    };
+  }
+  const phase = ((time % 2.8) + 2.8) % 2.8;
+  const hop = phase >= 0.45 && phase < 1.55 ? phase - 0.45 : 0;
+  const lift =
+    hop < 0.55
+      ? 22 * Math.sin((hop / 0.55) * Math.PI)
+      : 18 * Math.sin(((hop - 0.55) / 0.55) * Math.PI);
+  return {
+    offset: Math.sin(time * 1.3) * enemy.range,
+    lift: Math.max(0, lift),
+  };
+}
+
 export function enemyBounds(enemy: Enemy, time: number) {
   const boss = bossName(enemy);
   const drone = enemy.kind === "drone";
@@ -162,12 +206,17 @@ export function enemyBounds(enemy: Enemy, time: number) {
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
   const shellPhase = (((time + enemy.x / 100) % 3.4) + 3.4) % 3.4;
+  const candyMotion =
+    enemy.kind === "licorice-roller" || enemy.kind === "sugar-hopper"
+      ? candyEnemyMotion(enemy, time)
+      : undefined;
   const lift =
-    enemy.kind === "hopper"
+    candyMotion?.lift ??
+    (enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
       : drone || enemy.kind === "moth"
         ? -Math.sin(phase * 2) * 7
-        : 0;
+        : 0);
   return {
     x:
       enemy.kind === "colossus"
@@ -179,12 +228,14 @@ export function enemyBounds(enemy: Enemy, time: number) {
               Math.sin(((shellPhase - 1.9) / 1.5) * Math.PI) * enemy.range
           : enemy.kind === "tidekeeper"
             ? tidekeeperMotion(enemy, time).x - w / 2
-            : enemy.x +
-              (enemy.kind === "reedling" || enemy.kind === "moth"
-                ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
-                : Math.sin(phase)) *
-                enemy.range -
-              w / 2,
+            : candyMotion
+              ? enemy.x + candyMotion.offset - w / 2
+              : enemy.x +
+                (enemy.kind === "reedling" || enemy.kind === "moth"
+                  ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
+                  : Math.sin(phase)) *
+                  enemy.range -
+                w / 2,
     y: enemy.y - h - lift,
     w,
     h,

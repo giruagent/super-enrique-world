@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import candyMainReplay from "./fixtures/candy-market-main.json" with { type: "json" };
+import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
   getNextLevel,
@@ -27,6 +29,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "rainbell-canopy",
       "reservoir-approach",
       "the-tidekeeper",
+      "candy-market",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -50,7 +53,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 10);
+  assert.equal(LEVELS.length, 11);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -88,6 +91,35 @@ test("every route has a deterministic no-stamp path to its exit", () => {
   const jumpRight = { left: false, right: true, jump: true };
 
   for (const level of LEVELS) {
+    if (level.id === "candy-market") {
+      // This route combines gummies and short decks rather than tall terraces.
+      // Verify its actual exit through the complete simulation instead.
+      let attempt = makeAttempt(level);
+      let cleared = false;
+      for (const segment of candyMainReplay) {
+        for (let frame = 0; frame < segment.frames && !cleared; frame++) {
+          const result = stepRun(
+            attempt,
+            level,
+            {
+              ...idle,
+              right: segment.right,
+              jump: segment.jump ?? false,
+            },
+            1 / 60,
+          );
+          attempt = result.attempt;
+          cleared = result.events.some((event) => event.kind === "clear");
+        }
+      }
+      assert.ok(
+        cleared,
+        `${level.id}: reaches the exit through the simulation`,
+      );
+      assert.equal(attempt.run.deaths, 0);
+      assert.equal(attempt.run.collected.size, 0);
+      continue;
+    }
     const mainPlatforms = level.platforms.filter(
       (platform) => platform.h >= 38,
     );

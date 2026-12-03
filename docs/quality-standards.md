@@ -6,6 +6,8 @@ These are release gates, not a claim that every gate has passed. Every world has
 
 ## Playability and fairness
 
+- Follow the [creative level workflow](level-quality-workflow.md). Record a distinct player decision and recovery space for each section, explain the role of each original enemy and optional power-up, and inspect the experience in-browser. A longer route or passing replay is not proof of creative or visual quality.
+
 - Keep a deterministic zero-retry clear for every route, with enemies active and no mandatory power-up or stamp collection. Keep separate evidence that all three stamps can be collected and banked.
 - Teach each new mechanic above safe ground before using it over a hazard. First encounters allow time to wait, observe, and retreat. Boss openings last at least 1.2 seconds; posture and shape communicate phases without requiring color or audio.
 - Checkpoints stand on permanent safe terrain. Retry resets moving terrain to a known position, clears held input, and preserves guardian damage consistently. No enemy overlaps a spawn or recovery landing.

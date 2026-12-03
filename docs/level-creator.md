@@ -4,13 +4,21 @@ Start with the repository [agent instructions](../AGENTS.md), [game design](game
 
 ## Plan, generate, and verify
 
+Use the [creative level workflow](level-quality-workflow.md) to define distinct encounters, platform decisions, themed enemies and purposeful power-ups before writing coordinates. Its scorecard and playtest record complement the validator; automated clears alone do not establish level quality.
+
 1. Sketch the intended route as ordered sections. For each section, name its teaching moment, safe landing, optional reward, and recovery point. Introduce a new mechanic on forgiving ground before combining it with a gap or an enemy. Use [Dye Steps](../src/game/levels/dye-steps.ts) as a teaching example and [Ember Terminal](../src/game/levels/ember-terminal.ts) as a guardian example.
-2. Run `npm run level -- catalog` for supported kinds and the current campaign. Run `npm run level -- new lantern-harbor /tmp/lantern-harbor.json` for an editable draft. The generator copies proven starter geometry and assigns new save IDs. Replace the draft geometry, text, and encounter placements with your authored design.
+2. Run `npm run level -- catalog` for supported kinds and the current campaign. Run `npm run level -- audit <route-id-or-json>` for composition evidence: platform elevations, longest fixed deck, and enemy/power-up variety. These metrics support the creative worksheet; they do not score fun. Run `npm run level -- new lantern-harbor /tmp/lantern-harbor.json` for an editable draft. The generator copies proven starter geometry and assigns new save IDs. Replace the draft geometry, text, and encounter placements with your authored design.
 3. Run `npm run level -- validate /tmp/lantern-harbor.json`. The command checks runtime rules and ID conflicts, then emits terrain, gaps, and guardians for review.
 4. Author a JSON array of input segments such as `[{"frames":30,"right":true},{"frames":24,"right":true,"jump":true}]`. Unspecified buttons default to released. Run `npm run level -- replay /tmp/lantern-harbor.json /tmp/inputs.json`. A successful run must reach the actual clear event. The tool reports retries, stamps, and defeated enemies. See the [Ember replay](../tests/fixtures/ember-terminal-replay.json) for a full working example. Keep a replay for the main route and check optional branches separately.
 5. Add a typed module under [levels](../src/game/levels), register it in [the ordered campaign](../src/game/levels/index.ts), and rerun validation using its route ID. The map reads that order automatically. Add the replay to the campaign regression suite and check the built game in a narrow touch viewport and offline.
 
 All additions must meet the [game quality standards](quality-standards.md). The world catalog in src/game/worlds.ts defines exactly five slots per world; register only verified playable routes in LEVELS.
+
+## Candy Market and gummy platforms
+
+Candy Market is the first route of Candy World and unlocks after The Tidekeeper. The campaign map previews the four remaining slots without making them playable. Use `npm run level -- validate candy-market` to inspect terrain and gaps, then run the main and all-stamp replays in `tests/fixtures/` with `npm run level -- replay candy-market <replay.json>`.
+
+A platform's optional positive `rebound` sets its fixed upward launch speed when Enrique lands on it from above. The gummy keeps horizontal control and does not react to holding or releasing Jump during ascent. Introduce the first pad on safe ground, then ask for a deliberate move to another pad or a visible landing. Test a clear without stamps or power-ups, and verify that holding one direction alone cannot clear a route built around jumps.
 
 ## Authoring rules
 

@@ -1,5 +1,6 @@
 import { ferryBounds, liftBounds } from "./terrain.ts";
 import { WORLDS, worldForRoute } from "./worlds.ts";
+import { drawCandyMarket, drawCandySyrup } from "./candy-art.ts";
 import {
   drawCanal,
   drawConservatory,
@@ -109,7 +110,9 @@ export function startGame() {
     worldNote.textContent =
       id === "glasswater"
         ? "2-1 Lantern Landing · World 2 · Clear each route to unlock the next. The Tidekeeper waits in the reservoir."
-        : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+        : id === "candy-world"
+          ? "World 3 · Candy World · Five routes. Candy Market follows The Tidekeeper."
+          : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -121,8 +124,7 @@ export function startGame() {
     button.addEventListener("click", () => {
       const playable = LEVELS.find(
         (route) =>
-          worldForRoute(route.id)?.id === world.id &&
-          isLevelUnlocked(route.id, progress.cleared),
+          worldForRoute(route.id)?.id === world.id && canStartRoute(route),
       );
       if (playable) selectRoute(playable.id);
       else showWorld(world.id);
@@ -137,6 +139,8 @@ export function startGame() {
       return { version: 1 as const, cleared: [], bankedStamps: [] };
     }
   })();
+  const canStartRoute = (route: Level) =>
+    import.meta.env.DEV || isLevelUnlocked(route.id, progress.cleared);
   const status = $("#hud-status");
   const stampStatus = $("#stamp-status");
   const powerStatus = $("#power-status");
@@ -213,28 +217,40 @@ export function startGame() {
     )) {
       const id = button.value;
       const cleared = progress.cleared.includes(id);
-      const unlocked = isLevelUnlocked(id, progress.cleared);
       const prerequisite = getUnlockPrerequisite(id);
+      const route = LEVELS.find((route) => route.id === id);
+      const playable = Boolean(route);
+      const unlocked = route !== undefined && canStartRoute(route);
+      const isCleared = cleared && playable;
       button.disabled = !unlocked;
       button.setAttribute("aria-pressed", String(id === level.id));
-      button.dataset.state = cleared ? "cleared" : unlocked ? "open" : "locked";
-      const route = LEVELS.find((route) => route.id === id)!;
-      const stamps = route.stamps.filter((stamp) =>
-        progress.bankedStamps.includes(stamp.id),
-      ).length;
-      button.querySelector(".map-state")!.textContent = cleared
+      button.dataset.state = isCleared
+        ? "cleared"
+        : unlocked
+          ? "open"
+          : "locked";
+      const stamps =
+        route?.stamps.filter((stamp) =>
+          progress.bankedStamps.includes(stamp.id),
+        ).length ?? 0;
+      button.querySelector(".map-state")!.textContent = isCleared
         ? `Cleared · ◇ ${stamps}/3`
         : unlocked
           ? "Open"
           : "Locked";
-      button.title = unlocked
-        ? ""
-        : `Clear ${prerequisite?.title ?? "the previous route"} first`;
+      const world = WORLDS.find((item) =>
+        (item.routes as readonly string[]).includes(id),
+      );
+      const slot =
+        (world?.routes as readonly string[] | undefined)?.indexOf(id) ?? -1;
+      const lockTitle =
+        prerequisite?.title ?? world?.titles[slot - 1] ?? "the previous route";
+      button.title = unlocked ? "" : `Clear ${lockTitle} first`;
     }
   };
   const selectRoute = (levelId: string) => {
     const selected = LEVELS.find((item) => item.id === levelId);
-    if (!selected || !isLevelUnlocked(levelId, progress.cleared)) return;
+    if (!selected || !canStartRoute(selected)) return;
     resetDefeats();
     level = selected;
     showWorld(worldForRoute(level.id)?.id ?? "workshop");
@@ -261,31 +277,31 @@ export function startGame() {
     if (errors.length > 0)
       live.textContent = `This route cannot start: ${errors.join(" ")}`;
   };
-  for (const [index, route] of LEVELS.entries()) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.value = route.id;
-    button.className = "map-node";
-    const mapStep = (index % 5) + 1;
-    button.dataset.mapStep = String(mapStep);
-    const marker = document.createElement("span");
-    marker.className = "map-marker";
-    marker.setAttribute("aria-hidden", "true");
-    marker.textContent = String(mapStep);
-    const name = document.createElement("span");
-    name.className = "map-name";
-    name.textContent = route.title;
-    const state = document.createElement("span");
-    state.className = "map-state";
-    button.append(marker, name, state);
-    button.addEventListener("click", () => selectRoute(route.id));
-    routeMap.append(button);
+  for (const world of WORLDS) {
+    world.routes.forEach((routeId, slot) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.value = routeId;
+      button.className = "map-node";
+      const mapStep = slot + 1;
+      button.dataset.mapStep = String(mapStep);
+      const marker = document.createElement("span");
+      marker.className = "map-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = String(mapStep);
+      const name = document.createElement("span");
+      name.className = "map-name";
+      name.textContent = world.titles[slot]!;
+      const state = document.createElement("span");
+      state.className = "map-state";
+      button.append(marker, name, state);
+      button.addEventListener("click", () => selectRoute(routeId));
+      routeMap.append(button);
+    });
   }
   selectRoute(
     LEVELS.find(
-      (route) =>
-        !progress.cleared.includes(route.id) &&
-        isLevelUnlocked(route.id, progress.cleared),
+      (route) => !progress.cleared.includes(route.id) && canStartRoute(route),
     )?.id ?? level.id,
   );
   touchControls.inert = true;
@@ -453,6 +469,7 @@ export function startGame() {
   $("#again-button").addEventListener("click", resetRoute);
   const leaveRoute = () => {
     selectRoute(level.id);
+    clearInputs();
     setMode("menu");
     routeMap.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
   };
@@ -460,7 +477,7 @@ export function startGame() {
   $("#leave-route-button").addEventListener("click", leaveRoute);
   $("#next-button").addEventListener("click", () => {
     const next = getNextLevel(level.id);
-    if (next && isLevelUnlocked(next.id, progress.cleared)) {
+    if (next && canStartRoute(next)) {
       selectRoute(next.id);
       setMode("menu");
       routeMap
@@ -733,6 +750,11 @@ export function startGame() {
         case "stomp":
           audio.play(event.kind);
           break;
+        case "bounce":
+          audio.play("jump");
+          live.textContent =
+            "Gummy bounce! Keep steering toward the marked landing.";
+          break;
         case "retry":
           break;
         case "power":
@@ -971,8 +993,10 @@ export function startGame() {
     context.fillStyle = sky;
     context.fillRect(0, 0, viewWidth, viewHeight);
     const decorCamera = prefersReducedMotion.matches ? 0 : cameraX;
-    const garden = worldForRoute(level.id)?.id === "glasswater";
-    for (let layer = 0; !garden && layer < 3; layer++) {
+    const world = worldForRoute(level.id)?.id;
+    const garden = world === "glasswater";
+    const candy = world === "candy-world";
+    for (let layer = 0; !garden && !candy && layer < 3; layer++) {
       const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
       context.fillStyle = level.palette.ridges[layer]!;
       const ridgeY = viewHeight * (0.55 + layer * 0.1);
@@ -987,10 +1011,12 @@ export function startGame() {
     }
     if (garden)
       drawConservatory(context, decorCamera, viewWidth, viewHeight, level.id);
+    else if (candy)
+      drawCandyMarket(context, decorCamera, viewWidth, viewHeight);
     else
       drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
-      if (shape.kind === "circle" || garden) continue;
+      if (shape.kind === "circle" || garden || candy) continue;
       const x =
         shape.x -
         (shape.parallax === 1 ? cameraX : decorCamera * shape.parallax);
@@ -1015,6 +1041,7 @@ export function startGame() {
           gap.w,
           prefersReducedMotion.matches ? 0 : elapsed,
         );
+      else if (candy) drawCandySyrup(context, gap.x, gap.w);
       else drawShaft(context, gap.x, gap.w, level.palette.hazard);
     }
     for (const platform of level.platforms) {
@@ -1025,9 +1052,31 @@ export function startGame() {
         continue;
       }
       context.fillStyle = level.palette.platform;
-      roundedRect(context, platform.x, platform.y, platform.w, platform.h, 3);
-      context.fillStyle = level.palette.platformTop;
-      context.fillRect(platform.x, platform.y, platform.w, 5);
+      if (platform.rebound !== undefined) {
+        context.beginPath();
+        context.moveTo(platform.x, platform.y + platform.h);
+        context.lineTo(platform.x + 5, platform.y + 3);
+        context.quadraticCurveTo(
+          platform.x + platform.w / 2,
+          platform.y - 9,
+          platform.x + platform.w - 5,
+          platform.y + 3,
+        );
+        context.lineTo(platform.x + platform.w, platform.y + platform.h);
+        context.closePath();
+        context.fill();
+        context.strokeStyle = level.palette.platformTop;
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(platform.x + platform.w / 2 - 5, platform.y + 5);
+        context.lineTo(platform.x + platform.w / 2, platform.y + 1);
+        context.lineTo(platform.x + platform.w / 2 + 5, platform.y + 5);
+        context.stroke();
+      } else {
+        roundedRect(context, platform.x, platform.y, platform.w, platform.h, 3);
+        context.fillStyle = level.palette.platformTop;
+        context.fillRect(platform.x, platform.y, platform.w, 5);
+      }
       context.fillStyle = level.palette.platformMark;
       context.fillRect(platform.x + 8, platform.y + 9, 14, 2);
       for (

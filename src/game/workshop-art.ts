@@ -1,4 +1,5 @@
 import { drawGardenEnemy } from "./glasswater-art.ts";
+import { drawCandyEnemy } from "./candy-enemy-art.ts";
 import {
   colossusMotion,
   bossGuarded,
@@ -102,6 +103,10 @@ export function drawEnemy(
     enemy.kind === "tidekeeper"
   ) {
     drawGardenEnemy(ctx, enemy, time, reducedMotion, hits, hitAge);
+    return;
+  }
+  if (enemy.kind === "licorice-roller" || enemy.kind === "sugar-hopper") {
+    drawCandyEnemy(ctx, enemy, time, reducedMotion);
     return;
   }
   const { x, y, w, h } = enemyBounds(enemy, time);

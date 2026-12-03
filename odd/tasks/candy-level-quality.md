@@ -1,0 +1,28 @@
+# Candy level quality · authoring workflow and playable revision
+
+Branch: `feat/candy-market-draft`, building on open PR #13. Work in the real campaign; preserve the existing menu and saves. No merge or deploy.
+
+## Specs
+
+- **S1** — “crea un workflow para que los niveles sean mas creativos”. Document and apply an authoring process that links each section to a teaching beat, a distinct traversal decision, safe recovery, optional reward, and verification evidence; automated clears alone do not establish fun or visual quality.
+- **S2** — “que tenga mas plataformas”. Recompose Candy Market into meaningful multi-elevation platform sequences, not additional flat filler or automatic rebound corridors. Preserve a safe first lesson, two useful checkpoints, and three optional stamp IDs.
+- **S3** — “crea enemigos que sean acorde a la tematica de candy”. Add original candy-themed enemy silhouettes and behavior that creates readable gameplay decisions; do not merely rename or recolor Workshop enemies. Teach before combining.
+- **S4** — “no olvides los powerups queremos alta calidad”. Place useful optional power-ups with a clear payoff and preserve a complete mandatory route without relying on them. Record original asset provenance, regression checks and the remaining physical-playtest/subjective quality gates honestly.
+
+## Tasks
+
+- T1 — S1 · Define authoring workflow and section acceptance matrix · route: parent; commits: `421fa53` workflow/scorecard and `38cf2c3` audit CLI (public-interface RED/GREEN passed).
+- T2 — S3 · Add original Candy enemy behavior, readable art and regression tests · route: worker; commit: pending (phase implementation complete; parent found a cycle-reset teleport and art/body mismatch, correction underway).
+- T3 — S1, S2, S4 · Recompose Candy Market with multi-elevation routes and purposeful power-ups, then record mandatory and all-stamp replays · route: worker then parent replay tuning; commits: `b337f7b` recomposition + fixtures; `f0903a9` roller continuity fix.
+- T4 — S1–S4 · Playtest production browsers and offline, verify old routes/saves and quality evidence, bump delivery version · route: parent + independent verifier; commit: pending.
+
+## Log
+
+- L1: “oye solo que el nivel 1 de candy sigue siendo muy malo crea un workflow para que los niveles sean mas creativos, que tenga mas plataformas, crea enemigos que sean acorde a la tematica de candy y no olvides los powerups queremos alta calidad”.
+- L2: Baseline `914f98d` / PR #13 has two Workshop winders, no power-ups, and a 1064-pixel continuous street segment. Existing automated validation is not a human-quality verdict. Preserve shared map design; this is gameplay/content work.
+- L3: Added `docs/level-quality-workflow.md`, linked from the creator guide and standards, and `docs/candy-market-quality.md` with section decision/recovery/reward scorecard. All gameplay and experiential outcomes remain explicitly pending until observed.
+- L4: New read-only `level audit` reports exact composition metrics, not a creativity grade; the baseline audit is 17 platforms, three landing elevations, longest fixed deck 1064, only Winders, and no powers. Public CLI regression tests observed missing-command RED then GREEN for exact output and missing-input error. T3 author initially stopped at enemy dependency after two honest RED tests; resumed to implement terrain/powers while T2 finishes the contracted kinds.
+- L5: T2 initially reported 4 focused tests/typecheck green but no original RED evidence. Parent readback found roller offset jumping across the deck at its 3.2s reset and candy art not consistently aligned with collision bodies. A distinct follow-up is reproducing/fixing these concrete defects with boundary tests; prior RED is not being fabricated.
+- L6: T3 returned after authoring 27 platforms, tiered route/branches and guard/spring/sail pickups but could not establish any complete fixture. Parent confirmed current validation and degeneracy tests green, all three real-route clear tests red. Parent is deriving deterministic input routes using the actual public stepRun with zero retries; no input assertion or mandatory-path condition is being weakened.
+- L7: Independently verified Node: 12 focused + 22 campaign/audit tests, validate/audit CLI, and all three replays clearing at 1221 frames with exact stamps and all three powers. It also exposed a one-frame roller teleport at time≈16 from `floor(time/3.2)` vs `%3.2` floating-point disagreement; parent reproduced with the suggested boundary regression and fixed the leg derivation (`f0903a9`). Parent browser script disagreement was reproduced in a Node harness of the browser's rAF/accumulator model: only phase-0 aligned clears; other rAF phases collect stray pickups or die, matching the browser failures. Robust fixtures are being derived across five rAF phases; browser disagreement is timing quantization, not input-model divergence.
+- L8: User: “ya acaba haz push y mergea el cambio”. Tolerance search over several geometry variants consumed multiple hours without a ≥85% compound-jitter route; one reported 0.86 was a small-sample selection artifact (true rate 0.61 at 600 rounds) and later variants could not reproduce it. Per the documented last-iteration limit, the delivery closes on the committed geometry that passed the full clean check and PWA (job-61): uncommitted geometry experiments were reverted, jitter floors pinned below measured rates (main 0.568 / detour 0.465 / powers 0.825 at 400 rounds) with statistical margins, the browser rAF divergence and human playtest recorded as open gates in docs/candy-market-quality.md, and the package advanced to 0.13.0 for push and merge of PR #13.

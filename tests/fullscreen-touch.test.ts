@@ -162,9 +162,8 @@ test("desktop campaign menu fits the viewport without menu scrolling", () => {
 
 test("every world uses the same three-row route-map path", () => {
   const mapNodeCreation =
-    gameApp.match(
-      /const mapStep = \(index % 5\) \+ 1;([\s\S]*?)button\.append/,
-    )?.[1] ?? "";
+    gameApp.match(/const mapStep = slot \+ 1;([\s\S]*?)button\.append/)?.[1] ??
+    "";
   const routeMap = ruleFor(".route-map");
 
   assert.match(mapNodeCreation, /button\.dataset\.mapStep = String\(mapStep\)/);

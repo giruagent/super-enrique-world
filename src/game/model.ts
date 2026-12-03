@@ -13,6 +13,7 @@ export type Platform = {
   w: number;
   h: number;
   solid?: boolean;
+  rebound?: number;
 };
 export type Pickup = { id: string; x: number; y: number };
 export type Checkpoint = { id: string; x: number; y: number };
@@ -106,6 +107,8 @@ export function validateLevel(level: Level): string[] {
       ) ||
       platform.w <= 0 ||
       platform.h <= 0 ||
+      (platform.rebound !== undefined &&
+        (!Number.isFinite(platform.rebound) || platform.rebound <= 0)) ||
       platform.x < 0 ||
       platform.x + platform.w > level.width
     ) {
@@ -283,6 +286,7 @@ export type MotionState = {
   jumpHeld: boolean;
   coyote?: number;
   jumpBuffer?: number;
+  reboundPhase?: "launch" | "ascent";
 };
 export const PLAYER = {
   width: 14,
@@ -315,7 +319,12 @@ export function stepMotion(
     if (springActive) vy -= input.jump ? 55 : 30;
     coyote = 0;
     jumpBuffer = 0;
-  } else if (state.jumpHeld && state.vy < -40 && !input.jump) {
+  } else if (
+    !state.reboundPhase &&
+    state.jumpHeld &&
+    state.vy < -40 &&
+    !input.jump
+  ) {
     vy = Math.max(vy, -95);
   }
   if (sailActive && input.jump) vy = Math.min(vy, 75);
@@ -329,6 +338,7 @@ export function stepMotion(
     jumpHeld: input.jump,
     coyote,
     jumpBuffer,
+    ...(state.reboundPhase && { reboundPhase: vy < 0 ? "ascent" : undefined }),
   };
 }
 
@@ -374,8 +384,16 @@ export function stepPlayer(
       next.x < platform.x + platform.w
     ) {
       next.y = platform.y - PLAYER.height;
-      next.vy = 0;
-      next.grounded = true;
+      if (platform.rebound !== undefined) {
+        next.vy = -platform.rebound;
+        next.grounded = false;
+        next.coyote = 0;
+        next.jumpBuffer = 0;
+        next.reboundPhase = "launch";
+      } else {
+        next.vy = 0;
+        next.grounded = true;
+      }
     }
   }
   return next;

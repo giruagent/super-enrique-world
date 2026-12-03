@@ -16,6 +16,8 @@ After one successful online load, allow the service worker to install and activa
 
 ## Updates
 
+Every change delivery must update `package.json` and `package-lock.json` together with `npm version <version> --no-git-tag-version` before opening or updating its PR. Update the README version summary as well. Use a patch for fixes/polish and a minor for new gameplay or campaign content; intermediate commits of the same delivery do not each need a bump. Never deploy a changed build with an already deployed app version.
+
 The build versions its cache with the app version declared in `package.json`. New workers install into a separate cache and wait while the prior worker controls open pages. The production worker does not call skipWaiting or clients.claim. Once old pages close, activation removes stale app caches. Navigation requests use network-first to avoid indefinitely stale HTML; hashed chunks stay cache-first. If a precache request fails, installation fails rather than activating an incomplete offline shell.
 
 The campaign, procedural environment art, enemy art, and original synthesized score ship in the local hashed app bundle. All can run offline. Audio uses a user gesture to start or resume, and a separate local sound preference persists when storage is available. Test sound after backgrounding, returning to the app, and explicitly resuming play.
