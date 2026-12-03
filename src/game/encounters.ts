@@ -14,6 +14,13 @@ export const CANDY_ENEMY_KINDS = [
   "meringue-puffer",
   "jawbreaker-skipper",
 ] as const;
+export const BEACH_ENEMY_KINDS = [
+  "sand-crab",
+  "gull-diver",
+  "urchin-warden",
+  "jelly-drifter",
+  "shell-spinner",
+] as const;
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
@@ -24,10 +31,12 @@ export const ENEMY_KINDS = [
   "skitter",
   "hopper",
   ...CANDY_ENEMY_KINDS,
+  ...BEACH_ENEMY_KINDS,
   "furnace",
   "sentinel",
   "colossus",
   "moldmaster",
+  "saltwarden",
 ] as const;
 export const POWER_KINDS = ["guard", "spring", "sail", "overdrive"] as const;
 
@@ -58,6 +67,7 @@ export const BOSS_NAMES = {
   colossus: "Storm Colossus",
   tidekeeper: "The Tidekeeper",
   moldmaster: "The Moldmaster",
+  saltwarden: "The Saltwarden",
 } as const;
 
 export function bossName(enemy: Enemy) {
@@ -65,7 +75,8 @@ export function bossName(enemy: Enemy) {
     enemy.kind === "sentinel" ||
     enemy.kind === "colossus" ||
     enemy.kind === "tidekeeper" ||
-    enemy.kind === "moldmaster"
+    enemy.kind === "moldmaster" ||
+    enemy.kind === "saltwarden"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
@@ -73,7 +84,8 @@ export function bossName(enemy: Enemy) {
 export function bossHealth(enemy: Enemy) {
   return enemy.kind === "colossus" ||
     enemy.kind === "tidekeeper" ||
-    enemy.kind === "moldmaster"
+    enemy.kind === "moldmaster" ||
+    enemy.kind === "saltwarden"
     ? 6
     : 3;
 }
@@ -81,6 +93,7 @@ export function bossHealth(enemy: Enemy) {
 export const COLOSSUS_CYCLE = 3.5;
 export const TIDEKEEPER_CYCLE = 5.4;
 export const MOLDMASTER_CYCLE = 6;
+export const SALTWARDEN_CYCLE = 6.4;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -95,6 +108,19 @@ export function moldmasterStage(hits = 0) {
 }
 
 export function bossPhase(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind === "saltwarden") {
+    const stage = saltwardenStage(hits);
+    const phase = time % SALTWARDEN_CYCLE;
+    const openStart = 3.4;
+    const openEnd = stage === 0 ? 5.4 : stage === 1 ? 5.2 : 4.9;
+    return phase < 1
+      ? "warning"
+      : phase < openStart
+        ? "charge"
+        : phase < openEnd
+          ? "open"
+          : "recover";
+  }
   if (enemy.kind === "moldmaster") {
     const stage = moldmasterStage(hits);
     const phase = time % MOLDMASTER_CYCLE;
@@ -262,11 +288,177 @@ export function moldmasterWave(enemy: Enemy, time: number, hits = 0) {
   return moldmasterWaves(enemy, time, hits)[0];
 }
 
+export function saltwardenStage(hits = 0) {
+  return hits < 2 ? 0 : hits < 4 ? 1 : 2;
+}
+
+export function saltwardenMotion(enemy: Enemy, time: number) {
+  const cycle = Math.floor(time / SALTWARDEN_CYCLE);
+  const phase = time - cycle * SALTWARDEN_CYCLE;
+  const direction = cycle % 2 === 0 ? 1 : -1;
+  // Anchor at the centre, lunge out, hold, return, then open at the centre.
+  const warning = 1;
+  const out = warning + 1.2;
+  const hold = out + 0.4;
+  const back = hold + 0.8;
+  let progress = 0;
+  if (phase < warning) progress = 0;
+  else if (phase < out)
+    progress = smoothStep((phase - warning) / (out - warning));
+  else if (phase < hold) progress = 1;
+  else if (phase < back)
+    progress = 1 - smoothStep((phase - hold) / (back - hold));
+  return {
+    x: enemy.x + direction * enemy.range * progress,
+    direction,
+    cycle,
+    phase,
+  };
+}
+
+/** Foam leaves the shell as it settles from the lunge; stage three adds a second sheet. */
+export function saltwardenWaves(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind !== "saltwarden") return [];
+  const stage = saltwardenStage(hits);
+  const { cycle, phase, direction, x } = saltwardenMotion(enemy, time);
+  const out = 2.2;
+  const windows: { from: number; reverse: boolean }[] =
+    stage === 2
+      ? [
+          { from: out, reverse: true },
+          { from: out + 0.85, reverse: false },
+        ]
+      : [{ from: out, reverse: true }];
+  const waves = [];
+  for (const window of windows) {
+    if (phase < window.from || phase >= window.from + 0.62) continue;
+    const travel = ((phase - window.from) / 0.62) * 250;
+    const heading = window.reverse ? -direction : direction;
+    waves.push({
+      x: x + heading * (44 + travel) - 30,
+      y: enemy.y - 10,
+      w: 60,
+      h: 8,
+      direction: heading,
+      cycle,
+    });
+  }
+  return waves;
+}
+
+export function saltwardenWave(enemy: Enemy, time: number, hits = 0) {
+  return saltwardenWaves(enemy, time, hits)[0];
+}
+
+/** Beach patrol phases: shape and posture carry the state, colour only supports it. */
+export function beachEnemyPhase(enemy: Enemy, time: number) {
+  if (enemy.kind === "sand-crab") {
+    const phase = cycleTime(time, 3);
+    return phase < 0.55 ? "brace" : phase < 2 ? "scuttle" : "pause";
+  }
+  if (enemy.kind === "gull-diver") {
+    const phase = cycleTime(time, 4.6);
+    return phase < 1.9
+      ? "glide"
+      : phase < 2.3
+        ? "fold"
+        : phase < 3.1
+          ? "dive"
+          : "climb";
+  }
+  if (enemy.kind === "urchin-warden") {
+    const phase = cycleTime(time, 3.6);
+    return phase < 1.3
+      ? "armed"
+      : phase < 1.7
+        ? "retracting"
+        : phase < 2.9
+          ? "retracted"
+          : "extending";
+  }
+  if (enemy.kind === "jelly-drifter") {
+    const phase = cycleTime(time, 3.2);
+    return phase < 0.7
+      ? "drift"
+      : phase < 1.3
+        ? "compress"
+        : phase < 2.3
+          ? "compressed"
+          : "expand";
+  }
+  if (enemy.kind === "shell-spinner") {
+    const phase = cycleTime(time, 3.8);
+    return phase < 2 ? "roll" : phase < 2.8 ? "spin" : "retract";
+  }
+  return "patrol";
+}
+
+export function beachEnemyMotion(enemy: Enemy, time: number) {
+  if (enemy.kind === "sand-crab") {
+    const phase = cycleTime(time, 3);
+    const direction = Math.floor(time / 3) % 2 === 0 ? 1 : -1;
+    const progress = smoothstep((phase - 0.55) / 1.45);
+    return {
+      offset: direction * (-enemy.range + 2 * enemy.range * progress),
+      lift: 0,
+      width: 24,
+    };
+  }
+  if (enemy.kind === "gull-diver") {
+    const phase = cycleTime(time, 4.6);
+    const glide = phase < 1.9 ? Math.sin((phase / 1.9) * Math.PI) : 0;
+    const dive =
+      phase < 2.3 ? 0 : phase < 3.1 ? smoothstep((phase - 2.3) / 0.8) : 1;
+    const climb = phase < 3.1 ? 1 : 1 - smoothstep((phase - 3.1) / 1.5);
+    return {
+      offset: glide * enemy.range,
+      lift: 18 * (1 - dive * climb),
+      width: 24,
+    };
+  }
+  if (enemy.kind === "shell-spinner") {
+    const phase = cycleTime(time, 3.8);
+    const direction = Math.floor(time / 3.8) % 2 === 0 ? 1 : -1;
+    const progress = smoothstep(phase / 2);
+    return {
+      offset: direction * (-enemy.range + 2 * enemy.range * progress),
+      lift: 0,
+      width: 22,
+    };
+  }
+  if (enemy.kind === "jelly-drifter") {
+    return {
+      offset: Math.sin(time * 0.7) * enemy.range,
+      lift: 14 + Math.sin(time * 1.1) * 3,
+      width: 20,
+    };
+  }
+  if (enemy.kind === "urchin-warden") {
+    return { offset: 0, lift: 0, width: 22 };
+  }
+  return { offset: 0, lift: 0, width: 20 };
+}
+
+export function isBeachEnemy(enemy: Enemy) {
+  return (BEACH_ENEMY_KINDS as readonly string[]).includes(enemy.kind);
+}
+
+export function beachStompGuarded(enemy: Enemy, time: number) {
+  if (enemy.kind === "urchin-warden")
+    return beachEnemyPhase(enemy, time) !== "retracted";
+  if (enemy.kind === "jelly-drifter")
+    return beachEnemyPhase(enemy, time) !== "compressed";
+  if (enemy.kind === "shell-spinner")
+    return beachEnemyPhase(enemy, time) !== "spin";
+  return false;
+}
+
 export function bossGuarded(enemy: Enemy, time: number, hits = 0) {
   return (
     (enemy.kind === "colossus" ||
       enemy.kind === "tidekeeper" ||
-      enemy.kind === "moldmaster") &&
+      enemy.kind === "moldmaster" ||
+      enemy.kind === "saltwarden") &&
     bossPhase(enemy, time, hits) !== "open"
   );
 }
@@ -312,7 +504,9 @@ export function isFlyingEnemy(enemy: Enemy) {
     enemy.kind === "marshmallow-bobber" ||
     enemy.kind === "licorice-eel" ||
     enemy.kind === "cotton-drifter" ||
-    enemy.kind === "wafer-glider"
+    enemy.kind === "wafer-glider" ||
+    enemy.kind === "gull-diver" ||
+    enemy.kind === "jelly-drifter"
   );
 }
 
@@ -544,6 +738,9 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const candyMotion = isCandyEnemy(enemy)
     ? candyEnemyMotion(enemy, time)
     : undefined;
+  const beachMotion = isBeachEnemy(enemy)
+    ? beachEnemyMotion(enemy, time)
+    : undefined;
   const moldMotion =
     enemy.kind === "moldmaster"
       ? moldmasterMotion(enemy, time, hits)
@@ -551,25 +748,30 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const w =
     enemy.kind === "colossus"
       ? 76
-      : enemy.kind === "tidekeeper" || enemy.kind === "moldmaster"
+      : enemy.kind === "tidekeeper" ||
+          enemy.kind === "moldmaster" ||
+          enemy.kind === "saltwarden"
         ? 88
         : boss
           ? 36
-          : (candyMotion?.width ?? 20);
+          : (candyMotion?.width ?? beachMotion?.width ?? 20);
   const h =
     enemy.kind === "colossus"
       ? 46
       : enemy.kind === "tidekeeper" || enemy.kind === "moldmaster"
         ? 52
-        : boss
-          ? 26
-          : 14;
+        : enemy.kind === "saltwarden"
+          ? 56
+          : boss
+            ? 26
+            : 14;
   const speed =
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
   const shellPhase = (((time + enemy.x / 100) % 3.4) + 3.4) % 3.4;
   const lift =
     candyMotion?.lift ??
+    beachMotion?.lift ??
     (enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
       : drone || enemy.kind === "moth"
@@ -586,16 +788,20 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
               Math.sin(((shellPhase - 1.9) / 1.5) * Math.PI) * enemy.range
           : enemy.kind === "tidekeeper"
             ? tidekeeperMotion(enemy, time).x - w / 2
-            : enemy.kind === "moldmaster"
-              ? moldMotion!.x - w / 2
-              : candyMotion
-                ? enemy.x + candyMotion.offset - w / 2
-                : enemy.x +
-                  (enemy.kind === "reedling" || enemy.kind === "moth"
-                    ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
-                    : Math.sin(phase)) *
-                    enemy.range -
-                  w / 2,
+            : enemy.kind === "saltwarden"
+              ? saltwardenMotion(enemy, time).x - w / 2
+              : enemy.kind === "moldmaster"
+                ? moldMotion!.x - w / 2
+                : candyMotion
+                  ? enemy.x + candyMotion.offset - w / 2
+                  : beachMotion
+                    ? enemy.x + beachMotion.offset - w / 2
+                    : enemy.x +
+                      (enemy.kind === "reedling" || enemy.kind === "moth"
+                        ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
+                        : Math.sin(phase)) *
+                        enemy.range -
+                      w / 2,
     y: enemy.y - h - lift - (moldMotion?.lift ?? 0),
     w,
     h,

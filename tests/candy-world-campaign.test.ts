@@ -41,7 +41,7 @@ test("Candy World keeps five stable slots with all five routes published", () =>
       "the-moldmaster",
     ],
   );
-  assert.equal(LEVELS.at(-1)?.id, "the-moldmaster");
+  assert.equal(LEVELS.at(-1)?.id, "the-saltwarden");
   for (const id of routeIds) assert.equal(worldForRoute(id)?.id, "candy-world");
 });
 

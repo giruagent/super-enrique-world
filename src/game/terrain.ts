@@ -86,7 +86,31 @@ export function stepTerrainPlayer(
     ...level,
     platforms: [...level.platforms, ...current, ...currentLifts],
   };
-  const next = stepPlayer(carried, input, dt, movingLevel, spring, sail);
+  const driftDeck = level.platforms.find(
+    (p) =>
+      p.drift !== undefined &&
+      carried.grounded &&
+      Math.abs(carried.y + PLAYER.height - p.y) < 0.1 &&
+      carried.x + PLAYER.width > p.x &&
+      carried.x < p.x + p.w,
+  );
+  let riding = carried;
+  if (driftDeck?.drift) {
+    const candidate = {
+      ...carried,
+      x: carried.x + driftDeck.drift * dt,
+    };
+    const blocked = level.platforms.some(
+      (p) =>
+        p.solid &&
+        candidate.x < p.x + p.w &&
+        candidate.x + PLAYER.width > p.x &&
+        candidate.y < p.y + p.h &&
+        candidate.y + PLAYER.height > p.y + 0.1,
+    );
+    if (!blocked) riding = candidate;
+  }
+  const next = stepPlayer(riding, input, dt, movingLevel, spring, sail);
   const updraft = (level.updrafts ?? []).find(
     (z) =>
       carried.x + PLAYER.width > z.x &&
@@ -95,5 +119,25 @@ export function stepTerrainPlayer(
       carried.y < z.y + z.h,
   );
   if (!next.grounded && updraft) next.vy = Math.min(next.vy, -updraft.strength);
+  const surge = (level.surges ?? []).find(
+    (z) =>
+      next.x + PLAYER.width > z.x &&
+      next.x < z.x + z.w &&
+      next.y + PLAYER.height > z.y &&
+      next.y < z.y + z.h,
+  );
+  if (!next.grounded && surge) {
+    const phase =
+      (((time % surge.period) + surge.period) % surge.period) / surge.period;
+    const pulse = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+    next.x = Math.max(
+      0,
+      Math.min(
+        level.width - PLAYER.width,
+        next.x +
+          Math.sign(surge.strength) * Math.abs(surge.strength) * pulse * dt,
+      ),
+    );
+  }
   return next;
 }

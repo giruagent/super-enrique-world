@@ -1,5 +1,6 @@
 import { drawGardenEnemy } from "./glasswater-art.ts";
 import { drawCandyEnemy, drawMoldmaster } from "./candy-enemy-art.ts";
+import { drawBeachEnemy, drawSaltwarden } from "./beach-enemy-art.ts";
 import {
   colossusMotion,
   bossGuarded,
@@ -7,6 +8,7 @@ import {
   bossPhase,
   bossName,
   enemyBounds,
+  isBeachEnemy,
   isCandyEnemy,
   type Enemy,
   type BossSupply,
@@ -108,6 +110,14 @@ export function drawEnemy(
   }
   if (isCandyEnemy(enemy)) {
     drawCandyEnemy(ctx, enemy, time, reducedMotion);
+    return;
+  }
+  if (isBeachEnemy(enemy)) {
+    drawBeachEnemy(ctx, enemy, time, reducedMotion);
+    return;
+  }
+  if (enemy.kind === "saltwarden") {
+    drawSaltwarden(ctx, enemy, time, hits, reducedMotion, hitAge);
     return;
   }
   const { x, y, w, h } = enemyBounds(enemy, time);

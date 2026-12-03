@@ -34,6 +34,19 @@ class RecordingContext {
     this.matrix[4] += this.matrix[0] * x + this.matrix[2] * y;
     this.matrix[5] += this.matrix[1] * x + this.matrix[3] * y;
   }
+  rotate(angle: number) {
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const [a, b, c, d, e, f] = this.matrix as Matrix;
+    this.matrix = [
+      a * cos + c * sin,
+      b * cos + d * sin,
+      -a * sin + c * cos,
+      -b * sin + d * cos,
+      e,
+      f,
+    ];
+  }
   scale(x: number, y: number) {
     this.matrix[0] *= x;
     this.matrix[2] *= x;
@@ -83,16 +96,39 @@ class RecordingContext {
     this.point(x, y);
     this.point(x + w, y + h);
   }
+  bezierCurveTo(
+    c1x: number,
+    c1y: number,
+    c2x: number,
+    c2y: number,
+    x: number,
+    y: number,
+  ) {
+    this.point(c1x, c1y);
+    this.point(c2x, c2y);
+    this.point(x, y);
+  }
 }
 
 const kinds = ENEMY_KINDS.filter(
   (kind) => !bossName({ kind, x: 0, y: 0, range: 1 }),
 );
 
+// Decorative claws, spines, wings, and fins may overhang by up to 4px; the
+// torso must still coincide with the collision body.
+const decorativeOverhang = new Set([
+  "moth",
+  "sand-crab",
+  "gull-diver",
+  "urchin-warden",
+  "jelly-drifter",
+  "shell-spinner",
+]);
+
 for (const kind of kinds) {
   test(`${kind} art stays inside its collision body`, () => {
     const enemy: Enemy = { kind, x: 100, y: 200, range: 20 };
-    const allowed = kind === "moth" ? 4 : 1;
+    const allowed = decorativeOverhang.has(kind) ? 4 : 1;
     for (const time of [0, 0.5, 0.8, 1.4, 2.5, 4.2]) {
       const bounds = enemyBounds(enemy, time);
       const ctx = new RecordingContext();
