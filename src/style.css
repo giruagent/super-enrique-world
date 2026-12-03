@@ -682,6 +682,11 @@ h2 {
   border-color: #c6e8bc;
   background: #315a58;
 }
+@media (max-width: 360px) {
+  .world-nav:has(> :nth-child(3)) button {
+    padding-inline: 3px;
+  }
+}
 .world-note {
   font-size: 0.72rem;
   line-height: 1.35;
