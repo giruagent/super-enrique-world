@@ -74,7 +74,10 @@ const $ = <T extends HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 type Mode = "menu" | "playing" | "paused" | "clear";
 
-export function startGame(draftLevel?: Level) {
+export function startGame(
+  draftLevel?: Level,
+  mountDraftMenu?: (routeMap: HTMLElement) => void,
+) {
   const isDraft = Boolean(draftLevel);
   const canvas = $("#game-canvas") as HTMLCanvasElement;
   const playfield = $("#playfield");
@@ -285,7 +288,13 @@ export function startGame(draftLevel?: Level) {
     routeMap.append(button);
   }
   if (isDraft) {
-    routeMap.hidden = true;
+    if (mountDraftMenu) {
+      mountDraftMenu(routeMap);
+      $("#menu-title").textContent = "Candy World";
+      $("#map-title").textContent = "World 3 · Routes 11–15";
+    } else {
+      routeMap.hidden = true;
+    }
     worldNav.hidden = true;
     worldNote.hidden = true;
     resetDefeats();
@@ -296,7 +305,7 @@ export function startGame(draftLevel?: Level) {
       `${level.title} platform game`,
     );
     $("#menu-intro").textContent = level.intro;
-    startButton.lastChild!.textContent = " Start draft";
+    startButton.lastChild!.textContent = " Start Candy Market";
     $("#clear-eyebrow").textContent = level.title;
     $("#pause-summary").textContent = `${level.title} is holding the line.`;
     attempt = makeAttempt(level);

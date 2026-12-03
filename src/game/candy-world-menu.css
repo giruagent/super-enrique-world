@@ -1,0 +1,66 @@
+.route-map.candy-world-map {
+  display: block;
+  min-height: 0;
+  background: #391d38;
+  color: #fff4e8;
+  border: 1px solid #99527b;
+  border-radius: 12px;
+  padding: 0.45rem;
+}
+
+.candy-world-map::before {
+  display: none;
+}
+
+.candy-world-routes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.candy-world-routes li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 7px;
+}
+
+.candy-world-routes li[aria-current="true"] {
+  color: #2b142c;
+  background: #ffc8df;
+}
+
+.candy-world-marker {
+  display: grid;
+  place-items: center;
+  min-width: 1.7rem;
+  min-height: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.candy-world-state {
+  font-size: 0.72rem;
+  text-align: end;
+}
+
+@media (max-height: 470px) and (orientation: landscape) {
+  .candy-world-routes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .candy-world-routes li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .candy-world-state {
+    grid-column: 2;
+    text-align: start;
+  }
+}

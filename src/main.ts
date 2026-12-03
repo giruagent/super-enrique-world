@@ -7,8 +7,11 @@ const draftRequested =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).get("draft") === "candy-market";
 if (draftRequested) {
-  void import("./game/levels/candy-market-draft.ts").then(
-    ({ CANDY_MARKET_DRAFT }) => startGame(CANDY_MARKET_DRAFT),
+  void Promise.all([
+    import("./game/levels/candy-market-draft.ts"),
+    import("./game/candy-world-menu.ts"),
+  ]).then(([{ CANDY_MARKET_DRAFT }, { mountCandyWorldMenu }]) =>
+    startGame(CANDY_MARKET_DRAFT, mountCandyWorldMenu),
   );
 } else {
   startGame();
