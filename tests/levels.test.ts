@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import candyMainReplay from "./fixtures/candy-market-main.json" with { type: "json" };
 import cookieMainReplay from "./fixtures/cookie-ovens-main.json" with { type: "json" };
+import syrupMainReplay from "./fixtures/syrup-canals-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -32,6 +33,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "the-tidekeeper",
       "candy-market",
       "cookie-ovens",
+      "syrup-canals",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -55,7 +57,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 12);
+  assert.equal(LEVELS.length, 13);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -93,11 +95,19 @@ test("every route has a deterministic no-stamp path to its exit", () => {
   const jumpRight = { left: false, right: true, jump: true };
 
   for (const level of LEVELS) {
-    if (level.id === "candy-market" || level.id === "cookie-ovens") {
+    if (
+      level.id === "candy-market" ||
+      level.id === "cookie-ovens" ||
+      level.id === "syrup-canals"
+    ) {
       // These routes combine gummies, short decks, and candy patrols rather
       // than tall terraces. Verify their actual exits through simulation.
       const fixture =
-        level.id === "candy-market" ? candyMainReplay : cookieMainReplay;
+        level.id === "candy-market"
+          ? candyMainReplay
+          : level.id === "cookie-ovens"
+            ? cookieMainReplay
+            : syrupMainReplay;
       let attempt = makeAttempt(level);
       let cleared = false;
       for (const segment of fixture) {
@@ -107,7 +117,7 @@ test("every route has a deterministic no-stamp path to its exit", () => {
             level,
             {
               ...idle,
-              right: segment.right,
+              right: segment.right ?? false,
               jump: segment.jump ?? false,
             },
             1 / 60,

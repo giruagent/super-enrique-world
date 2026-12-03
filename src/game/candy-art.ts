@@ -249,3 +249,116 @@ export function drawCandySyrup(
   }
   context.restore();
 }
+
+/**
+ * Syrup Canals layers a quiet lock wall behind the playable quays: candy
+ * warehouses on stone footings, copper pipes, and slow caramel water. The
+ * bright quay edge stays the loudest line in the scene.
+ */
+export function drawSyrupCanals(
+  context: CanvasRenderingContext2D,
+  camera: number,
+  width: number,
+  height: number,
+) {
+  const bank = height * 0.78;
+  const water = height * 0.87;
+  const offset = camera * 0.22;
+  context.save();
+
+  context.fillStyle = "#2a2c40";
+  context.fillRect(0, bank, width, height - bank);
+
+  // Distant lock warehouses with visible footings.
+  const spacing = 218;
+  const first = Math.floor((offset - spacing) / spacing);
+  const last = Math.ceil((offset + width) / spacing);
+  for (let index = first; index <= last; index++) {
+    const x = index * spacing - offset;
+    const top = bank - (44 + (index % 3) * 10);
+    context.fillStyle = index % 2 === 0 ? "#3a354d" : "#44384f";
+    context.fillRect(x + 18, top, 150, bank - top);
+    context.fillStyle = "#51445c";
+    context.beginPath();
+    context.moveTo(x + 8, top);
+    context.lineTo(x + 92, top - 20);
+    context.lineTo(x + 178, top);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#ffd9a244";
+    for (let window = 0; window < 3; window++)
+      context.fillRect(x + 38 + window * 36, top + 18, 13, 16);
+    context.fillStyle = "#6b4d4f";
+    context.fillRect(x + 30, bank - 5, 24, 5);
+    context.fillRect(x + 130, bank - 5, 24, 5);
+  }
+
+  // Copper pipe run and valve handles.
+  context.strokeStyle = "#8b6a58";
+  context.lineWidth = 5;
+  context.beginPath();
+  context.moveTo(0, height * 0.38);
+  context.lineTo(width, height * 0.38);
+  context.stroke();
+  context.strokeStyle = "#b28a6a";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(0, height * 0.38 - 1);
+  context.lineTo(width, height * 0.38 - 1);
+  context.stroke();
+  const valveOffset = camera * 0.34;
+  for (let index = 0; index < width / 190 + 2; index++) {
+    const x = index * 190 - (valveOffset % 190);
+    context.strokeStyle = "#d0a477";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(x, height * 0.38, 7, 0, Math.PI * 2);
+    context.moveTo(x - 9, height * 0.38);
+    context.lineTo(x + 9, height * 0.38);
+    context.stroke();
+  }
+
+  // Lock gate posts frame the canal without reading as platforms.
+  const gateOffset = camera * 0.3;
+  for (let index = 0; index < width / 260 + 2; index++) {
+    const x = index * 260 - (gateOffset % 260);
+    context.fillStyle = "#3b2d3d";
+    context.fillRect(x, bank - 6, 12, water - bank + 12);
+    context.fillStyle = "#c08a5a";
+    context.fillRect(x + 2, bank - 2, 8, 3);
+    context.fillStyle = "#5b4150";
+    context.fillRect(x + 12, bank + 4, 34, 4);
+  }
+
+  // Caramel water with slow current lines.
+  context.fillStyle = "#37242d";
+  context.fillRect(0, water, width, height - water);
+  context.fillStyle = "#b56844";
+  context.fillRect(0, water, width, 2);
+  context.fillStyle = "#e09a6277";
+  for (let ripple = -1; ripple < width / 46 + 1; ripple++) {
+    const x = ripple * 46 - ((camera * 0.42) % 46);
+    context.fillRect(x, water + 10 + (ripple % 2) * 4, 22, 1);
+  }
+  context.restore();
+}
+
+export function drawSyrupCanalPit(
+  context: CanvasRenderingContext2D,
+  x: number,
+  width: number,
+) {
+  context.save();
+  context.fillStyle = "#241722";
+  context.fillRect(x, 248, width, 62);
+  context.fillStyle = "#a85a3e";
+  context.fillRect(x, 250, width, 3);
+  context.fillStyle = "#d78a5a";
+  for (let bubble = 6; bubble + 5 < width; bubble += 13)
+    context.fillRect(x + bubble, 258 + (bubble % 4), 5, 2);
+  context.fillStyle = "#472a31";
+  context.fillRect(x, 268, width, 42);
+  context.fillStyle = "#5f3634";
+  context.fillRect(x, 268, width, 1);
+  context.restore();
+}

@@ -5,6 +5,8 @@ import {
   drawCandySyrup,
   drawCookieOvens,
   drawOvenPit,
+  drawSyrupCanals,
+  drawSyrupCanalPit,
 } from "./candy-art.ts";
 import {
   drawCanal,
@@ -116,7 +118,7 @@ export function startGame() {
       id === "glasswater"
         ? "2-1 Lantern Landing · World 2 · Clear each route to unlock the next. The Tidekeeper waits in the reservoir."
         : id === "candy-world"
-          ? "World 3 · Candy World · Clear Candy Market to open Cookie Ovens. Three routes remain."
+          ? "World 3 · Candy World · Cookie Ovens opens Syrup Canals. Two routes remain."
           : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
@@ -1018,6 +1020,8 @@ export function startGame() {
       drawConservatory(context, decorCamera, viewWidth, viewHeight, level.id);
     else if (level.id === "cookie-ovens")
       drawCookieOvens(context, decorCamera, viewWidth, viewHeight);
+    else if (level.id === "syrup-canals")
+      drawSyrupCanals(context, decorCamera, viewWidth, viewHeight);
     else if (candy)
       drawCandyMarket(context, decorCamera, viewWidth, viewHeight);
     else
@@ -1049,6 +1053,8 @@ export function startGame() {
           prefersReducedMotion.matches ? 0 : elapsed,
         );
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
+      else if (level.id === "syrup-canals")
+        drawSyrupCanalPit(context, gap.x, gap.w);
       else if (candy) drawCandySyrup(context, gap.x, gap.w);
       else drawShaft(context, gap.x, gap.w, level.palette.hazard);
     }

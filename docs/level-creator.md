@@ -16,9 +16,9 @@ All additions must meet the [game quality standards](quality-standards.md). The 
 
 ## Candy Market and gummy platforms
 
-Candy Market is the first route of Candy World and unlocks after The Tidekeeper; Cookie Ovens unlocks after Candy Market. The campaign map previews the three remaining slots without making them playable. Use `npm run level -- validate candy-market` and `npm run level -- validate cookie-ovens` to inspect terrain and gaps, then run their main and all-stamp replays in `tests/fixtures/` with `npm run level -- replay <route-id> <replay.json>`.
+Candy Market is the first route of Candy World and unlocks after The Tidekeeper; Cookie Ovens unlocks after Candy Market, and Syrup Canals unlocks after Cookie Ovens. The campaign map previews the two remaining slots without making them playable. Use `npm run level -- validate <route-id>` to inspect terrain and gaps, then run the main and all-stamp replays in `tests/fixtures/` with `npm run level -- replay <route-id> <replay.json>`.
 
-Cookie Ovens keeps gummy rebounds but raises the route into an oven gallery. Follow a launch with exactly one readable decision, and keep optional cooling racks at jump-step heights that still leave a floor recovery. Its high route carries stamp and power rewards; verify a low clear without either.
+Cookie Ovens keeps gummy rebounds but raises the route into an oven gallery. Follow a launch with exactly one readable decision, and keep optional cooling racks at jump-step heights that still leave a floor recovery. Syrup Canals turns the quay edge into the decision: wait for a caramel puddle or an eel dive, read the taffy ribbon's tense pose, and keep every lantern on permanent ground. Both high routes carry stamp and power rewards; verify a low clear without either.
 
 The [candy enemy catalog](candy-enemy-catalog.md) documents the twelve ordinary Candy kinds, their guarded windows, patrol reaches, and intended placement order. Grounded kinds need a deck covering their full `enemyPatrolReach`; flyers need open space. New kinds are validated by `npm run level -- validate` like any other enemy.
 

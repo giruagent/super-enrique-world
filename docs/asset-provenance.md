@@ -59,6 +59,10 @@ The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, can
 
 The peppermint signs and striped market stalls are original procedural Canvas artwork in `src/game/candy-art.ts`; the Candy Market melody and bass loop are original synthesized arrangements in `src/game/audio.ts`. Gummy platforms use a rounded silhouette and landing chevron. The licorice roller and sugar hopper are original procedural shapes in `src/game/candy-enemy-art.ts`; their windup, roll, compression, hop, and recovery silhouettes are aligned to their collision bodies. No reference sprite or external character art was used. Candy World uses the existing campaign menu components and route markers. No external artwork, sounds, fonts, or runtime assets were added; the supplied character files remain unchanged.
 
+## Syrup Canals (0.16.0)
+
+The canal warehouse silhouettes, lock-gate posts, copper pipe run, valve handles, caramel water, and canal-gap art in `src/game/candy-art.ts` are original procedural Canvas artwork created for this project. The Syrup Canals melody, bass progression, and tempo are an original local arrangement in `src/game/audio.ts` synthesized with browser oscillators. The route reuses the original taffy puller, caramel drip, licorice eel, marshmallow bobber, and gumdrop sentry art and behaviour. No external raster, vector, font, sampled-audio, or runtime assets were added; the supplied character atlas and map remain unchanged.
+
 ## Candy enemy catalog (0.15.0)
 
 The taffy puller, caramel drip, marshmallow bobber, licorice eel, gumdrop sentry, lollipop sentry, cotton drifter, wafer glider, meringue puffer, and jawbreaker skipper in `src/game/candy-enemy-art.ts` are original procedural Canvas artwork created for this project. Their animation phases, guarded windows, expanding bodies, and flying patrols are original design and code in `src/game/encounters.ts`. They reuse the existing candy palette and add no external raster, vector, font, sampled-audio, or runtime assets. The supplied character atlas, map, existing route data, and boss art remain unchanged.

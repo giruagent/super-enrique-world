@@ -92,6 +92,10 @@ Reworked every ordinary enemy in the Workshop, Glasswater, and Candy districts w
 
 Ten new ordinary candy enemies are implemented as reusable engine kinds with original procedural art and deterministic cycles: taffy puller, caramel drip, marshmallow bobber, licorice eel, gumdrop sentry, lollipop sentry, cotton drifter, wafer glider, meringue puffer, and jawbreaker skipper. Guarded stomp windows, expanding taffy/meringue bodies, flying patrol validation, and a wider patrol-reach check are shared rules. Art and behaviour tests cover every kind, and a production contact sheet was inspected. No published route places them yet; Syrup Canals and Spun Sugar Tower remain unimplemented. See [Candy enemy catalog](candy-enemy-catalog.md).
 
+## 0.16.0 · Syrup Canals
+
+Candy World's third route publishes the first group of catalog enemies: taffy pullers, caramel drips, licorice eels, marshmallow bobbers, and gumdrop sentries. Five quays and two optional upper walks carry three stamps and two lanterns through a canal lock. The mandatory route clears with no power-ups, and the all-stamp route banks all three IDs without a retry. See [Syrup Canals quality](syrup-canals-quality.md). Spun Sugar Tower and The Moldmaster remain unimplemented.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

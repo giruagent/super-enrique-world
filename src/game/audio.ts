@@ -56,6 +56,11 @@ const melodies = [
     74, 0, 77, 81, 0, 79, 77, 0, 72, 0, 74, 77, 0, 81, 79, 0, 76, 0, 79, 83, 0,
     81, 79, 0, 74, 0, 77, 81, 0, 79, 74, 0,
   ],
+  // Syrup Canals: a lilting dock call that drifts over a slow lock rhythm.
+  [
+    72, 0, 76, 79, 81, 0, 79, 76, 74, 0, 77, 81, 0, 79, 77, 0, 76, 0, 81, 84, 0,
+    83, 81, 0, 79, 0, 76, 72, 0, 74, 77, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -70,6 +75,7 @@ const bass = [
   [43, 50, 55, 48],
   [41, 50, 46, 48],
   [38, 41, 43, 38],
+  [36, 40, 41, 43],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -191,7 +197,9 @@ export class GameAudio {
     const roots = bass[this.track] ?? bass[0]!;
     const interval =
       30 /
-      [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120][this.track]!;
+      [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114][
+        this.track
+      ]!;
     if (this.nextNote < now) this.nextNote = now + 0.02;
     while (this.nextNote < now + 0.09) {
       const pitch = melody[this.step]!;
