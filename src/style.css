@@ -443,6 +443,11 @@ h2 {
   font-size: 0.8rem;
 }
 .touch-controls .weapon-button {
+  /* Stacked above Jump instead of joining the row: adding it must never shift
+     the Jump button, which players hold by muscle memory. */
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
   background: linear-gradient(145deg, #bafaf0, #71d9db);
   border-color: #e0fff6;
   color: #102736;
