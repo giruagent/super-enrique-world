@@ -74,7 +74,8 @@ const $ = <T extends HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 type Mode = "menu" | "playing" | "paused" | "clear";
 
-export function startGame() {
+export function startGame(draftLevel?: Level) {
+  const isDraft = Boolean(draftLevel);
   const canvas = $("#game-canvas") as HTMLCanvasElement;
   const playfield = $("#playfield");
   const context = canvas.getContext("2d")!;
@@ -129,14 +130,16 @@ export function startGame() {
     });
     worldNav.append(button);
   }
-  let level: Level = DYE_STEPS;
-  let progress = (() => {
-    try {
-      return readProgress(localStorage).progress;
-    } catch {
-      return { version: 1 as const, cleared: [], bankedStamps: [] };
-    }
-  })();
+  let level: Level = draftLevel ?? DYE_STEPS;
+  let progress = isDraft
+    ? { version: 1 as const, cleared: [], bankedStamps: [] }
+    : (() => {
+        try {
+          return readProgress(localStorage).progress;
+        } catch {
+          return { version: 1 as const, cleared: [], bankedStamps: [] };
+        }
+      })();
   const status = $("#hud-status");
   const stampStatus = $("#stamp-status");
   const powerStatus = $("#power-status");
@@ -281,13 +284,32 @@ export function startGame() {
     button.addEventListener("click", () => selectRoute(route.id));
     routeMap.append(button);
   }
-  selectRoute(
-    LEVELS.find(
-      (route) =>
-        !progress.cleared.includes(route.id) &&
-        isLevelUnlocked(route.id, progress.cleared),
-    )?.id ?? level.id,
-  );
+  if (isDraft) {
+    routeMap.hidden = true;
+    worldNav.hidden = true;
+    worldNote.hidden = true;
+    resetDefeats();
+    $("#district-title").textContent = level.title;
+    document.title = `Super Enrique World — ${level.title}`;
+    $("#game-layout").setAttribute(
+      "aria-label",
+      `${level.title} platform game`,
+    );
+    $("#menu-intro").textContent = level.intro;
+    startButton.lastChild!.textContent = " Start draft";
+    $("#clear-eyebrow").textContent = level.title;
+    $("#pause-summary").textContent = `${level.title} is holding the line.`;
+    attempt = makeAttempt(level);
+    startButton.disabled = validateLevel(level).length > 0;
+  } else {
+    selectRoute(
+      LEVELS.find(
+        (route) =>
+          !progress.cleared.includes(route.id) &&
+          isLevelUnlocked(route.id, progress.cleared),
+      )?.id ?? level.id,
+    );
+  }
   touchControls.inert = true;
   gameColumn.dataset.mode = "menu";
 
@@ -341,7 +363,11 @@ export function startGame() {
     status.textContent = relayHudLabel(0, level.checkpoints.length);
     bannerUntil = 0;
     setMode("playing");
-    if (level.id === DYE_STEPS.id)
+    if (isDraft)
+      showBanner(
+        "Land on a round gummy from above; follow the pale chevron to the next safe landing.",
+      );
+    else if (level.id === DYE_STEPS.id)
       showBanner("Land on winders from above to bounce.");
     else
       live.textContent = `${level.title} started. Painted bars mark safe landings.`;
@@ -452,9 +478,14 @@ export function startGame() {
   $("#restart-button").addEventListener("click", resetRoute);
   $("#again-button").addEventListener("click", resetRoute);
   const leaveRoute = () => {
-    selectRoute(level.id);
+    if (!isDraft) selectRoute(level.id);
+    clearInputs();
     setMode("menu");
-    routeMap.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+    if (isDraft) startButton.focus({ preventScroll: true });
+    else
+      routeMap
+        .querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+        ?.focus();
   };
   $("#choose-route-button").addEventListener("click", leaveRoute);
   $("#leave-route-button").addEventListener("click", leaveRoute);
@@ -733,6 +764,11 @@ export function startGame() {
         case "stomp":
           audio.play(event.kind);
           break;
+        case "bounce":
+          audio.play("jump");
+          live.textContent =
+            "Gummy bounce! Keep steering toward the marked landing.";
+          break;
         case "retry":
           break;
         case "power":
@@ -905,6 +941,15 @@ export function startGame() {
   function finishRoute() {
     const run = attempt.run;
     const collected = [...run.collected];
+    if (isDraft) {
+      $("#clear-summary").textContent =
+        `${level.title} complete. Draft progress is not saved.`;
+      $("#next-button").hidden = true;
+      live.textContent = `${level.title} complete. Draft progress is not saved.`;
+      audio.play("clear");
+      setMode("clear");
+      return;
+    }
     let saved: ReturnType<typeof recordClear>;
     try {
       saved = recordClear(localStorage, level.id, collected);
@@ -1025,9 +1070,31 @@ export function startGame() {
         continue;
       }
       context.fillStyle = level.palette.platform;
-      roundedRect(context, platform.x, platform.y, platform.w, platform.h, 3);
-      context.fillStyle = level.palette.platformTop;
-      context.fillRect(platform.x, platform.y, platform.w, 5);
+      if (platform.rebound !== undefined) {
+        context.beginPath();
+        context.moveTo(platform.x, platform.y + platform.h);
+        context.lineTo(platform.x + 5, platform.y + 3);
+        context.quadraticCurveTo(
+          platform.x + platform.w / 2,
+          platform.y - 9,
+          platform.x + platform.w - 5,
+          platform.y + 3,
+        );
+        context.lineTo(platform.x + platform.w, platform.y + platform.h);
+        context.closePath();
+        context.fill();
+        context.strokeStyle = level.palette.platformTop;
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(platform.x + platform.w / 2 - 5, platform.y + 5);
+        context.lineTo(platform.x + platform.w / 2, platform.y + 1);
+        context.lineTo(platform.x + platform.w / 2 + 5, platform.y + 5);
+        context.stroke();
+      } else {
+        roundedRect(context, platform.x, platform.y, platform.w, platform.h, 3);
+        context.fillStyle = level.palette.platformTop;
+        context.fillRect(platform.x, platform.y, platform.w, 5);
+      }
       context.fillStyle = level.palette.platformMark;
       context.fillRect(platform.x + 8, platform.y + 9, 14, 2);
       for (

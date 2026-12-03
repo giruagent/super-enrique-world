@@ -12,6 +12,10 @@ Start with the repository [agent instructions](../AGENTS.md), [game design](game
 
 All additions must meet the [game quality standards](quality-standards.md). The world catalog in src/game/worlds.ts defines exactly five slots per world; register only verified playable routes in LEVELS.
 
+## Unregistered Candy Market development draft
+
+Run `npm run dev` and visit `/?draft=candy-market` to play the Plaza & Calle de los Puestos draft through the existing controls and simulation. The typed level stays outside `LEVELS`; the dev-only dynamic import prevents it from entering production output. In draft mode, the app skips campaign progress reads and writes. Its focused test validates the level and replays the main path and optional awning detour with `stepRun`. Keep this entry development-only unless a separately reviewed milestone approves campaign integration.
+
 ## Authoring rules
 
 - Coordinates are logical pixels, with positive Y downward. The world floor is Y=270 and the retry threshold is Y=300. Physics steps at 60 Hz. Player dimensions and movement values come from the catalog.

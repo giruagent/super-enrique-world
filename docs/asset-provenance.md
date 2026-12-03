@@ -55,6 +55,10 @@ The Colossus hit recoil, crown flash, and expanding armor shards are original Ca
 
 The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, canal water, ferry, Reedling and Pollen Moth are original Canvas artwork created for this project in glasswater-art.ts. The Lantern Landing melody and bass progression are original local synthesized compositions in audio.ts. No sampled audio, third-party art or external runtime dependencies were added. Enrique's character atlas and map remain unchanged.
 
+## Candy Market development draft
+
+The Plaza and Calle de los Puestos scene is authored level data rendered by the existing Canvas primitives. Rounded gummy silhouettes and landing chevrons use the project palette; no external art, audio, fonts, or runtime assets were added. The supplied character files remain unchanged.
+
 ## Glasswater routes 7–10 (0.11.0)
 
 Turning Gardens' irrigation wheel, Rainbell Canopy's layered trees, the moonlit Reservoir Approach, and the Tidekeeper's circular arena are original Canvas compositions in `src/game/glasswater-art.ts`. Shellbud, the Tidekeeper's animated ceramic crown and armor, and its water-wave projectile are original Canvas artwork. Four additional route motifs and bass arrangements are synthesized locally in `src/game/audio.ts`; they use Web Audio oscillators and require no audio files or third-party assets. Supplied character files remain byte-for-byte unchanged.
