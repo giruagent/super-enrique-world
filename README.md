@@ -2,7 +2,7 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
-**Version 0.12.0** adds Candy World to the existing campaign map and its first route, Candy Market: gummy rebounds, syrup crossings, optional awning paths, and original market art and music. Development mode opens all implemented routes for testing; production retains sequential unlocks. The remaining four Candy routes are not playable yet. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
+**Version 0.13.0** revises Candy Market with elevated platform routes, original candy enemy encounters, and optional power-up paths. The [creative level workflow](docs/level-quality-workflow.md) and [Candy quality record](docs/candy-market-quality.md) distinguish implemented content from pending verification and playtesting. Development mode opens all implemented routes for testing; production retains sequential unlocks. The remaining four Candy routes are not playable yet. See the [quality standards](docs/quality-standards.md) and [World 2 milestone](docs/world-2-progress.md).
 
 ## Play
 

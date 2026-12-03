@@ -57,7 +57,7 @@ The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, can
 
 ## Candy Market
 
-The peppermint signs and striped market stalls are original procedural Canvas artwork in `src/game/candy-art.ts`; the Candy Market melody and bass loop are original synthesized arrangements in `src/game/audio.ts`. Gummy platforms use a rounded silhouette and landing chevron. Candy World uses the existing campaign menu components and route markers. No external artwork, sounds, fonts, or runtime assets were added; the supplied character files remain unchanged.
+The peppermint signs and striped market stalls are original procedural Canvas artwork in `src/game/candy-art.ts`; the Candy Market melody and bass loop are original synthesized arrangements in `src/game/audio.ts`. Gummy platforms use a rounded silhouette and landing chevron. The licorice roller and sugar hopper are original procedural shapes in `src/game/candy-enemy-art.ts`; their windup, roll, compression, hop, and recovery silhouettes are aligned to their collision bodies. No reference sprite or external character art was used. Candy World uses the existing campaign menu components and route markers. No external artwork, sounds, fonts, or runtime assets were added; the supplied character files remain unchanged.
 
 ## Glasswater routes 7–10 (0.11.0)
 
