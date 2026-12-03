@@ -141,9 +141,18 @@ export function shellbudOpen(enemy: Enemy, time: number) {
   return phase < 1.6;
 }
 
+function licoriceLeg(time: number) {
+  const roundTrip = ((time % 6.4) + 6.4) % 6.4;
+  const returning = roundTrip >= 3.2;
+  return {
+    phase: returning ? roundTrip - 3.2 : roundTrip,
+    direction: returning ? -1 : 1,
+  };
+}
+
 export function candyEnemyPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "licorice-roller") {
-    const phase = ((time % 3.2) + 3.2) % 3.2;
+    const { phase } = licoriceLeg(time);
     return phase < 0.7 ? "windup" : phase < 2.1 ? "roll" : "rest";
   }
   if (enemy.kind === "sugar-hopper") {
@@ -154,11 +163,9 @@ export function candyEnemyPhase(enemy: Enemy, time: number) {
 }
 
 export function candyEnemyMotion(enemy: Enemy, time: number) {
-  const rollerCycle = Math.floor(time / 3.2);
-  const rollerPhase = ((time % 3.2) + 3.2) % 3.2;
   if (enemy.kind === "licorice-roller") {
-    const progress = Math.max(0, Math.min(1, (rollerPhase - 0.7) / 1.4));
-    const direction = rollerCycle % 2 === 0 ? 1 : -1;
+    const { phase, direction } = licoriceLeg(time);
+    const progress = Math.max(0, Math.min(1, (phase - 0.7) / 1.4));
     return {
       offset: direction * (-enemy.range + 2 * enemy.range * progress),
       lift: 0,

@@ -114,3 +114,13 @@ test("candy enemy contract IDs validate only when supported across their patrol"
     ),
   );
 });
+
+test("roller remains continuous at later floating-point cycle boundaries", () => {
+  for (const boundary of [16, 28.8, 32, 320]) {
+    const before = candyEnemyMotion(roller, boundary - 1 / 600).offset;
+    const at = candyEnemyMotion(roller, boundary).offset;
+    const after = candyEnemyMotion(roller, boundary + 1 / 60).offset;
+    assert.ok(Math.abs(at - before) < 0.1, `${boundary}: ${before} -> ${at}`);
+    assert.ok(Math.abs(after - at) < 0.1, `${boundary}: ${at} -> ${after}`);
+  }
+});
