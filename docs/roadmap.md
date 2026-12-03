@@ -88,6 +88,10 @@ Candy World's second route replaces the market street with a two-tier oven galle
 
 Reworked every ordinary enemy in the Workshop, Glasswater, and Candy districts with distinct silhouettes, darker rims, directional facing, and readable warning or movement postures. The licorice roller now shows a coiled wheel with cream and red bands, the sugar hopper a faceted crystal, the reedling a leaf mantle and satchel, and the workshop machines visible keys, rotors, coils, and lenses. Reduced motion preserves phase cues while freezing decoration. See [Enemy art quality](enemy-art-quality.md); collision bodies, replays, and boss art are unchanged.
 
+## 0.15.0 · Candy enemy catalog
+
+Ten new ordinary candy enemies are implemented as reusable engine kinds with original procedural art and deterministic cycles: taffy puller, caramel drip, marshmallow bobber, licorice eel, gumdrop sentry, lollipop sentry, cotton drifter, wafer glider, meringue puffer, and jawbreaker skipper. Guarded stomp windows, expanding taffy/meringue bodies, flying patrol validation, and a wider patrol-reach check are shared rules. Art and behaviour tests cover every kind, and a production contact sheet was inspected. No published route places them yet; Syrup Canals and Spun Sugar Tower remain unimplemented. See [Candy enemy catalog](candy-enemy-catalog.md).
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

@@ -7,6 +7,7 @@ import {
   bossPhase,
   bossName,
   enemyBounds,
+  isCandyEnemy,
   type Enemy,
   type BossSupply,
   type PowerUp,
@@ -105,7 +106,7 @@ export function drawEnemy(
     drawGardenEnemy(ctx, enemy, time, reducedMotion, hits, hitAge);
     return;
   }
-  if (enemy.kind === "licorice-roller" || enemy.kind === "sugar-hopper") {
+  if (isCandyEnemy(enemy)) {
     drawCandyEnemy(ctx, enemy, time, reducedMotion);
     return;
   }

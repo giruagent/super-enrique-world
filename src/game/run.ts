@@ -4,6 +4,7 @@ import {
   COLOSSUS_CYCLE,
   bossHealth,
   bossName,
+  candyStompGuarded,
   enemyBounds,
   enemyContact,
   powerTouches,
@@ -326,8 +327,8 @@ export function stepRun(
     );
     if (
       contact === "stomp" &&
-      enemy.kind === "shellbud" &&
-      !shellbudOpen(enemy, time)
+      ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
+        candyStompGuarded(enemy, time))
     ) {
       next.player = stompBounce(player, enemy, time);
       next.hitGraceUntil = time + 0.3;

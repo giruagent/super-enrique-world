@@ -59,6 +59,10 @@ The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, can
 
 The peppermint signs and striped market stalls are original procedural Canvas artwork in `src/game/candy-art.ts`; the Candy Market melody and bass loop are original synthesized arrangements in `src/game/audio.ts`. Gummy platforms use a rounded silhouette and landing chevron. The licorice roller and sugar hopper are original procedural shapes in `src/game/candy-enemy-art.ts`; their windup, roll, compression, hop, and recovery silhouettes are aligned to their collision bodies. No reference sprite or external character art was used. Candy World uses the existing campaign menu components and route markers. No external artwork, sounds, fonts, or runtime assets were added; the supplied character files remain unchanged.
 
+## Candy enemy catalog (0.15.0)
+
+The taffy puller, caramel drip, marshmallow bobber, licorice eel, gumdrop sentry, lollipop sentry, cotton drifter, wafer glider, meringue puffer, and jawbreaker skipper in `src/game/candy-enemy-art.ts` are original procedural Canvas artwork created for this project. Their animation phases, guarded windows, expanding bodies, and flying patrols are original design and code in `src/game/encounters.ts`. They reuse the existing candy palette and add no external raster, vector, font, sampled-audio, or runtime assets. The supplied character atlas, map, existing route data, and boss art remain unchanged.
+
 ## Enemy art quality (0.14.1)
 
 The ordinary enemy redraws in `src/game/workshop-art.ts`, `src/game/glasswater-art.ts`, and `src/game/candy-enemy-art.ts` are original procedural Canvas artwork created for this project. They add distinct silhouettes, rims, movement cues, and reduced-motion variants without adding raster, vector, font, sampled-audio, or external runtime assets. Collision bodies and the supplied character atlas remain unchanged. Boss artwork was not replaced.

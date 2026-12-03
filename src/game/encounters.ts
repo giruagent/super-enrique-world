@@ -1,5 +1,19 @@
 import { PLAYER, rectanglesOverlap, type MotionState } from "./model.ts";
 
+export const CANDY_ENEMY_KINDS = [
+  "licorice-roller",
+  "sugar-hopper",
+  "taffy-puller",
+  "caramel-drip",
+  "marshmallow-bobber",
+  "licorice-eel",
+  "gumdrop-sentry",
+  "lollipop-sentry",
+  "cotton-drifter",
+  "wafer-glider",
+  "meringue-puffer",
+  "jawbreaker-skipper",
+] as const;
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
@@ -9,8 +23,7 @@ export const ENEMY_KINDS = [
   "drone",
   "skitter",
   "hopper",
-  "licorice-roller",
-  "sugar-hopper",
+  ...CANDY_ENEMY_KINDS,
   "furnace",
   "sentinel",
   "colossus",
@@ -150,14 +163,111 @@ function licoriceLeg(time: number) {
   };
 }
 
+export function isCandyEnemy(enemy: Enemy) {
+  return (CANDY_ENEMY_KINDS as readonly string[]).includes(enemy.kind);
+}
+
+export function isFlyingEnemy(enemy: Enemy) {
+  return (
+    enemy.kind === "drone" ||
+    enemy.kind === "moth" ||
+    enemy.kind === "marshmallow-bobber" ||
+    enemy.kind === "licorice-eel" ||
+    enemy.kind === "cotton-drifter" ||
+    enemy.kind === "wafer-glider"
+  );
+}
+
+function cycleTime(time: number, period: number) {
+  return ((time % period) + period) % period;
+}
+
+function smoothstep(progress: number) {
+  const t = Math.max(0, Math.min(1, progress));
+  return t * t * (3 - 2 * t);
+}
+
 export function candyEnemyPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "licorice-roller") {
     const { phase } = licoriceLeg(time);
     return phase < 0.7 ? "windup" : phase < 2.1 ? "roll" : "rest";
   }
   if (enemy.kind === "sugar-hopper") {
-    const phase = ((time % 2.8) + 2.8) % 2.8;
+    const phase = cycleTime(time, 2.8);
     return phase < 0.45 ? "compress" : phase < 1.55 ? "double-hop" : "recover";
+  }
+  if (enemy.kind === "taffy-puller") {
+    const phase = cycleTime(time, 3.2);
+    return phase < 0.6
+      ? "tense"
+      : phase < 2
+        ? "stretch"
+        : phase < 2.4
+          ? "hold"
+          : "retract";
+  }
+  if (enemy.kind === "caramel-drip") {
+    const phase = cycleTime(time, 3);
+    return phase < 1
+      ? "hang"
+      : phase < 1.8
+        ? "fall"
+        : phase < 2.4
+          ? "puddle"
+          : "rise";
+  }
+  if (enemy.kind === "marshmallow-bobber") {
+    return Math.sin(time * 1.3) > 0 ? "float" : "sink";
+  }
+  if (enemy.kind === "licorice-eel") {
+    const phase = cycleTime(time, 4.2);
+    return phase < 1
+      ? "surface"
+      : phase < 2.2
+        ? "arc"
+        : phase < 3
+          ? "dive"
+          : "hidden";
+  }
+  if (enemy.kind === "gumdrop-sentry") {
+    const phase = cycleTime(time, 3);
+    return phase < 1.2
+      ? "closed"
+      : phase < 2.2
+        ? "opening"
+        : phase < 2.6
+          ? "open"
+          : "closing";
+  }
+  if (enemy.kind === "lollipop-sentry") {
+    const phase = cycleTime(time, 2.6);
+    return phase < 1
+      ? "face"
+      : phase < 1.3
+        ? "turn"
+        : phase < 2
+          ? "edge"
+          : "return";
+  }
+  if (enemy.kind === "cotton-drifter") {
+    return Math.cos(time * 0.55) > 0.55 ? "pause" : "drift";
+  }
+  if (enemy.kind === "wafer-glider") {
+    return Math.sin(time * 1.5) > 0.8 ? "fold" : "glide";
+  }
+  if (enemy.kind === "meringue-puffer") {
+    const phase = cycleTime(time, 3.4);
+    return phase < 0.8
+      ? "rest"
+      : phase < 1.4
+        ? "inflate"
+        : phase < 2.4
+          ? "puffed"
+          : "deflate";
+  }
+  if (enemy.kind === "jawbreaker-skipper") {
+    const phase = cycleTime(time, 2.2);
+    return phase < 0.4 ? "wind" : phase < 1.5 ? "bounce" : "rest";
   }
   return "patrol";
 }
@@ -169,23 +279,129 @@ export function candyEnemyMotion(enemy: Enemy, time: number) {
     return {
       offset: direction * (-enemy.range + 2 * enemy.range * progress),
       lift: 0,
+      width: 20,
     };
   }
-  const phase = ((time % 2.8) + 2.8) % 2.8;
-  const hop = phase >= 0.45 && phase < 1.55 ? phase - 0.45 : 0;
-  const lift =
-    hop < 0.55
-      ? 22 * Math.sin((hop / 0.55) * Math.PI)
-      : 18 * Math.sin(((hop - 0.55) / 0.55) * Math.PI);
+  if (enemy.kind === "sugar-hopper") {
+    const phase = cycleTime(time, 2.8);
+    const hop = phase >= 0.45 && phase < 1.55 ? phase - 0.45 : 0;
+    const lift =
+      hop < 0.55
+        ? 22 * Math.sin((hop / 0.55) * Math.PI)
+        : 18 * Math.sin(((hop - 0.55) / 0.55) * Math.PI);
+    return {
+      offset: Math.sin(time * 1.3) * enemy.range,
+      lift: Math.max(0, lift),
+      width: 20,
+    };
+  }
+  if (enemy.kind === "taffy-puller") {
+    const phase = cycleTime(time, 3.2);
+    const stretch =
+      phase < 0.6
+        ? 0
+        : phase < 2
+          ? smoothstep((phase - 0.6) / 1.4)
+          : phase < 2.4
+            ? 1
+            : 1 - smoothstep((phase - 2.4) / 0.8);
+    return {
+      offset: Math.sin(time * 0.9) * enemy.range * 0.25,
+      lift: 0,
+      width: 20 + 24 * stretch,
+    };
+  }
+  if (enemy.kind === "caramel-drip") {
+    const phase = cycleTime(time, 3);
+    const lift =
+      phase < 1
+        ? 24
+        : phase < 1.8
+          ? 24 * (1 - smoothstep((phase - 1) / 0.8))
+          : phase < 2.4
+            ? 0
+            : 24 * smoothstep((phase - 2.4) / 0.6);
+    return { offset: 0, lift, width: 20 };
+  }
+  if (enemy.kind === "marshmallow-bobber") {
+    return {
+      offset: Math.sin(time * 0.7) * enemy.range,
+      lift: 12 + Math.sin(time * 1.3) * 5,
+      width: 20,
+    };
+  }
+  if (enemy.kind === "licorice-eel") {
+    const phase = cycleTime(time, 4.2);
+    const arc =
+      phase < 1
+        ? 0
+        : phase < 2.2
+          ? Math.sin(((phase - 1) / 1.2) * Math.PI)
+          : phase < 3
+            ? Math.max(0, 1 - (phase - 2.2) / 0.8)
+            : 0;
+    return {
+      offset: Math.sin(time * 0.8) * enemy.range,
+      lift: 4 + 16 * arc,
+      width: 20,
+    };
+  }
+  if (enemy.kind === "meringue-puffer") {
+    const phase = cycleTime(time, 3.4);
+    const puff =
+      phase < 0.8
+        ? 0
+        : phase < 1.4
+          ? smoothstep((phase - 0.8) / 0.6)
+          : phase < 2.4
+            ? 1
+            : 1 - smoothstep((phase - 2.4) / 1);
+    return {
+      offset: Math.sin(time) * enemy.range,
+      lift: 0,
+      width: 20 + 10 * puff,
+    };
+  }
+  if (enemy.kind === "jawbreaker-skipper") {
+    const phase = cycleTime(time, 2.2);
+    const hop = phase >= 0.4 && phase < 1.5 ? (phase - 0.4) / 1.1 : 0;
+    return {
+      offset: Math.sin(time * 1.9) * enemy.range,
+      lift: 16 * Math.sin(hop * Math.PI),
+      width: 20,
+    };
+  }
   return {
-    offset: Math.sin(time * 1.3) * enemy.range,
-    lift: Math.max(0, lift),
+    offset:
+      enemy.kind === "cotton-drifter"
+        ? Math.sin(time * 0.55) * enemy.range
+        : Math.sin(time * 1.75) * enemy.range,
+    lift:
+      enemy.kind === "cotton-drifter"
+        ? 9 + Math.sin(time * 0.9) * 3
+        : enemy.kind === "wafer-glider"
+          ? 7 + Math.sin(time * 1.2) * 3
+          : 0,
+    width: 20,
   };
+}
+
+export function candyStompGuarded(enemy: Enemy, time: number) {
+  if (enemy.kind === "gumdrop-sentry")
+    return candyEnemyPhase(enemy, time) !== "open";
+  if (enemy.kind === "lollipop-sentry")
+    return candyEnemyPhase(enemy, time) !== "face";
+  if (enemy.kind === "meringue-puffer")
+    return candyEnemyPhase(enemy, time) !== "rest";
+  return false;
 }
 
 export function enemyBounds(enemy: Enemy, time: number) {
   const boss = bossName(enemy);
   const drone = enemy.kind === "drone";
+  const candyMotion = isCandyEnemy(enemy)
+    ? candyEnemyMotion(enemy, time)
+    : undefined;
   const w =
     enemy.kind === "colossus"
       ? 76
@@ -193,7 +409,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
         ? 88
         : boss
           ? 36
-          : 20;
+          : (candyMotion?.width ?? 20);
   const h =
     enemy.kind === "colossus"
       ? 46
@@ -206,10 +422,6 @@ export function enemyBounds(enemy: Enemy, time: number) {
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
   const shellPhase = (((time + enemy.x / 100) % 3.4) + 3.4) % 3.4;
-  const candyMotion =
-    enemy.kind === "licorice-roller" || enemy.kind === "sugar-hopper"
-      ? candyEnemyMotion(enemy, time)
-      : undefined;
   const lift =
     candyMotion?.lift ??
     (enemy.kind === "hopper"
@@ -240,6 +452,18 @@ export function enemyBounds(enemy: Enemy, time: number) {
     w,
     h,
   };
+}
+
+/** Maximum left and right reach across one behavior cycle, used by level validation. */
+export function enemyPatrolReach(enemy: Enemy) {
+  let left = 0;
+  let right = 0;
+  for (let frame = 0; frame <= 600; frame++) {
+    const bounds = enemyBounds(enemy, frame / 60);
+    left = Math.max(left, enemy.x - bounds.x);
+    right = Math.max(right, bounds.x + bounds.w - enemy.x);
+  }
+  return { left: Math.ceil(left), right: Math.ceil(right) };
 }
 
 export function powerTouches(

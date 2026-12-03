@@ -2,7 +2,8 @@ import type { Ferry } from "./terrain.ts";
 import {
   ENEMY_KINDS,
   POWER_KINDS,
-  enemyBounds,
+  enemyPatrolReach,
+  isFlyingEnemy,
   type Enemy,
   type PowerUp,
 } from "./encounters.ts";
@@ -237,9 +238,9 @@ export function validateLevel(level: Level): string[] {
 function validateEncounters(level: Level) {
   const errors: string[] = [];
   for (const enemy of level.enemies) {
-    const halfWidth = enemyBounds(enemy, 0).w / 2;
-    const left = enemy.x - enemy.range - halfWidth;
-    const right = enemy.x + enemy.range + halfWidth;
+    const reach = enemyPatrolReach(enemy);
+    const left = enemy.x - reach.left;
+    const right = enemy.x + reach.right;
     if (
       !ENEMY_KINDS.includes(enemy.kind) ||
       ![enemy.x, enemy.y, enemy.range].every(Number.isFinite) ||
@@ -248,8 +249,7 @@ function validateEncounters(level: Level) {
       right > level.width ||
       enemy.y < 21 ||
       enemy.y > 270 ||
-      (enemy.kind !== "drone" &&
-        enemy.kind !== "moth" &&
+      (!isFlyingEnemy(enemy) &&
         !level.platforms.some(
           (p) => p.y === enemy.y && p.x <= left && p.x + p.w >= right,
         ))
