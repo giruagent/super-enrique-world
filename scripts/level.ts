@@ -63,6 +63,8 @@ try {
                 ferries,
                 updrafts,
                 surges,
+                muds,
+                vines,
                 enemies,
                 powerUps,
               }) => ({
@@ -78,6 +80,8 @@ try {
                     (platform) => platform.drift !== undefined,
                   ),
                   surge: (surges?.length ?? 0) > 0,
+                  mud: (muds?.length ?? 0) > 0,
+                  vine: (vines?.length ?? 0) > 0,
                   enemies: [...new Set(enemies.map(({ kind }) => kind))],
                   powerUps: [...new Set(powerUps.map(({ kind }) => kind))],
                 },
@@ -146,6 +150,8 @@ try {
               (platform) => platform.drift !== undefined,
             ).length,
             surgeZones: level.surges?.length ?? 0,
+            mudZones: level.muds?.length ?? 0,
+            vineColumns: level.vines?.length ?? 0,
             enemyKinds: [...new Set(level.enemies.map(({ kind }) => kind))],
             powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
             checkpoints: level.checkpoints.length,
@@ -222,6 +228,18 @@ try {
               drifts: level.platforms
                 .filter((platform) => platform.drift !== undefined)
                 .map(({ x, y, w, drift }) => ({ x, y, w, drift })),
+              muds: (level.muds ?? []).map(({ x, y, w, h }) => ({
+                x,
+                y,
+                w,
+                h,
+              })),
+              vines: (level.vines ?? []).map(({ x, y, w, h }) => ({
+                x,
+                y,
+                w,
+                h,
+              })),
               surges: (level.surges ?? []).map(
                 ({ x, y, w, h, strength, period }) => ({
                   x,

@@ -21,6 +21,13 @@ export const BEACH_ENEMY_KINDS = [
   "jelly-drifter",
   "shell-spinner",
 ] as const;
+export const JUNGLE_ENEMY_KINDS = [
+  "beetle-charger",
+  "frog-leaper",
+  "vine-lash",
+  "spore-moth",
+  "thorn-pod",
+] as const;
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
@@ -32,11 +39,13 @@ export const ENEMY_KINDS = [
   "hopper",
   ...CANDY_ENEMY_KINDS,
   ...BEACH_ENEMY_KINDS,
+  ...JUNGLE_ENEMY_KINDS,
   "furnace",
   "sentinel",
   "colossus",
   "moldmaster",
   "saltwarden",
+  "strangler",
 ] as const;
 export const POWER_KINDS = ["guard", "spring", "sail", "overdrive"] as const;
 
@@ -68,6 +77,7 @@ export const BOSS_NAMES = {
   tidekeeper: "The Tidekeeper",
   moldmaster: "The Moldmaster",
   saltwarden: "The Saltwarden",
+  strangler: "The Strangler",
 } as const;
 
 export function bossName(enemy: Enemy) {
@@ -76,7 +86,8 @@ export function bossName(enemy: Enemy) {
     enemy.kind === "colossus" ||
     enemy.kind === "tidekeeper" ||
     enemy.kind === "moldmaster" ||
-    enemy.kind === "saltwarden"
+    enemy.kind === "saltwarden" ||
+    enemy.kind === "strangler"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
@@ -85,7 +96,8 @@ export function bossHealth(enemy: Enemy) {
   return enemy.kind === "colossus" ||
     enemy.kind === "tidekeeper" ||
     enemy.kind === "moldmaster" ||
-    enemy.kind === "saltwarden"
+    enemy.kind === "saltwarden" ||
+    enemy.kind === "strangler"
     ? 6
     : 3;
 }
@@ -94,6 +106,7 @@ export const COLOSSUS_CYCLE = 3.5;
 export const TIDEKEEPER_CYCLE = 5.4;
 export const MOLDMASTER_CYCLE = 6;
 export const SALTWARDEN_CYCLE = 6.4;
+export const STRANGLER_CYCLE = 6;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -116,6 +129,18 @@ export function bossPhase(enemy: Enemy, time: number, hits = 0) {
     return phase < 1
       ? "warning"
       : phase < openStart
+        ? "charge"
+        : phase < openEnd
+          ? "open"
+          : "recover";
+  }
+  if (enemy.kind === "strangler") {
+    const phase = time % STRANGLER_CYCLE;
+    const lash = hits < 2 ? 2.4 : 2.25;
+    const openEnd = hits < 2 ? 4.4 : hits < 4 ? 4.25 : 4.05;
+    return phase < 0.8
+      ? "warning"
+      : phase < lash
         ? "charge"
         : phase < openEnd
           ? "open"
@@ -350,6 +375,149 @@ export function saltwardenWave(enemy: Enemy, time: number, hits = 0) {
   return saltwardenWaves(enemy, time, hits)[0];
 }
 
+export function saltwardenStageName(hits = 0) {
+  return hits < 2 ? 0 : hits < 4 ? 1 : 2;
+}
+
+export function stranglerMotion(enemy: Enemy, time: number) {
+  const cycle = Math.floor(time / STRANGLER_CYCLE);
+  const phase = time - cycle * STRANGLER_CYCLE;
+  const direction = cycle % 2 === 0 ? 1 : -1;
+  const coil = 0.8;
+  const out = coil + 1.6;
+  const hold = out + 0.4;
+  const back = hold + 0.8;
+  let progress = 0;
+  if (phase < out)
+    progress = phase < coil ? 0 : smoothStep((phase - coil) / (out - coil));
+  else if (phase < hold) progress = 1;
+  else if (phase < back)
+    progress = 1 - smoothStep((phase - hold) / (back - hold));
+  return {
+    x: enemy.x + direction * enemy.range * progress,
+    direction,
+    cycle,
+    phase,
+  };
+}
+
+/** Vine sheets sweep the floor from the lash; the final stage returns one. */
+export function stranglerWaves(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind !== "strangler") return [];
+  const { cycle, phase, direction, x } = stranglerMotion(enemy, time);
+  const windows =
+    hits >= 4
+      ? [
+          { from: 0.8, reverse: false },
+          { from: 1.6, reverse: true },
+        ]
+      : [{ from: 0.8, reverse: false }];
+  const waves = [];
+  for (const window of windows) {
+    if (phase < window.from || phase >= window.from + 0.62) continue;
+    const travel = ((phase - window.from) / 0.62) * 260;
+    const heading = window.reverse ? -direction : direction;
+    waves.push({
+      x: x + heading * (44 + travel) - 30,
+      y: enemy.y - 10,
+      w: 60,
+      h: 8,
+      direction: heading,
+      cycle,
+    });
+  }
+  return waves;
+}
+
+export function stranglerWave(enemy: Enemy, time: number, hits = 0) {
+  return stranglerWaves(enemy, time, hits)[0];
+}
+
+/** Jungle phases: the lash arm, the pod petals and the frog arc carry the cues. */
+export function jungleEnemyPhase(enemy: Enemy, time: number) {
+  if (enemy.kind === "beetle-charger") {
+    const phase = cycleTime(time, 3.2);
+    return phase < 0.6 ? "brace" : phase < 1.6 ? "charge" : "pause";
+  }
+  if (enemy.kind === "frog-leaper") {
+    const phase = cycleTime(time, 2.8);
+    return phase < 0.5 ? "squat" : phase < 1.9 ? "leap" : "land";
+  }
+  if (enemy.kind === "vine-lash") {
+    const phase = cycleTime(time, 3.4);
+    return phase < 1.4
+      ? "retracted"
+      : phase < 1.8
+        ? "extending"
+        : phase < 2.8
+          ? "lash"
+          : "retracting";
+  }
+  if (enemy.kind === "thorn-pod") {
+    const phase = cycleTime(time, 4);
+    return phase < 2.2
+      ? "closed"
+      : phase < 2.5
+        ? "opening"
+        : phase < 3.3
+          ? "open"
+          : "closing";
+  }
+  if (enemy.kind === "spore-moth") {
+    const phase = cycleTime(time, 3);
+    return phase < 1.5 ? "drift" : "flutter";
+  }
+  return "patrol";
+}
+
+export function jungleEnemyMotion(enemy: Enemy, time: number) {
+  if (enemy.kind === "beetle-charger") {
+    const phase = cycleTime(time, 3.2);
+    const direction = Math.floor(time / 3.2) % 2 === 0 ? 1 : -1;
+    const progress =
+      phase < 0.6
+        ? 0.18 * (phase / 0.6)
+        : 0.18 + 0.82 * smoothstep((phase - 0.6) / 1);
+    return {
+      offset:
+        direction * (-enemy.range + 2 * enemy.range * Math.min(1, progress)),
+      lift: 0,
+      width: 26,
+    };
+  }
+  if (enemy.kind === "frog-leaper") {
+    const phase = cycleTime(time, 2.8);
+    const leap = phase >= 0.5 && phase < 1.9 ? (phase - 0.5) / 1.4 : 0;
+    const arc = phase >= 0.5 && phase < 1.9 ? Math.sin(leap * Math.PI) : 0;
+    return {
+      offset: -enemy.range + 2 * enemy.range * leap,
+      lift: 26 * arc,
+      width: 24,
+    };
+  }
+  if (enemy.kind === "spore-moth") {
+    return {
+      offset: Math.sin(time * 0.8) * enemy.range,
+      lift: 16 + Math.sin(time * 1.3) * 3,
+      width: 22,
+    };
+  }
+  if (enemy.kind === "thorn-pod") return { offset: 0, lift: 0, width: 24 };
+  return { offset: 0, lift: 0, width: 24 };
+}
+
+export function isJungleEnemy(enemy: Enemy) {
+  return (JUNGLE_ENEMY_KINDS as readonly string[]).includes(enemy.kind);
+}
+
+export function jungleStompGuarded(enemy: Enemy, time: number) {
+  if (enemy.kind === "vine-lash")
+    return jungleEnemyPhase(enemy, time) !== "retracted";
+  if (enemy.kind === "thorn-pod")
+    return jungleEnemyPhase(enemy, time) !== "open";
+  return false;
+}
+
 /** Beach patrol phases: shape and posture carry the state, colour only supports it. */
 export function beachEnemyPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "sand-crab") {
@@ -458,7 +626,8 @@ export function bossGuarded(enemy: Enemy, time: number, hits = 0) {
     (enemy.kind === "colossus" ||
       enemy.kind === "tidekeeper" ||
       enemy.kind === "moldmaster" ||
-      enemy.kind === "saltwarden") &&
+      enemy.kind === "saltwarden" ||
+      enemy.kind === "strangler") &&
     bossPhase(enemy, time, hits) !== "open"
   );
 }
@@ -506,7 +675,8 @@ export function isFlyingEnemy(enemy: Enemy) {
     enemy.kind === "cotton-drifter" ||
     enemy.kind === "wafer-glider" ||
     enemy.kind === "gull-diver" ||
-    enemy.kind === "jelly-drifter"
+    enemy.kind === "jelly-drifter" ||
+    enemy.kind === "spore-moth"
   );
 }
 
@@ -741,6 +911,9 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const beachMotion = isBeachEnemy(enemy)
     ? beachEnemyMotion(enemy, time)
     : undefined;
+  const jungleMotion = isJungleEnemy(enemy)
+    ? jungleEnemyMotion(enemy, time)
+    : undefined;
   const moldMotion =
     enemy.kind === "moldmaster"
       ? moldmasterMotion(enemy, time, hits)
@@ -750,17 +923,21 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
       ? 76
       : enemy.kind === "tidekeeper" ||
           enemy.kind === "moldmaster" ||
-          enemy.kind === "saltwarden"
+          enemy.kind === "saltwarden" ||
+          enemy.kind === "strangler"
         ? 88
         : boss
           ? 36
-          : (candyMotion?.width ?? beachMotion?.width ?? 20);
+          : (candyMotion?.width ??
+            beachMotion?.width ??
+            jungleMotion?.width ??
+            20);
   const h =
     enemy.kind === "colossus"
       ? 46
       : enemy.kind === "tidekeeper" || enemy.kind === "moldmaster"
         ? 52
-        : enemy.kind === "saltwarden"
+        : enemy.kind === "saltwarden" || enemy.kind === "strangler"
           ? 56
           : boss
             ? 26
@@ -772,6 +949,7 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const lift =
     candyMotion?.lift ??
     beachMotion?.lift ??
+    jungleMotion?.lift ??
     (enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
       : drone || enemy.kind === "moth"
@@ -790,18 +968,25 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
             ? tidekeeperMotion(enemy, time).x - w / 2
             : enemy.kind === "saltwarden"
               ? saltwardenMotion(enemy, time).x - w / 2
-              : enemy.kind === "moldmaster"
-                ? moldMotion!.x - w / 2
-                : candyMotion
-                  ? enemy.x + candyMotion.offset - w / 2
-                  : beachMotion
-                    ? enemy.x + beachMotion.offset - w / 2
-                    : enemy.x +
-                      (enemy.kind === "reedling" || enemy.kind === "moth"
-                        ? Math.max(-1, Math.min(1, Math.sin(time * 1.05) * 1.3))
-                        : Math.sin(phase)) *
-                        enemy.range -
-                      w / 2,
+              : enemy.kind === "strangler"
+                ? stranglerMotion(enemy, time).x - w / 2
+                : enemy.kind === "moldmaster"
+                  ? moldMotion!.x - w / 2
+                  : candyMotion
+                    ? enemy.x + candyMotion.offset - w / 2
+                    : beachMotion
+                      ? enemy.x + beachMotion.offset - w / 2
+                      : jungleMotion
+                        ? enemy.x + jungleMotion.offset - w / 2
+                        : enemy.x +
+                          (enemy.kind === "reedling" || enemy.kind === "moth"
+                            ? Math.max(
+                                -1,
+                                Math.min(1, Math.sin(time * 1.05) * 1.3),
+                              )
+                            : Math.sin(phase)) *
+                            enemy.range -
+                          w / 2,
     y: enemy.y - h - lift - (moldMotion?.lift ?? 0),
     w,
     h,

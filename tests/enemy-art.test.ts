@@ -123,6 +123,10 @@ const decorativeOverhang = new Set([
   "urchin-warden",
   "jelly-drifter",
   "shell-spinner",
+  "beetle-charger",
+  "vine-lash",
+  "spore-moth",
+  "thorn-pod",
 ]);
 
 for (const kind of kinds) {

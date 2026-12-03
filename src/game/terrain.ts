@@ -139,5 +139,30 @@ export function stepTerrainPlayer(
       ),
     );
   }
+  const mud = (level.muds ?? []).find(
+    (zone) =>
+      riding.x + PLAYER.width > zone.x &&
+      riding.x < zone.x + zone.w &&
+      riding.y + PLAYER.height > zone.y &&
+      riding.y < zone.y + zone.h,
+  );
+  if (mud && next.grounded) {
+    // Mud keeps 55% of the step just taken and shortens the jump impulse.
+    next.x = riding.x + (next.x - riding.x) * 0.55;
+  }
+  if (mud && state.grounded && input.jump && !state.jumpHeld)
+    next.vy = Math.max(next.vy, PLAYER.jumpVelocity * 0.78);
+  const vine = (level.vines ?? []).find(
+    (zone) =>
+      next.x + PLAYER.width > zone.x &&
+      next.x < zone.x + zone.w &&
+      next.y + PLAYER.height > zone.y &&
+      next.y < zone.y + zone.h,
+  );
+  if (vine && !next.grounded) {
+    // A vine caps the fall and turns held Jump into a controlled climb.
+    next.vy = Math.min(next.vy, 55);
+    if (input.jump) next.vy = -90;
+  }
   return next;
 }

@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.21.0** opens Jade Canopy: five jungle routes that are each 31% longer than their Sunspray Coast counterpart, two new traversal mechanics (mud that drags the run and shortens the jump, vine columns you climb by holding Jump), five original enemies (beetle charger, frog leaper, vine lash, spore moth, thorn pod), and The Strangler, a six-hit idol-and-fig guardian. Every route has a deterministic zero-retry replay that banks no stamps, and `jungleEnemyPhase` keeps guarded windows reproducible. See the [World 5 plan](docs/world-5-plan.md), [progress record](docs/world-5-progress.md), and [jungle enemy catalog](docs/jungle-enemy-catalog.md).
+
 **Version 0.20.1** fixes the touch layout when a guardian supply cache grants pulse charges: the FIRE button now stacks above JUMP instead of joining the row, so the Jump button never shifts under a player's thumb.
 
 **Version 0.20.0** opened Sunspray Coast: five beach routes that are each at least 34% longer than their Candy World counterpart, two new traversal mechanics (tide-drift planks and airborne shore surges), five original enemies (sand crab, gull diver, urchin warden, jelly drifter, shell spinner), and The Saltwarden, a six-hit guardian wearing the lighthouse lamp housing. Every route has a deterministic zero-retry replay that banks no stamps, and a new `beachEnemyPhase`/`beachStompGuarded` contract keeps guarded stomp windows reproducible. See the [World 4 plan](docs/world-4-plan.md), [progress record](docs/world-4-progress.md), and [beach enemy catalog](docs/beach-enemy-catalog.md).
@@ -53,6 +55,19 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 Every route is at least 34% wider than its Candy World counterpart and adds one
 section rather than stretching existing ones. See [the World 4 plan](docs/world-4-plan.md),
 [progress record](docs/world-4-progress.md), and [beach enemy catalog](docs/beach-enemy-catalog.md).
+
+## World 5 · Jade Canopy
+
+| Slot | Route          | Focus                                          |
+| ---- | -------------- | ---------------------------------------------- |
+| 5-1  | Rootfall Trail | Mud drag, first vine column, beetle chargers   |
+| 5-2  | Fern Gully     | Frog leapers, shallow mud, the upper fern walk |
+| 5-3  | Thorn Terrace  | Thorn pods, vine lashes, terrace climbs        |
+| 5-4  | Sunken Shrine  | Flooded stairs, a root shaft, lash descents    |
+| 5-5  | The Strangler  | Six-hit guardian whose bloom holds the relay   |
+
+All five are 31% wider than their World 4 counterparts and add a section rather than
+stretching existing geometry.
 
 ## Project
 
