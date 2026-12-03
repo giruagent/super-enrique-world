@@ -12,9 +12,11 @@ Start with the repository [agent instructions](../AGENTS.md), [game design](game
 
 All additions must meet the [game quality standards](quality-standards.md). The world catalog in src/game/worlds.ts defines exactly five slots per world; register only verified playable routes in LEVELS.
 
-## Unregistered Candy Market development draft
+## Candy Market and gummy platforms
 
-Run `npm run dev` and visit `/?draft=candy-market` to open the Candy World menu and play Candy Market through the existing controls and simulation. The menu lists all five planned routes; only Candy Market starts. Its three sections end at the signal exchange. The typed level stays outside `LEVELS`; the dev-only dynamic import prevents it from entering production output. In draft mode, the app skips campaign progress reads and writes. Its focused test validates the level and replays the main path and optional awning detour with `stepRun`. Keep this entry development-only unless a separately reviewed milestone approves campaign integration.
+Candy Market is the first route of Candy World and unlocks after The Tidekeeper. The campaign map previews the four remaining slots without making them playable. Use `npm run level -- validate candy-market` to inspect terrain and gaps, then run the main and all-stamp replays in `tests/fixtures/` with `npm run level -- replay candy-market <replay.json>`.
+
+A platform's optional positive `rebound` sets its fixed upward launch speed when Enrique lands on it from above. The gummy keeps horizontal control and does not react to holding or releasing Jump during ascent. Introduce the first pad on safe ground, then ask for a deliberate move to another pad or a visible landing. Test a clear without stamps or power-ups, and verify that holding one direction alone cannot clear a route built around jumps.
 
 ## Authoring rules
 

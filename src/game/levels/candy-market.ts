@@ -1,7 +1,7 @@
 import type { Level } from "../model.ts";
 
 /** Candy Market's first production route, authored for the real campaign engine. */
-export const CANDY_MARKET_DRAFT: Level = {
+export const CANDY_MARKET: Level = {
   id: "candy-market",
   title: "Candy Market",
   intro:

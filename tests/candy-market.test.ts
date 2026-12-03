@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import mainReplay from "./fixtures/candy-market-draft-main.json" with { type: "json" };
-import detourReplay from "./fixtures/candy-market-draft-detour.json" with { type: "json" };
-import { CANDY_MARKET_DRAFT as level } from "../src/game/levels/candy-market-draft.ts";
+import mainReplay from "./fixtures/candy-market-main.json" with { type: "json" };
+import detourReplay from "./fixtures/candy-market-detour.json" with { type: "json" };
+import { CANDY_MARKET as level } from "../src/game/levels/candy-market.ts";
 import { validateLevel } from "../src/game/model.ts";
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 

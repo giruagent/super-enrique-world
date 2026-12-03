@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Choose an open district on the campaign map and start the route. During development, open `http://localhost:5173/?draft=candy-market` to open the Candy World menu and play Candy Market, its complete first route; it is not available in production and does not read or write campaign progress. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+Choose an open district on the campaign map and start the route. Clear The Tidekeeper to unlock Candy Market on the same map. The remaining Candy World routes are shown as unavailable and cannot be started. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
 
 Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 
@@ -39,7 +39,7 @@ The [roadmap](docs/roadmap.md) records the MVP review, next route and art milest
 | Path                          | Purpose                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------- |
 | `src/game/model.ts`           | Shared level types, movement, validation, and progress rules.             |
-| `src/game/levels/index.ts`    | Ten-route campaign catalog, district data, and sequential unlock rules.   |
+| `src/game/levels/index.ts`    | Campaign catalog, district data, and sequential unlock rules.             |
 | `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls. |
 | `src/game/run.ts`             | Fixed-step gameplay and encounter events, independent of the browser.     |
 | `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.           |

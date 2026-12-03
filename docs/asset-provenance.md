@@ -55,9 +55,9 @@ The Colossus hit recoil, crown flash, and expanding armor shards are original Ca
 
 The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, canal water, ferry, Reedling and Pollen Moth are original Canvas artwork created for this project in glasswater-art.ts. The Lantern Landing melody and bass progression are original local synthesized compositions in audio.ts. No sampled audio, third-party art or external runtime dependencies were added. Enrique's character atlas and map remain unchanged.
 
-## Candy Market development draft
+## Candy Market
 
-The Plaza, Calle de los Puestos, and Andén de Praliné are authored level data rendered by the existing Canvas primitives. Candy World route markers are original HTML/CSS shapes. Rounded gummy silhouettes and landing chevrons use the project palette; no external art, audio, fonts, or runtime assets were added. The supplied character files remain unchanged.
+The peppermint signs and striped market stalls are original procedural Canvas artwork in `src/game/candy-art.ts`; the Candy Market melody and bass loop are original synthesized arrangements in `src/game/audio.ts`. Gummy platforms use a rounded silhouette and landing chevron. Candy World uses the existing campaign menu components and route markers. No external artwork, sounds, fonts, or runtime assets were added; the supplied character files remain unchanged.
 
 ## Glasswater routes 7–10 (0.11.0)
 

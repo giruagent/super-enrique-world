@@ -9,6 +9,7 @@ import { STORM_CROWN } from "./storm-crown.ts";
 import { EMBER_TERMINAL } from "./ember-terminal.ts";
 import type { Level } from "../model.ts";
 import { DYE_STEPS } from "./dye-steps.ts";
+import { CANDY_MARKET } from "./candy-market.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -236,6 +237,7 @@ export const LEVELS: readonly Level[] = [
   RAINBELL_CANOPY,
   RESERVOIR_APPROACH,
   THE_TIDEKEEPER,
+  CANDY_MARKET,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

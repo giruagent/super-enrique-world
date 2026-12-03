@@ -9,6 +9,13 @@ export const WORLDS = [
       "ember-terminal",
       "storm-crown",
     ],
+    titles: [
+      "Dye Steps",
+      "Counterweight Yard",
+      "Roofline Exchange",
+      "Ember Terminal",
+      "Storm Crown",
+    ],
   },
   {
     id: "glasswater",
@@ -19,6 +26,31 @@ export const WORLDS = [
       "rainbell-canopy",
       "reservoir-approach",
       "the-tidekeeper",
+    ],
+    titles: [
+      "Lantern Landing",
+      "Turning Gardens",
+      "Rainbell Canopy",
+      "Reservoir Approach",
+      "The Tidekeeper",
+    ],
+  },
+  {
+    id: "candy-world",
+    title: "Candy World",
+    routes: [
+      "candy-market",
+      "cookie-ovens",
+      "syrup-canals",
+      "spun-sugar-tower",
+      "the-moldmaster",
+    ],
+    titles: [
+      "Candy Market",
+      "Cookie Ovens",
+      "Syrup Canals",
+      "Spun Sugar Tower",
+      "The Moldmaster",
     ],
   },
 ] as const;
