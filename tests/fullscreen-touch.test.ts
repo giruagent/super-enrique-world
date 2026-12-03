@@ -54,6 +54,16 @@ test("touch-control buttons use touch-action manipulation for normal taps", () =
   );
 });
 
+test("the fire button stacks above jump so picking up a boss power never moves jump", () => {
+  const weapon = ruleFor(".touch-controls .weapon-button");
+
+  // Out of flow: the Jump button keeps its slot at the right edge of the row.
+  assert.match(weapon, /position:\s*absolute/);
+  assert.match(weapon, /right:\s*0/);
+  assert.match(weapon, /bottom:\s*calc\(100%\s*\+\s*8px\)/);
+  assert.doesNotMatch(weapon, /position:\s*static/);
+});
+
 test("start, fullscreen, and pause controls meet touch target sizing", () => {
   const primaryButtons =
     styles.match(/\.primary-button,\s*\.quiet-button\s*\{([^}]*)\}/s)?.[1] ??
