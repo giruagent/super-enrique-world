@@ -230,8 +230,8 @@ test("every campaign world has its own map palette", async () => {
     const rule = ruleFor(`.route-map[data-world="${world.id}"]`);
     assert.match(
       rule,
-      /background:\s*radial-gradient/,
-      `${world.id} needs a map background so switching worlds is visible`,
+      /background:[\s\S]*linear-gradient\(\s*145deg/,
+      `${world.id} needs its own map gradient so switching worlds is visible`,
     );
   }
 });
