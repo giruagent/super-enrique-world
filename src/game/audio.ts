@@ -184,7 +184,7 @@ export class GameAudio {
     const melody = melodies[this.track] ?? melodies[0];
     const roots = bass[this.track] ?? bass[0]!;
     const interval =
-      30 / [112, 126, 136, 102, 118, 96, 116, 104, 98, 108][this.track]!;
+      30 / [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110][this.track]!;
     if (this.nextNote < now) this.nextNote = now + 0.02;
     while (this.nextNote < now + 0.09) {
       const pitch = melody[this.step]!;
