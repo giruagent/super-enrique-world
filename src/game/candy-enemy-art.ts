@@ -731,8 +731,10 @@ export function drawMoldmaster(
   reducedMotion = false,
   hitAge = Number.POSITIVE_INFINITY,
 ) {
-  const phase = bossPhase(enemy, time);
-  const motion = moldmasterMotion(enemy, time);
+  const phase = bossPhase(enemy, time, hits);
+  const motion = moldmasterMotion(enemy, time, hits);
+  const stage = motion.stage;
+  const airborne = motion.lift > 4;
   const impact = Math.max(0, 1 - hitAge / 0.42);
   const wobble = reducedMotion ? 0 : Math.sin(time * 3.2) * 1.2;
   const compress = reducedMotion
@@ -758,6 +760,26 @@ export function drawMoldmaster(
   ctx.fillStyle = "#c7865a";
   ctx.fillRect(10, 39, 14, 4);
   ctx.fillRect(64, 39, 14, 4);
+
+  // Steam jets and mold wings read the airborne stages.
+  if (airborne && !reducedMotion) {
+    ctx.fillStyle = "#cfe9dc88";
+    for (let jet = 0; jet < 3; jet++) {
+      const width = 5 - jet;
+      ctx.fillRect(16 + jet * 6, 46 + jet * 2, width, 4);
+      ctx.fillRect(60 + jet * 5, 46 + jet * 2, width, 4);
+    }
+  }
+  if (stage >= 1) {
+    ctx.fillStyle = "#9fbd9a";
+    ctx.beginPath();
+    ctx.ellipse(12, 28, 5, 10, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(76, 28, 5, 10, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#55755f";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
 
   // Gelatin dome, squashed during warning and slack after an impact.
   const squash = compress + (reducedMotion ? 0 : impact * 3);
@@ -794,6 +816,16 @@ export function drawMoldmaster(
   ctx.fillRect(12, 33 + wobble, 64, 3);
   ctx.fillStyle = "#e0a66f";
   ctx.fillRect(12, 33 + wobble, 64, 1);
+  if (stage === 2) {
+    ctx.strokeStyle = "#ffcf8a";
+    ctx.lineWidth = 1;
+    for (let band = 0; band < 2; band++) {
+      ctx.beginPath();
+      ctx.moveTo(18 + band * 46, 20);
+      ctx.lineTo(22 + band * 42, 44);
+      ctx.stroke();
+    }
+  }
 
   // Crown opening exposes a bright core only during the open window.
   const open = phase === "open";

@@ -61,7 +61,7 @@ The peppermint signs and striped market stalls are original procedural Canvas ar
 
 ## Spun Sugar Tower and The Moldmaster (0.17.0)
 
-The spun-sugar tower windows, filaments, wafer ribs, mold-press vats, conveyor, hanging molds, great mold ring, sugar-glass pit, and Moldmaster spill wave in `src/game/candy-art.ts` are original procedural Canvas artwork created for this project. The lollipop sentry, meringue puffer, wafer glider, cotton drifter, and jawbreaker skipper reuse the original catalog art. The Moldmaster gelatin-and-copper guardian is original Canvas artwork in `src/game/candy-enemy-art.ts`. Two new local melodies, bass progressions, and tempos in `src/game/audio.ts` are original synthesized arrangements. No external raster, vector, font, sampled-audio, or runtime assets were added; the supplied character atlas and map remain unchanged.
+The spun-sugar tower windows, filaments, wafer ribs, mold-press vats, conveyor, hanging molds, great mold ring, sugar-glass pit, and Moldmaster spill wave in `src/game/candy-art.ts` are original procedural Canvas artwork created for this project. The lollipop sentry, meringue puffer, wafer glider, cotton drifter, and jawbreaker skipper reuse the original catalog art. The Moldmaster gelatin-and-copper guardian, its steam jets, mold wings, stage marks, and alternate leap/flight postures are original Canvas artwork in `src/game/candy-enemy-art.ts`. Two new local melodies, bass progressions, and tempos in `src/game/audio.ts` are original synthesized arrangements. No external raster, vector, font, sampled-audio, or runtime assets were added; the supplied character atlas and map remain unchanged.
 
 ## Syrup Canals (0.16.0)
 

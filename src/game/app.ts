@@ -31,7 +31,7 @@ import {
   bossHealth,
   bossName,
   bossPhase,
-  moldmasterWave,
+  moldmasterWaves,
   tidekeeperWave,
 } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
@@ -888,9 +888,9 @@ export function startGame() {
     const powerWasHidden = powerStatus.hidden;
     bossStatus.hidden = !guardian || Boolean(death);
     if (guardian) {
-      const remaining =
-        bossHealth(guardian) - (attempt.bossHits.get(guardian) ?? 0);
-      const phase = bossPhase(guardian, time);
+      const bossHits = attempt.bossHits.get(guardian) ?? 0;
+      const remaining = bossHealth(guardian) - bossHits;
+      const phase = bossPhase(guardian, time, bossHits);
       const cue =
         phase === "open"
           ? "Crown open"
@@ -1208,10 +1208,18 @@ export function startGame() {
           prefersReducedMotion.matches,
           elapsed - bossHitAt,
         );
-      const wave =
-        tidekeeperWave(enemy, attempt.time) ??
-        moldmasterWave(enemy, attempt.time);
-      if (wave && wave.x + wave.w > cameraX && wave.x < cameraX + viewWidth) {
+      const waves = [
+        ...(tidekeeperWave(enemy, attempt.time)
+          ? [tidekeeperWave(enemy, attempt.time)!]
+          : []),
+        ...moldmasterWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
+      ];
+      for (const wave of waves) {
+        if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
         if (enemy.kind === "moldmaster") drawMoldmasterWave(context, wave);
         else drawTidekeeperWave(context, wave);
       }

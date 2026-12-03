@@ -10,7 +10,8 @@ import {
   bossName,
   bossPhase,
   moldmasterMotion,
-  moldmasterWave,
+  moldmasterStage,
+  moldmasterWaves,
   type Enemy,
 } from "../src/game/encounters.ts";
 import { THE_MOLDMASTER as level } from "../src/game/levels/the-moldmaster.ts";
@@ -64,21 +65,31 @@ test("The Moldmaster validates as a six-hit guardian finale", () => {
   );
 });
 
-test("The Moldmaster warns, charges, opens for a stomp, and recovers", () => {
-  assert.equal(bossPhase(boss, 0.5), "warning");
-  assert.equal(bossPhase(boss, 1.5), "charge");
-  assert.equal(bossPhase(boss, 2.5), "open");
-  assert.equal(bossPhase(boss, 4.5), "recover");
-  assert.equal(bossGuarded(boss, 0.5), true);
-  assert.equal(bossGuarded(boss, 2.5), false);
+test("The Moldmaster advances through jump, flight, and press stages", () => {
+  assert.equal(moldmasterStage(0), 0);
+  assert.equal(moldmasterStage(2), 1);
+  assert.equal(moldmasterStage(4), 2);
+  assert.equal(bossPhase(boss, 0.5, 0), "warning");
+  assert.equal(bossPhase(boss, 1, 0), "charge");
+  assert.equal(bossPhase(boss, 2, 0), "open");
+  assert.equal(bossPhase(boss, 4.5, 0), "recover");
+  assert.equal(bossPhase(boss, 4.5, 2), "open");
+  assert.equal(bossPhase(boss, 2, 4), "open");
+  assert.equal(bossPhase(boss, 5, 4), "recover");
+  assert.equal(bossGuarded(boss, 2, 0), false);
+  assert.equal(bossGuarded(boss, 1, 0), true);
   assert.ok(
-    Math.abs(moldmasterMotion(boss, MOLDMASTER_CYCLE).x - boss.x) < 0.001,
+    Math.abs(moldmasterMotion(boss, MOLDMASTER_CYCLE, 0).x - boss.x) < 0.001,
   );
-  const first = moldmasterWave(boss, 1.4)!;
-  const second = moldmasterWave(boss, MOLDMASTER_CYCLE + 1.4)!;
-  assert.equal(moldmasterWave(boss, 0.5), undefined);
-  assert.equal(first.direction, 1);
-  assert.equal(second.direction, -1);
+  assert.ok(moldmasterMotion(boss, 2, 2).lift > 20, "flight stage takes off");
+  const first = moldmasterWaves(boss, 1.8, 0);
+  const second = moldmasterWaves(boss, MOLDMASTER_CYCLE + 1.8, 0);
+  assert.equal(first.length, 1);
+  assert.equal(second.length, 1);
+  assert.equal(first[0]!.direction, 1);
+  assert.equal(second[0]!.direction, -1);
+  assert.equal(moldmasterWaves(boss, 2.2, 1).length, 0);
+  assert.equal(moldmasterWaves(boss, 1.8, 4).length, 1);
 });
 
 test("the exit stays locked until the guardian is defeated", () => {

@@ -104,6 +104,10 @@ Candy World completes. Spun Sugar Tower publishes the remaining five catalog ene
 
 Reviewed all five Candy routes and added standing enemies to optional upper platforms: a sugar hopper and lollipop in Candy Market, a sugar hopper in Cookie Ovens, a gumdrop balcony in Syrup Canals, a meringue and lollipop in Spun Sugar Tower, and a mold-press gumdrop in The Moldmaster. Mandatory and all-stamp replays were re-run; only Syrup Canals needed a re-timed stamp jump. `npm run check` passes with 164 tests.
 
+## 0.19.0 · Moldmaster Ascendente
+
+The Candy finale is no longer static. The Moldmaster now advances through three stages: high leaps with landing spills, steam flight above the arena ledges with a dive back to center, and a faster press stage, each with a single open-crown stomp window in a 6-second cycle. Airborne side contact is harmless; the spill and landing posture carry the threat. New wings, steam jets, stage marks, and two attack rhythms were added. Mandatory and all-stamp replays were regenerated and both clear with six hits; production Chromium playback clears both. See [The Moldmaster quality](the-moldmaster-quality.md).
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

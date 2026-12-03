@@ -80,7 +80,7 @@ export function bossHealth(enemy: Enemy) {
 
 export const COLOSSUS_CYCLE = 3.5;
 export const TIDEKEEPER_CYCLE = 5.4;
-export const MOLDMASTER_CYCLE = 5;
+export const MOLDMASTER_CYCLE = 6;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -90,14 +90,35 @@ export function colossusMotion(time: number) {
   return { position: direction * (eased * 2 - 1), direction, elapsed };
 }
 
-export function bossPhase(enemy: Enemy, time: number) {
+export function moldmasterStage(hits = 0) {
+  return hits < 2 ? 0 : hits < 4 ? 1 : 2;
+}
+
+export function bossPhase(enemy: Enemy, time: number, hits = 0) {
   if (enemy.kind === "moldmaster") {
+    const stage = moldmasterStage(hits);
     const phase = time % MOLDMASTER_CYCLE;
-    return phase < 1
-      ? "warning"
-      : phase < 2.1
-        ? "charge"
+    if (stage === 0)
+      return phase < 0.8
+        ? "warning"
+        : phase < 1.7
+          ? "charge"
+          : phase < 4.3
+            ? "open"
+            : "recover";
+    if (stage === 1)
+      return phase < 0.8
+        ? "warning"
         : phase < 4
+          ? "charge"
+          : phase < 5.4
+            ? "open"
+            : "recover";
+    return phase < 0.7
+      ? "warning"
+      : phase < 1.6
+        ? "charge"
+        : phase < 3.8
           ? "open"
           : "recover";
   }
@@ -144,49 +165,109 @@ export function tidekeeperMotion(enemy: Enemy, time: number) {
   };
 }
 
-export function moldmasterMotion(enemy: Enemy, time: number) {
+export function moldmasterMotion(enemy: Enemy, time: number, hits = 0) {
   const cycle = Math.floor(time / MOLDMASTER_CYCLE);
   const phase = time - cycle * MOLDMASTER_CYCLE;
-  const direction = cycle % 2 === 0 ? 1 : -1;
-  const travel =
-    phase < 1
-      ? 0
-      : phase < 2.1
-        ? (phase - 1) / 1.1
-        : phase < 4
-          ? 1
-          : 1 - (phase - 4) / (MOLDMASTER_CYCLE - 4);
-  const progress = Math.max(0, Math.min(1, travel));
-  const eased = progress * progress * (3 - 2 * progress);
-  return {
-    x: enemy.x + direction * enemy.range * eased,
-    direction,
-    cycle,
-    phase,
-  };
+  const stage = moldmasterStage(hits);
+  const side = cycle % 2 === 0 ? 1 : -1;
+  const direction = side;
+  const center = enemy.x;
+  let x: number;
+  let lift = 0;
+  let airborne = false;
+  if (stage === 0) {
+    const lane = center + side * 160;
+    if (phase < 0.8) {
+      x = center;
+    } else if (phase < 1.7) {
+      const t = smoothStep((phase - 0.8) / 0.9);
+      x = center + (lane - center) * t;
+      lift = 112 * Math.sin(t * Math.PI);
+      airborne = true;
+    } else if (phase < 2) {
+      x = lane;
+    } else if (phase < 4.3) {
+      const t = smoothStep((phase - 2) / 1.3);
+      x = lane + (center - lane) * t;
+    } else {
+      x = center;
+    }
+  } else if (stage === 1) {
+    const lane = center + side * (side > 0 ? 330 : -400);
+    if (phase < 0.8) {
+      x = center;
+    } else if (phase < 1.8) {
+      const t = smoothStep((phase - 0.8) / 1);
+      x = center + (lane - center) * t;
+      lift = 82 * t;
+      airborne = true;
+    } else if (phase < 3.2) {
+      x = lane;
+      lift = 82 + Math.sin((phase - 1.8) * 3) * 4;
+      airborne = true;
+    } else if (phase < 4) {
+      const t = smoothStep((phase - 3.2) / 0.8);
+      x = lane + (center - lane) * t;
+      lift = 82 * (1 - t);
+      airborne = true;
+    } else {
+      x = center;
+    }
+  } else {
+    const lane = center + side * 240;
+    if (phase < 0.7) {
+      x = center;
+    } else if (phase < 1.6) {
+      const t = smoothStep((phase - 0.7) / 0.9);
+      x = center + (lane - center) * t;
+      lift = 122 * Math.sin(t * Math.PI);
+      airborne = true;
+    } else if (phase < 1.9) {
+      x = lane;
+    } else if (phase < 2.3) {
+      const t = smoothStep((phase - 1.9) / 0.4);
+      x = lane + (center - lane) * t;
+    } else {
+      x = center;
+    }
+  }
+  return { x, lift, direction, cycle, phase, stage, airborne };
 }
 
-export function moldmasterWave(enemy: Enemy, time: number) {
-  if (enemy.kind !== "moldmaster") return undefined;
-  const { cycle, phase, direction, x } = moldmasterMotion(enemy, time);
-  if (phase < 1 || phase >= 2.1) return undefined;
-  const travel = (phase - 1) * 340;
-  return {
-    x: x + direction * (46 + travel) - 9,
+export function moldmasterWaves(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind !== "moldmaster") return [];
+  const { cycle, phase, direction, x, stage, lift } = moldmasterMotion(
+    enemy,
+    time,
+    hits,
+  );
+  if (stage === 1 || lift > 4) return [];
+  const window =
+    stage === 0 ? phase >= 1.7 && phase < 2.2 : phase >= 1.6 && phase < 2.1;
+  if (!window) return [];
+  const phaseProgress = stage === 0 ? (phase - 1.7) / 0.5 : (phase - 1.6) / 0.5;
+  const travel = Math.max(0, phaseProgress) * 170;
+  const directions = [direction];
+  return directions.map((waveDirection) => ({
+    x: x + waveDirection * (48 + travel) - 10,
     y: enemy.y - 18,
     w: 20,
     h: 12,
-    direction,
+    direction: waveDirection,
     cycle,
-  };
+  }));
 }
 
-export function bossGuarded(enemy: Enemy, time: number) {
+export function moldmasterWave(enemy: Enemy, time: number, hits = 0) {
+  return moldmasterWaves(enemy, time, hits)[0];
+}
+
+export function bossGuarded(enemy: Enemy, time: number, hits = 0) {
   return (
     (enemy.kind === "colossus" ||
       enemy.kind === "tidekeeper" ||
       enemy.kind === "moldmaster") &&
-    bossPhase(enemy, time) !== "open"
+    bossPhase(enemy, time, hits) !== "open"
   );
 }
 
@@ -242,6 +323,10 @@ function cycleTime(time: number, period: number) {
 function smoothstep(progress: number) {
   const t = Math.max(0, Math.min(1, progress));
   return t * t * (3 - 2 * t);
+}
+
+function smoothStep(progress: number) {
+  return smoothstep(progress);
 }
 
 export function candyEnemyPhase(enemy: Enemy, time: number) {
@@ -453,12 +538,16 @@ export function candyStompGuarded(enemy: Enemy, time: number) {
   return false;
 }
 
-export function enemyBounds(enemy: Enemy, time: number) {
+export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const boss = bossName(enemy);
   const drone = enemy.kind === "drone";
   const candyMotion = isCandyEnemy(enemy)
     ? candyEnemyMotion(enemy, time)
     : undefined;
+  const moldMotion =
+    enemy.kind === "moldmaster"
+      ? moldmasterMotion(enemy, time, hits)
+      : undefined;
   const w =
     enemy.kind === "colossus"
       ? 76
@@ -498,7 +587,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
           : enemy.kind === "tidekeeper"
             ? tidekeeperMotion(enemy, time).x - w / 2
             : enemy.kind === "moldmaster"
-              ? moldmasterMotion(enemy, time).x - w / 2
+              ? moldMotion!.x - w / 2
               : candyMotion
                 ? enemy.x + candyMotion.offset - w / 2
                 : enemy.x +
@@ -507,7 +596,7 @@ export function enemyBounds(enemy: Enemy, time: number) {
                     : Math.sin(phase)) *
                     enemy.range -
                   w / 2,
-    y: enemy.y - h - lift,
+    y: enemy.y - h - lift - (moldMotion?.lift ?? 0),
     w,
     h,
   };
@@ -546,9 +635,10 @@ export function enemyContact(
   enemy: Enemy,
   previousTime: number,
   time: number,
+  hits = 0,
 ) {
-  const body = enemyBounds(enemy, time);
-  const oldBody = enemyBounds(enemy, previousTime);
+  const body = enemyBounds(enemy, time, hits);
+  const oldBody = enemyBounds(enemy, previousTime, hits);
   const bottom = player.y + PLAYER.height;
   const previousBottom = previous.y + PLAYER.height;
   const stomp =
@@ -566,10 +656,15 @@ export function enemyContact(
     : null;
 }
 
-export function stompBounce(player: MotionState, enemy: Enemy, time: number) {
+export function stompBounce(
+  player: MotionState,
+  enemy: Enemy,
+  time: number,
+  hits = 0,
+) {
   return {
     ...player,
-    y: enemyBounds(enemy, time).y - PLAYER.height,
+    y: enemyBounds(enemy, time, hits).y - PLAYER.height,
     vy: -174,
     grounded: false,
     coyote: 0,

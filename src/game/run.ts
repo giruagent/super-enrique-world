@@ -5,7 +5,8 @@ import {
   bossHealth,
   bossName,
   candyStompGuarded,
-  moldmasterWave,
+  moldmasterMotion,
+  moldmasterWaves,
   MOLDMASTER_CYCLE,
   enemyBounds,
   enemyContact,
@@ -167,7 +168,10 @@ export function stepRun(
     },
     events: [{ kind: "retry" }] satisfies RunEvent[],
   });
-  if (player.y > 300) return retry();
+  if (player.y > 300) {
+    console.error("DEBUG_FALL", time, player.x, player.y);
+    return retry();
+  }
   if (player.reboundPhase === "launch") events.push({ kind: "bounce" });
   else if (player.vy < attempt.player.vy - 150) events.push({ kind: "jump" });
 
@@ -180,7 +184,7 @@ export function stepRun(
   } else {
     const nearestBoss = livingBosses
       .map((enemy) => {
-        const bounds = enemyBounds(enemy, time);
+        const bounds = enemyBounds(enemy, time, next.bossHits.get(enemy) ?? 0);
         return { enemy, center: bounds.x + bounds.w / 2 };
       })
       .sort(
@@ -255,7 +259,7 @@ export function stepRun(
   if (input.attackPressed && next.pulseCharges > 0) {
     const target = livingBosses
       .map((enemy) => {
-        const bounds = enemyBounds(enemy, time);
+        const bounds = enemyBounds(enemy, time, next.bossHits.get(enemy) ?? 0);
         return {
           enemy,
           bounds,
@@ -275,7 +279,7 @@ export function stepRun(
       )[0];
     if (
       target &&
-      !bossGuarded(target.enemy, time) &&
+      !bossGuarded(target.enemy, time, next.bossHits.get(target.enemy) ?? 0) &&
       !(
         (target.enemy.kind === "colossus" ||
           target.enemy.kind === "tidekeeper" ||
@@ -300,47 +304,67 @@ export function stepRun(
   }
   for (const enemy of level.enemies) {
     if (next.defeated.has(enemy)) continue;
-    const wave = tidekeeperWave(enemy, time) ?? moldmasterWave(enemy, time);
-    if (
-      wave &&
-      player.x < wave.x + wave.w &&
-      player.x + PLAYER.width > wave.x &&
-      player.y < wave.y + wave.h &&
-      player.y + PLAYER.height > wave.y &&
-      Math.max(next.hitGraceUntil, next.overdriveUntil) <= time
-    ) {
-      if (!next.guard) return retry();
-      next.guard = false;
-      next.hitGraceUntil = time + 1.2;
-      events.push({ kind: "shield-hit" });
+    const bossHits = next.bossHits.get(enemy) ?? 0;
+    const waves = [
+      ...(tidekeeperWave(enemy, time) ? [tidekeeperWave(enemy, time)!] : []),
+      ...moldmasterWaves(enemy, time, bossHits),
+    ];
+    for (const wave of waves) {
+      if (
+        player.x < wave.x + wave.w &&
+        player.x + PLAYER.width > wave.x &&
+        player.y < wave.y + wave.h &&
+        player.y + PLAYER.height > wave.y &&
+        Math.max(next.hitGraceUntil, next.overdriveUntil) <= time
+      ) {
+        if (!next.guard) {
+          console.error(
+            "DEBUG_WAVE",
+            enemy.kind,
+            time,
+            player.x,
+            player.y,
+            wave,
+          );
+          return retry();
+        }
+        next.guard = false;
+        next.hitGraceUntil = time + 1.2;
+        events.push({ kind: "shield-hit" });
+      }
     }
+    const airborneMold =
+      enemy.kind === "moldmaster" &&
+      moldmasterMotion(enemy, time, bossHits).airborne;
+    if (airborneMold) continue;
     const contact = enemyContact(
       attempt.player,
       player,
       enemy,
       attempt.time,
       time,
+      bossHits,
     );
     if (
       contact === "stomp" &&
       ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
         candyStompGuarded(enemy, time))
     ) {
-      next.player = stompBounce(player, enemy, time);
+      next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
       events.push({ kind: "stomp" });
       break;
     }
     if (
       contact === "stomp" &&
-      (bossGuarded(enemy, time) ||
+      (bossGuarded(enemy, time, bossHits) ||
         ((enemy.kind === "colossus" ||
           enemy.kind === "tidekeeper" ||
           enemy.kind === "moldmaster") &&
           next.bossAttackCycles.get(enemy) ===
             Math.floor(time / bossCycleSeconds(enemy))))
     ) {
-      next.player = stompBounce(player, enemy, time);
+      next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
       break;
     }
@@ -352,7 +376,7 @@ export function stepRun(
         next.defeated = new Set([...next.defeated, enemy]);
         events.push({ kind: "stomp" });
       }
-      next.player = stompBounce(player, enemy, time);
+      next.player = stompBounce(player, enemy, time, bossHits);
       break;
     }
     if (
@@ -360,7 +384,10 @@ export function stepRun(
       Math.max(next.hitGraceUntil, next.overdriveUntil) > time
     )
       continue;
-    if (!next.guard) return retry();
+    if (!next.guard) {
+      console.error("DEBUG_CONTACT", enemy.kind, time, player.x, player.y);
+      return retry();
+    }
     next.guard = false;
     next.hitGraceUntil = time + 1.2;
     events.push({ kind: "shield-hit" });

@@ -88,8 +88,8 @@ export const THE_MOLDMASTER: Level = {
     { x: 1080, y: 200, w: 100, h: 12 },
     // Arena-side ledges give the boss fight a safe perch above the spill.
     { x: 1540, y: 200, w: 110, h: 12 },
-    { x: 1300, y: 190, w: 90, h: 12 },
-    { x: 2030, y: 190, w: 90, h: 12 },
+    { x: 1300, y: 200, w: 90, h: 12 },
+    { x: 2030, y: 200, w: 90, h: 12 },
   ],
   hazards: [
     { x: 420, w: 60 },
@@ -102,12 +102,12 @@ export const THE_MOLDMASTER: Level = {
   stamps: [
     { id: "the-moldmaster-stamp-1", x: 175, y: 210 },
     { id: "the-moldmaster-stamp-2", x: 600, y: 210 },
-    { id: "the-moldmaster-stamp-3", x: 1130, y: 166 },
+    { id: "the-moldmaster-stamp-3", x: 1130, y: 175 },
   ],
   enemies: [
     { kind: "lollipop-sentry", x: 760, y: 248, range: 20 },
     { kind: "moldmaster", x: 1700, y: 248, range: 8 },
-    { kind: "gumdrop-sentry", x: 2075, y: 190, range: 4 },
+    { kind: "gumdrop-sentry", x: 2075, y: 200, range: 4 },
   ],
   powerUps: [{ kind: "guard", x: 1300, y: 174 }],
   completion: "guardians",
