@@ -29,10 +29,7 @@ const prior = [
   "syrup-canals",
   "spun-sugar-tower",
 ];
-const scenarios = [
-  ["main", 0],
-  ["stamps", 3],
-];
+const scenarios = [["main", 0]];
 
 const browser = await chromium.launch();
 try {

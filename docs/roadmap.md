@@ -100,6 +100,10 @@ Candy World's third route publishes the first group of catalog enemies: taffy pu
 
 Candy World completes. Spun Sugar Tower publishes the remaining five catalog enemies across a vertical tower with two gummy balconies and three stamps. The Moldmaster adds a six-hit gelatin guardian with a 5-second warning/charge/open/recover cycle, an alternating floor spill, a safe arena perch, guardian supply caches, and a `completion: "guardians"` finale. Both routes have deterministic mandatory and all-stamp replays, and the full five-route Candy campaign is now playable in sequence. See [Spun Sugar Tower quality](spun-sugar-tower-quality.md) and [The Moldmaster quality](the-moldmaster-quality.md).
 
+## 0.18.0 · Candy platform patrols
+
+Reviewed all five Candy routes and added standing enemies to optional upper platforms: a sugar hopper and lollipop in Candy Market, a sugar hopper in Cookie Ovens, a gumdrop balcony in Syrup Canals, a meringue and lollipop in Spun Sugar Tower, and a mold-press gumdrop in The Moldmaster. Mandatory and all-stamp replays were re-run; only Syrup Canals needed a re-timed stamp jump. `npm run check` passes with 164 tests.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

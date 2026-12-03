@@ -134,6 +134,8 @@ export const SPUN_SUGAR_TOWER: Level = {
     { kind: "lollipop-sentry", x: 1900, y: 248, range: 20 },
     { kind: "meringue-puffer", x: 2280, y: 248, range: 16 },
     { kind: "jawbreaker-skipper", x: 2410, y: 248, range: 18 },
+    { kind: "meringue-puffer", x: 1145, y: 152, range: 8 },
+    { kind: "lollipop-sentry", x: 2130, y: 152, range: 8 },
   ],
   powerUps: [
     { kind: "guard", x: 1120, y: 130 },

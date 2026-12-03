@@ -103,6 +103,8 @@ export const SYRUP_CANALS: Level = {
     // Final bottling line has a two-step upper dock.
     { x: 2050, y: 200, w: 100, h: 12 },
     { x: 2170, y: 152, w: 100, h: 12 },
+    // Optional service balcony with a standing candy patrol.
+    { x: 1440, y: 200, w: 110, h: 12 },
   ],
   hazards: [
     { x: 440, w: 66 },
@@ -121,6 +123,7 @@ export const SYRUP_CANALS: Level = {
     { id: "syrup-canals-stamp-3", x: 2215, y: 116 },
   ],
   enemies: [
+    { kind: "gumdrop-sentry", x: 1495, y: 200, range: 8 },
     { kind: "taffy-puller", x: 300, y: 248, range: 8 },
     { kind: "caramel-drip", x: 650, y: 248, range: 8 },
     { kind: "licorice-eel", x: 932, y: 248, range: 20 },

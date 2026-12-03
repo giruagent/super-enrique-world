@@ -135,6 +135,8 @@ export const CANDY_MARKET: Level = {
   enemies: [
     { kind: "licorice-roller", x: 1000, y: 248, range: 28 },
     { kind: "sugar-hopper", x: 1660, y: 248, range: 24 },
+    { kind: "sugar-hopper", x: 1145, y: 198, range: 8 },
+    { kind: "lollipop-sentry", x: 2240, y: 152, range: 8 },
   ],
   powerUps: [
     { kind: "guard", x: 596, y: 140 },

@@ -4,7 +4,7 @@ Status: implemented and replay-verified in the fixed-step simulation; production
 
 ## Baseline
 
-Candy Market taught gummy rebounds in a market street. Cookie Ovens turned the gummy launch into an oven-rack rhythm. Syrup Canals keeps the candy launch vocabulary but makes the canal edge the main decision: wait for a taffy ribbon to retract, cross before a caramel drop becomes a puddle, read a gumdrop lid, or time a licorice eel's arc. The low quay route is mandatory; the catwalk and lock walk carry the three stamps.
+Candy Market taught gummy rebounds in a market street. Cookie Ovens turned the gummy launch into an oven-rack rhythm. Syrup Canals keeps the candy launch vocabulary but makes the canal edge the main decision: wait for a taffy ribbon to retract, cross before a caramel drop becomes a puddle, read a gumdrop lid, or time a licorice eel's arc. The low quay route is mandatory; the catwalk and lock walk carry the three stamps. An optional service balcony at 1,440 now holds a gumdrop sentry, and the existing stamp route was re-timed to jump it. All-stamp remains 1,528 frames with 0 retries.
 
 ## Section scorecard
 

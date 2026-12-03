@@ -4,7 +4,7 @@ Status: route implemented and replay-verified; browser and physical-device evide
 
 ## Baseline
 
-Candy Market established gummy rebounds as the world's signature surface: launch from safe ground, steer to a visible landing, then read a candy patrol. Cookie Ovens keeps that vocabulary but changes the shape of the route from a market street into a two-tier oven gallery. Every mandatory launch is followed by one readable decision instead of a longer chain of identical pads. The high cooling racks are optional and always rejoin the low oven floor.
+Candy Market established gummy rebounds as the world's signature surface: launch from safe ground, steer to a visible landing, then read a candy patrol. Cookie Ovens keeps that vocabulary but changes the shape of the route from a market street into a two-tier oven gallery. Every mandatory launch is followed by one readable decision instead of a longer chain of identical pads. The high cooling racks are optional and always rejoin the low oven floor. A sugar hopper now patrols the spring rack at 1,520, adding upper-platform combat without changing the mandatory or all-stamp routes.
 
 ## Section scorecard
 

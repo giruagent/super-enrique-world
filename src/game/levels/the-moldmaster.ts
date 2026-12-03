@@ -107,6 +107,7 @@ export const THE_MOLDMASTER: Level = {
   enemies: [
     { kind: "lollipop-sentry", x: 760, y: 248, range: 20 },
     { kind: "moldmaster", x: 1700, y: 248, range: 8 },
+    { kind: "gumdrop-sentry", x: 2075, y: 190, range: 4 },
   ],
   powerUps: [{ kind: "guard", x: 1300, y: 174 }],
   completion: "guardians",

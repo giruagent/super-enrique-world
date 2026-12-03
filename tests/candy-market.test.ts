@@ -48,7 +48,7 @@ test("Candy Market validates as a three-section route", () => {
   assert.ok(level.enemies.length > 0);
   assert.deepEqual(
     [...new Set(level.enemies.map((enemy) => enemy.kind))].sort(),
-    ["licorice-roller", "sugar-hopper"],
+    ["licorice-roller", "lollipop-sentry", "sugar-hopper"],
   );
   assert.ok(level.platforms.filter((platform) => !platform.solid).length >= 12);
   assert.ok(level.platforms.some((platform) => platform.y < 150));

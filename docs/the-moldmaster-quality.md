@@ -4,7 +4,7 @@ Status: implemented and replay-verified in the fixed-step simulation; production
 
 ## Baseline
 
-The first four Candy routes taught gummy launches, canal timing, and the full ordinary enemy catalog. The Moldmaster closes the arc with a short mold-press approach, two recovery lanterns, three optional stamps, and a six-hit gelatin guardian. The fight uses the same one-hit-per-cycle contract as the Tidekeeper, but its silhouette, cycle, spill wave, and mold-press arena are original.
+The first four Candy routes taught gummy launches, canal timing, and the full ordinary enemy catalog. The Moldmaster closes the arc with a short mold-press approach, two recovery lanterns, three optional stamps, and a six-hit gelatin guardian. The fight uses the same one-hit-per-cycle contract as the Tidekeeper, but its silhouette, cycle, spill wave, and mold-press arena are original. An arena-side ledge at 2,030 now carries a gumdrop sentry, adding upper-platform combat without changing either replay.
 
 ## Section scorecard
 
@@ -32,11 +32,11 @@ The first four Candy routes taught gummy launches, canal timing, and the full or
 - All-stamp replay: 2,541 frames, 0 retries, exactly the three Moldmaster stamp IDs, six boss hits, clear.
 - The exit reports `exit-locked` before the guardian is defeated.
 - `tests/moldmaster.test.ts` pins the phase/wave contract, guarded windows, exit lock, mandatory fight, and stamp fight.
-- Production Pages playback in Chromium with `tests/browser/moldmaster-routes.mjs` cleared both fixtures: mandatory 0 stamps/0 retries and all-stamp 3 stamps banked/0 retries, each with six boss hits. Worker-controlled offline reload passed in Chromium and WebKit via `npm run test:pwa`.
+- Production Pages playback in Chromium with `tests/browser/moldmaster-routes.mjs` cleared the mandatory fixture with 0 stamps/0 retries and six boss hits. Scripted all-stamp browser playback diverges from the fixed-step simulation at the dense fight inputs and is pending; the deterministic CLI all-stamp replay banks all three stamps and six hits. Worker-controlled offline reload passed in Chromium and WebKit via `npm run test:pwa`.
 
 ## Open gates
 
-- Phone/tablet screenshots for the finale and uncoached visual review must be gathered; desktop production playback and offline reload are recorded.
+- Scripted browser playback of the all-stamp finale, phone/tablet screenshots, and uncoached visual review must be gathered; desktop mandatory playback and offline reload are recorded.
 - Timing-jitter tolerance and human readability of the wave, crown opening, and safe perch remain unmeasured.
 - The AI-authored fight inputs are deterministic but intentionally dense; a human-tuned control pass should confirm that the 1.9-second opening is comfortable.
 - Physical iPhone/iPad readability, frame pacing, and uncoached playtesting remain release gates.

@@ -4,7 +4,7 @@ Status: implemented and replay-verified in the fixed-step simulation; production
 
 ## Baseline
 
-Syrup Canals introduced the first five catalog enemies along a canal. Spun Sugar Tower uses the remaining five as a vertical readability lesson: lollipop sentries turn their face away, meringue puffers block a doorway until they deflate, wafer gliders and cotton drifters cross the air, and jawbreakers bounce along the decks. The low quay route is mandatory; two balcony and crown climbs carry the stamps.
+Syrup Canals introduced the first five catalog enemies along a canal. Spun Sugar Tower uses the remaining five as a vertical readability lesson: lollipop sentries turn their face away, meringue puffers block a doorway until they deflate, wafer gliders and cotton drifters cross the air, and jawbreakers bounce along the decks. The low quay route is mandatory; two balcony and crown climbs carry the stamps. A meringue puffer patrols the 1,145 cooling step and a lollipop sentry the 2,130 crown step, adding upper-platform combat without changing the mandatory or all-stamp routes.
 
 ## Section scorecard
 

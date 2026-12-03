@@ -133,6 +133,7 @@ export const COOKIE_OVENS: Level = {
     { kind: "sugar-hopper", x: 1470, y: 248, range: 24 },
     { kind: "sugar-hopper", x: 2180, y: 248, range: 22 },
     { kind: "licorice-roller", x: 2320, y: 248, range: 22 },
+    { kind: "sugar-hopper", x: 1522, y: 172, range: 8 },
   ],
   powerUps: [
     { kind: "overdrive", x: 1100, y: 146 },
