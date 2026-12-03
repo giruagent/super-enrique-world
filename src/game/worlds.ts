@@ -89,6 +89,24 @@ export const WORLDS = [
       "The Strangler",
     ],
   },
+  {
+    id: "frostfall-range",
+    title: "Frostfall Range",
+    routes: [
+      "powder-pass",
+      "icicle-hollow",
+      "whiteout-basin",
+      "glacier-vault",
+      "the-rimewarden",
+    ],
+    titles: [
+      "Powder Pass",
+      "Icicle Hollow",
+      "Whiteout Basin",
+      "Glacier Vault",
+      "The Rimewarden",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>

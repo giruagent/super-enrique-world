@@ -981,6 +981,10 @@ h2 {
   background: radial-gradient(ellipse at 75% 25%, #6b5a3f, #2c2a22 72%);
   border-color: #f3d08a66;
 }
+.route-map[data-world="frostfall-range"] {
+  background: radial-gradient(ellipse at 75% 25%, #23495c, #0b1724 72%);
+  border-color: #a8dcef66;
+}
 .map-node[hidden] {
   display: none;
 }

@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.22.0** opens Frostfall Range: five snow routes that are each at least 28% longer than their Jade Canopy counterpart, three new traversal mechanics (ice decks that carry your run, deep powder that slows the step but lifts the jump, and timed blizzard channels that only let you jump during the lull), five original enemies (frost hare, icicle bat, snow burrower, rime ram, blizzard wisp), two three-hit semi-bosses (Frost Sentinel, Glacier Golem) and The Rimewarden, a six-hit bell-ice finale. Every route has a deterministic zero-retry replay that banks no stamps and, where a guardian holds the exit, defeats it; `snowEnemyPhase` keeps the guarded windows reproducible, and `src/snow.test.ts` proves each mechanic is required rather than decorative. See the [World 6 plan](docs/world-6-plan.md), [progress record](docs/world-6-progress.md), and [snow enemy catalog](docs/snow-enemy-catalog.md).
+
 **Version 0.21.0** opens Jade Canopy: five jungle routes that are each 31% longer than their Sunspray Coast counterpart, two new traversal mechanics (mud that drags the run and shortens the jump, vine columns you climb by holding Jump), five original enemies (beetle charger, frog leaper, vine lash, spore moth, thorn pod), and The Strangler, a six-hit idol-and-fig guardian. Every route has a deterministic zero-retry replay that banks no stamps, and `jungleEnemyPhase` keeps guarded windows reproducible. See the [World 5 plan](docs/world-5-plan.md), [progress record](docs/world-5-progress.md), and [jungle enemy catalog](docs/jungle-enemy-catalog.md).
 
 **Version 0.20.1** fixes the touch layout when a guardian supply cache grants pulse charges: the FIRE button now stacks above JUMP instead of joining the row, so the Jump button never shifts under a player's thumb.
@@ -69,23 +71,39 @@ section rather than stretching existing ones. See [the World 4 plan](docs/world-
 All five are 31% wider than their World 4 counterparts and add a section rather than
 stretching existing geometry.
 
+## World 6 · Frostfall Range
+
+| Slot | Route          | Focus                                                       |
+| ---- | -------------- | ----------------------------------------------------------- |
+| 6-1  | Powder Pass    | Ice carry, deep powder, the first gust channel, frost hares |
+| 6-2  | Icicle Hollow  | Powder shelves, ice ledges, icicle bats, buried burrowers   |
+| 6-3  | Whiteout Basin | Gust channels, ram stampedes, wisps, the Frost Sentinel     |
+| 6-4  | Glacier Vault  | Ice rooms, draft vents, the Glacier Golem                   |
+| 6-5  | The Rimewarden | Six-hit bell-ice guardian; perches above the rime sheets    |
+
+Every route is at least 28% wider than its Jade Canopy counterpart and adds a section
+rather than stretching existing geometry. See [the World 6 plan](docs/world-6-plan.md),
+[progress record](docs/world-6-progress.md), and [snow enemy catalog](docs/snow-enemy-catalog.md).
+
 ## Project
 
-| Path                          | Purpose                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| `src/game/model.ts`           | Shared level types, movement, validation, and progress rules.             |
-| `src/game/levels/index.ts`    | Campaign catalog, district data, and sequential unlock rules.             |
-| `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls. |
-| `src/game/run.ts`             | Fixed-step gameplay and encounter events, independent of the browser.     |
-| `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.           |
-| `src/game/audio.ts`           | Original synthesized music, game cues, and sound preference.              |
-| `src/game/workshop-art.ts`    | Original workshop and shared encounter art.                               |
-| `src/game/glasswater-art.ts`  | Glasswater scenery, moving surfaces, enemies, and Tidekeeper artwork.     |
-| `src/game/progress.ts`        | Versioned local progress storage with graceful failure.                   |
-| `public/character/`           | User-created atlas and map, preserved byte-for-byte.                      |
-| `public/icons/`               | Install icons composed from the supplied character atlas.                 |
-| `tests/`                      | Asset, movement, route, retry, completion, and persistence tests.         |
-| `.github/workflows/pages.yml` | Main-branch-only GitHub Pages build and deployment.                       |
+| Path                          | Purpose                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `src/game/model.ts`           | Shared level types, movement, validation, and progress rules.              |
+| `src/game/levels/index.ts`    | Campaign catalog, district data, and sequential unlock rules.              |
+| `src/game/app.ts`             | Canvas rendering, game loop, DOM UI, and keyboard/multi-pointer controls.  |
+| `src/game/run.ts`             | Fixed-step gameplay and encounter events, independent of the browser.      |
+| `src/game/encounters.ts`      | Enemy patrol bounds, stomp and hit rules, and power-up contact.            |
+| `src/game/audio.ts`           | Original synthesized music, game cues, and sound preference.               |
+| `src/game/workshop-art.ts`    | Original workshop and shared encounter art.                                |
+| `src/game/glasswater-art.ts`  | Glasswater scenery, moving surfaces, enemies, and Tidekeeper artwork.      |
+| `src/game/snow-art.ts`        | Frostfall Range backdrops, decks, crevasses, ice, powder, gusts and waves. |
+| `src/game/snow-enemy-art.ts`  | Snow enemy, semi-boss and Rimewarden artwork.                              |
+| `src/game/progress.ts`        | Versioned local progress storage with graceful failure.                    |
+| `public/character/`           | User-created atlas and map, preserved byte-for-byte.                       |
+| `public/icons/`               | Install icons composed from the supplied character atlas.                  |
+| `tests/`                      | Asset, movement, route, retry, completion, and persistence tests.          |
+| `.github/workflows/pages.yml` | Main-branch-only GitHub Pages build and deployment.                        |
 
 Read the [game design](docs/game-design.md), [architecture](docs/architecture.md), [stack decision](docs/adr/0001-browser-game-stack.md), [roadmap](docs/roadmap.md), and [asset provenance](docs/asset-provenance.md).
 
