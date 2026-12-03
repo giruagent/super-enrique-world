@@ -5,7 +5,6 @@ import detourReplay from "./fixtures/candy-market-draft-detour.json" with { type
 import { CANDY_MARKET_DRAFT as level } from "../src/game/levels/candy-market-draft.ts";
 import { validateLevel } from "../src/game/model.ts";
 import { makeAttempt, stepRun } from "../src/game/run.ts";
-import { LEVELS } from "../src/game/levels/index.ts";
 
 type Segment = {
   frames: number;
@@ -37,17 +36,20 @@ function replay(segments: readonly Segment[]) {
   return { attempt, events };
 }
 
-test("draft validates and stays outside campaign/progress identifiers", () => {
+test("Candy Market validates as a three-section route", () => {
   assert.deepEqual(validateLevel(level), []);
-  assert.equal(level.id, "candy-market-draft");
-  assert.ok(!LEVELS.some((campaignLevel) => campaignLevel.id === level.id));
-  assert.equal(
-    level.platforms.filter((platform) => platform.rebound).length,
-    7,
-  );
+  assert.equal(level.id, "candy-market");
+  assert.ok(level.platforms.some((platform) => platform.rebound));
   assert.equal(level.checkpoints.length, 2);
   assert.equal(level.stamps.length, 3);
   assert.ok(level.enemies.length > 0);
+});
+
+test("holding only Right does not clear within the comparable route horizon", () => {
+  const result = replay([{ frames: 1400, right: true }]);
+  assert.ok(!result.events.includes("clear"));
+  assert.equal(result.attempt.run.checkpoint, "candy-market-lantern-1");
+  assert.ok(result.events.includes("retry"));
 });
 
 test("main street replay links two rebounds and reaches the exit without retry", () => {

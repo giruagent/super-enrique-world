@@ -1,11 +1,11 @@
 import type { Level } from "../model.ts";
 
-/** Development-only route; deliberately absent from the campaign catalog. */
+/** Candy Market's first production route, authored for the real campaign engine. */
 export const CANDY_MARKET_DRAFT: Level = {
-  id: "candy-market-draft",
+  id: "candy-market",
   title: "Candy Market",
   intro:
-    "Land on a gummy to bounce, then steer toward the next awning. Follow the market street or climb above the patrol for optional stamps. The final gummies carry you over the syrup channels.",
+    "Catch the plaza gummy, then steer between the Calle awnings. In Andén, choose a lower recovery or the upper stamp detour before the signal exchange.",
   palette: {
     skyTop: "#352849",
     skyMiddle: "#81506e",
@@ -26,7 +26,7 @@ export const CANDY_MARKET_DRAFT: Level = {
   },
   scenery: [
     {
-      kind: "rect",
+      kind: "loom",
       x: 110,
       y: 145,
       w: 78,
@@ -35,7 +35,7 @@ export const CANDY_MARKET_DRAFT: Level = {
       parallax: 0.2,
     },
     {
-      kind: "rect",
+      kind: "circle",
       x: 380,
       y: 122,
       w: 112,
@@ -44,7 +44,7 @@ export const CANDY_MARKET_DRAFT: Level = {
       parallax: 0.24,
     },
     {
-      kind: "rect",
+      kind: "loom",
       x: 770,
       y: 138,
       w: 90,
@@ -83,14 +83,19 @@ export const CANDY_MARKET_DRAFT: Level = {
   width: 2530,
   spawn: { x: 42, y: 226 },
   platforms: [
-    { x: 0, y: 248, w: 1970, h: 22, solid: true },
+    { x: 0, y: 248, w: 390, h: 22, solid: true },
+    { x: 466, y: 248, w: 324, h: 22, solid: true },
+    { x: 835, y: 248, w: 38, h: 22, solid: true },
+    { x: 906, y: 248, w: 1064, h: 22, solid: true },
     { x: 2030, y: 248, w: 260, h: 22, solid: true },
-    { x: 2340, y: 248, w: 190, h: 22, solid: true },
+    { x: 2355, y: 248, w: 175, h: 22, solid: true },
     // Plaza: first safe gummy teaches the automatic rebound.
     { x: 220, y: 248, w: 60, h: 6, rebound: 335 },
-    // Calle: linked rebounds with a broad, safe awning landing between them.
+    // Calle: two rebounds frame a broad awning rest; the second approach
+    // requires steering rather than holding Right through the market.
     { x: 584, y: 248, w: 60, h: 6, rebound: 335 },
     { x: 680, y: 177, w: 92, h: 12 },
+    { x: 820, y: 177, w: 84, h: 12 },
     { x: 958, y: 248, w: 60, h: 6, rebound: 335 },
     // Andén de Praliné: lower street remains safe; the upper chain is optional.
     { x: 1195, y: 248, w: 60, h: 6, rebound: 335 },
@@ -98,25 +103,30 @@ export const CANDY_MARKET_DRAFT: Level = {
     { x: 1440, y: 135, w: 88, h: 12 },
     { x: 1560, y: 177, w: 90, h: 12 },
     { x: 1685, y: 248, w: 60, h: 6, rebound: 335 },
-    // Both paths meet before the two short syrup channels. Their clear landings
-    // are in view from each pad, with a permanent recovery deck between them.
+    // Both paths meet at the last pair of channels. Follow a marked rebound
+    // across the first, then make a normal jump from the permanent deck.
     { x: 1940, y: 248, w: 30, h: 6, rebound: 335 },
-    { x: 2252, y: 248, w: 38, h: 6, rebound: 335 },
   ],
   hazards: [
+    { x: 390, w: 76 },
+    { x: 790, w: 45 },
+    { x: 873, w: 33 },
     { x: 1970, w: 60 },
-    { x: 2290, w: 50 },
+    { x: 2290, w: 65 },
   ],
   checkpoints: [
     { id: "candy-market-lantern-1", x: 96, y: 248 },
-    { id: "candy-market-lantern-2", x: 1060, y: 248 },
+    { id: "candy-market-lantern-2", x: 1090, y: 248 },
   ],
   stamps: [
     { id: "candy-market-stamp-1", x: 337, y: 139 },
     { id: "candy-market-stamp-2", x: 720, y: 126 },
     { id: "candy-market-stamp-3", x: 1484, y: 119 },
   ],
-  enemies: [{ kind: "winder", x: 1260, y: 248, range: 24 }],
+  enemies: [
+    { kind: "winder", x: 1260, y: 248, range: 24 },
+    { kind: "winder", x: 1532, y: 248, range: 26 },
+  ],
   powerUps: [],
   exit: { x: 2457, y: 192, w: 36, h: 56 },
 };

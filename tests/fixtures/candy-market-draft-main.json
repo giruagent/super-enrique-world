@@ -1,1 +1,42 @@
-[{ "frames": 1400, "right": true }]
+[
+  {
+    "frames": 169,
+    "right": true
+  },
+  {
+    "frames": 32,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 156,
+    "right": true
+  },
+  {
+    "frames": 28,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 339,
+    "right": true
+  },
+  {
+    "frames": 30,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 378,
+    "right": true
+  },
+  {
+    "frames": 32,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 136,
+    "right": true
+  }
+]
