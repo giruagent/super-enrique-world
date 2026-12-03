@@ -83,39 +83,48 @@ export const CANDY_MARKET: Level = {
   width: 2530,
   spawn: { x: 42, y: 226 },
   platforms: [
+    // Permanent low recovery street is interrupted by readable short gaps.
     { x: 0, y: 248, w: 390, h: 22, solid: true },
     { x: 466, y: 248, w: 324, h: 22, solid: true },
     { x: 835, y: 248, w: 38, h: 22, solid: true },
-    { x: 906, y: 248, w: 1064, h: 22, solid: true },
+    { x: 906, y: 248, w: 494, h: 22, solid: true },
+    { x: 1440, y: 248, w: 530, h: 22, solid: true },
     { x: 2030, y: 248, w: 260, h: 22, solid: true },
     { x: 2355, y: 248, w: 175, h: 22, solid: true },
-    // Plaza: first safe gummy teaches the automatic rebound.
+    // First gummy is taught on the broad spawn deck. Its elevated landing is visible.
     { x: 220, y: 248, w: 60, h: 6, rebound: 335 },
-    // Calle: two rebounds frame a broad awning rest; the second approach
-    // requires steering rather than holding Right through the market.
-    { x: 584, y: 248, w: 60, h: 6, rebound: 335 },
-    { x: 680, y: 177, w: 92, h: 12 },
-    { x: 820, y: 177, w: 84, h: 12 },
-    { x: 958, y: 248, w: 60, h: 6, rebound: 335 },
-    // Andén de Praliné: lower street remains safe; the upper chain is optional.
-    { x: 1195, y: 248, w: 60, h: 6, rebound: 335 },
-    { x: 1275, y: 177, w: 130, h: 12 },
-    { x: 1440, y: 135, w: 88, h: 12 },
-    { x: 1560, y: 177, w: 90, h: 12 },
-    { x: 1685, y: 248, w: 60, h: 6, rebound: 335 },
-    // Both paths meet at the last pair of channels. Follow a marked rebound
-    // across the first, then make a normal jump from the permanent deck.
-    { x: 1940, y: 248, w: 30, h: 6, rebound: 335 },
+    { x: 304, y: 185, w: 96, h: 12 },
+    { x: 452, y: 193, w: 88, h: 12 },
+    { x: 565, y: 158, w: 96, h: 12 },
+    { x: 690, y: 193, w: 76, h: 12 },
+    // Stepped awnings offer an upper line with generous low-deck recovery.
+    { x: 500, y: 248, w: 56, h: 6, rebound: 335 },
+    { x: 826, y: 198, w: 100, h: 12 },
+    { x: 965, y: 162, w: 105, h: 12 },
+    { x: 1100, y: 198, w: 90, h: 12 },
+    { x: 1225, y: 248, w: 56, h: 6, rebound: 335 },
+    { x: 1320, y: 190, w: 100, h: 12 },
+    { x: 1450, y: 148, w: 96, h: 12 },
+    { x: 1600, y: 190, w: 102, h: 12 },
+    { x: 1740, y: 154, w: 112, h: 12 },
+    { x: 1880, y: 198, w: 80, h: 12 },
+    { x: 2045, y: 190, w: 108, h: 12 },
+    { x: 2190, y: 152, w: 100, h: 12 },
+    { x: 2330, y: 198, w: 95, h: 12 },
+    // Gummy rebounds create optional higher shortcuts, not automatic corridors.
+    { x: 910, y: 248, w: 56, h: 6, rebound: 335 },
+    { x: 1748, y: 248, w: 56, h: 6, rebound: 335 },
   ],
   hazards: [
     { x: 390, w: 76 },
     { x: 790, w: 45 },
     { x: 873, w: 33 },
+    { x: 1400, w: 40 },
     { x: 1970, w: 60 },
     { x: 2290, w: 65 },
   ],
   checkpoints: [
-    { id: "candy-market-lantern-1", x: 96, y: 248 },
+    { id: "candy-market-lantern-1", x: 620, y: 248 },
     { id: "candy-market-lantern-2", x: 1090, y: 248 },
   ],
   stamps: [
@@ -124,9 +133,13 @@ export const CANDY_MARKET: Level = {
     { id: "candy-market-stamp-3", x: 1484, y: 119 },
   ],
   enemies: [
-    { kind: "winder", x: 1260, y: 248, range: 24 },
-    { kind: "winder", x: 1532, y: 248, range: 26 },
+    { kind: "licorice-roller", x: 1000, y: 248, range: 28 },
+    { kind: "sugar-hopper", x: 1660, y: 248, range: 24 },
   ],
-  powerUps: [],
+  powerUps: [
+    { kind: "guard", x: 596, y: 140 },
+    { kind: "spring", x: 1370, y: 172 },
+    { kind: "sail", x: 1788, y: 136 },
+  ],
   exit: { x: 2457, y: 192, w: 36, h: 56 },
 };
