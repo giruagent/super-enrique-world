@@ -19,6 +19,16 @@ import {
   drawTidekeeperWave,
   drawUpdraft,
 } from "./glasswater-art.ts";
+import {
+  drawBeachDeck,
+  drawBeachProp,
+  drawBeachRaft,
+  drawBeachSurf,
+  drawSaltwardenArena,
+  drawSaltwardenWave,
+  drawShoreSurge,
+  drawSunsprayCoast,
+} from "./beach-art.ts";
 import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
@@ -32,6 +42,7 @@ import {
   bossName,
   bossPhase,
   moldmasterWaves,
+  saltwardenWaves,
   tidekeeperWave,
 } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
@@ -124,7 +135,9 @@ export function startGame() {
         ? "2-1 Lantern Landing · World 2 · Clear each route to unlock the next. The Tidekeeper waits in the reservoir."
         : id === "candy-world"
           ? "World 3 · Candy World · Syrup Canals opens Spun Sugar Tower. The Moldmaster guards the finale."
-          : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+          : id === "sunspray-coast"
+            ? "World 4 · Sunspray Coast · Ride the tide planks and read the surge. The Saltwarden keeps the lamp."
+            : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -1008,7 +1021,8 @@ export function startGame() {
     const world = worldForRoute(level.id)?.id;
     const garden = world === "glasswater";
     const candy = world === "candy-world";
-    for (let layer = 0; !garden && !candy && layer < 3; layer++) {
+    const beach = world === "sunspray-coast";
+    for (let layer = 0; !garden && !candy && !beach && layer < 3; layer++) {
       const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
       context.fillStyle = level.palette.ridges[layer]!;
       const ridgeY = viewHeight * (0.55 + layer * 0.1);
@@ -1023,7 +1037,18 @@ export function startGame() {
     }
     if (garden)
       drawConservatory(context, decorCamera, viewWidth, viewHeight, level.id);
-    else if (level.id === "cookie-ovens")
+    else if (beach) {
+      if (level.id === "the-saltwarden")
+        drawSaltwardenArena(context, decorCamera, viewWidth, viewHeight);
+      else
+        drawSunsprayCoast(
+          context,
+          decorCamera,
+          viewWidth,
+          viewHeight,
+          level.id,
+        );
+    } else if (level.id === "cookie-ovens")
       drawCookieOvens(context, decorCamera, viewWidth, viewHeight);
     else if (level.id === "syrup-canals")
       drawSyrupCanals(context, decorCamera, viewWidth, viewHeight);
@@ -1042,7 +1067,8 @@ export function startGame() {
         (shape.parallax === 1 ? cameraX : decorCamera * shape.parallax);
       const y = shape.y - cameraY;
       if (x + shape.w < 0 || x > viewWidth) continue;
-      if (shape.kind === "loom") drawDyeLoom(context, shape, x, y);
+      if (beach) drawBeachProp(context, shape, x, y);
+      else if (shape.kind === "loom") drawDyeLoom(context, shape, x, y);
       else if (shape.kind === "hoist") drawHoist(context, shape, x, y);
       else {
         context.fillStyle = shape.color;
@@ -1061,6 +1087,7 @@ export function startGame() {
           gap.w,
           prefersReducedMotion.matches ? 0 : elapsed,
         );
+      else if (beach) drawBeachSurf(context, gap.x, gap.w, level.id);
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
       else if (level.id === "syrup-canals")
         drawSyrupCanalPit(context, gap.x, gap.w);
@@ -1074,6 +1101,10 @@ export function startGame() {
         continue;
       if (garden) {
         drawGlassDeck(context, platform);
+        continue;
+      }
+      if (beach) {
+        drawBeachDeck(context, platform, level.id);
         continue;
       }
       context.fillStyle = level.palette.platform;
@@ -1148,12 +1179,16 @@ export function startGame() {
         prefersReducedMotion.matches ? 0 : encounterTime,
       );
     }
-    for (const ferry of level.ferries ?? [])
-      drawGlassDeck(context, ferryBounds(ferry, encounterTime), true);
+    for (const ferry of level.ferries ?? []) {
+      const bounds = ferryBounds(ferry, encounterTime);
+      if (beach) drawBeachRaft(context, bounds, level.id);
+      else drawGlassDeck(context, bounds, true);
+    }
     for (const lift of level.lifts ?? []) {
       const p = liftBounds(lift, encounterTime);
-      drawGlassDeck(context, p, true);
-      context.strokeStyle = "#d7cfa077";
+      if (beach) drawBeachRaft(context, p, level.id);
+      else drawGlassDeck(context, p, true);
+      context.strokeStyle = beach ? "#f2dfb477" : "#d7cfa077";
       context.lineWidth = 2;
       context.beginPath();
       context.moveTo(p.x + 8, p.y);
@@ -1164,6 +1199,8 @@ export function startGame() {
     }
     for (const zone of level.updrafts ?? [])
       drawUpdraft(context, zone, elapsed, prefersReducedMotion.matches);
+    for (const zone of level.surges ?? [])
+      drawShoreSurge(context, zone, elapsed, prefersReducedMotion.matches);
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();
@@ -1217,10 +1254,16 @@ export function startGame() {
           attempt.time,
           attempt.bossHits.get(enemy) ?? 0,
         ),
+        ...saltwardenWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
       ];
       for (const wave of waves) {
         if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
         if (enemy.kind === "moldmaster") drawMoldmasterWave(context, wave);
+        else if (enemy.kind === "saltwarden") drawSaltwardenWave(context, wave);
         else drawTidekeeperWave(context, wave);
       }
     }

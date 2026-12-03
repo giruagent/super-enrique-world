@@ -1,5 +1,6 @@
 import { stepTerrainPlayer } from "./terrain.ts";
 import {
+  beachStompGuarded,
   bossGuarded,
   COLOSSUS_CYCLE,
   bossHealth,
@@ -11,6 +12,8 @@ import {
   enemyBounds,
   enemyContact,
   powerTouches,
+  SALTWARDEN_CYCLE,
+  saltwardenWaves,
   SPRING_SECONDS,
   TIDEKEEPER_CYCLE,
   shellbudOpen,
@@ -135,7 +138,8 @@ export function stepRun(
     if (
       enemy.kind === "colossus" ||
       enemy.kind === "tidekeeper" ||
-      enemy.kind === "moldmaster"
+      enemy.kind === "moldmaster" ||
+      enemy.kind === "saltwarden"
     )
       next.bossAttackCycles = new Map([
         ...next.bossAttackCycles,
@@ -283,7 +287,8 @@ export function stepRun(
       !(
         (target.enemy.kind === "colossus" ||
           target.enemy.kind === "tidekeeper" ||
-          target.enemy.kind === "moldmaster") &&
+          target.enemy.kind === "moldmaster" ||
+          target.enemy.kind === "saltwarden") &&
         next.bossAttackCycles.get(target.enemy) ===
           Math.floor(time / bossCycleSeconds(target.enemy))
       )
@@ -308,6 +313,7 @@ export function stepRun(
     const waves = [
       ...(tidekeeperWave(enemy, time) ? [tidekeeperWave(enemy, time)!] : []),
       ...moldmasterWaves(enemy, time, bossHits),
+      ...saltwardenWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -348,7 +354,8 @@ export function stepRun(
     if (
       contact === "stomp" &&
       ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
-        candyStompGuarded(enemy, time))
+        candyStompGuarded(enemy, time) ||
+        beachStompGuarded(enemy, time))
     ) {
       next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
@@ -360,7 +367,8 @@ export function stepRun(
       (bossGuarded(enemy, time, bossHits) ||
         ((enemy.kind === "colossus" ||
           enemy.kind === "tidekeeper" ||
-          enemy.kind === "moldmaster") &&
+          enemy.kind === "moldmaster" ||
+          enemy.kind === "saltwarden") &&
           next.bossAttackCycles.get(enemy) ===
             Math.floor(time / bossCycleSeconds(enemy))))
     ) {
@@ -435,7 +443,9 @@ function bossCycleSeconds(enemy: Enemy) {
     ? TIDEKEEPER_CYCLE
     : enemy.kind === "moldmaster"
       ? MOLDMASTER_CYCLE
-      : COLOSSUS_CYCLE;
+      : enemy.kind === "saltwarden"
+        ? SALTWARDEN_CYCLE
+        : COLOSSUS_CYCLE;
 }
 
 function stableRoll(

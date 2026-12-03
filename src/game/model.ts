@@ -15,6 +15,8 @@ export type Platform = {
   h: number;
   solid?: boolean;
   rebound?: number;
+  /** Signed horizontal carry in logical pixels per second while standing. */
+  drift?: number;
 };
 export type Pickup = { id: string; x: number; y: number };
 export type Checkpoint = { id: string; x: number; y: number };
@@ -46,10 +48,20 @@ export type SceneryShape = {
   parallax: number;
 };
 
+export type Surge = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  strength: number;
+  period: number;
+};
+
 export type Level = {
   ferries?: Ferry[];
   lifts?: (Platform & { travelY: number; period: number })[];
   updrafts?: { x: number; y: number; w: number; h: number; strength: number }[];
+  surges?: Surge[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -110,6 +122,10 @@ export function validateLevel(level: Level): string[] {
       platform.h <= 0 ||
       (platform.rebound !== undefined &&
         (!Number.isFinite(platform.rebound) || platform.rebound <= 0)) ||
+      (platform.drift !== undefined &&
+        (!Number.isFinite(platform.drift) ||
+          platform.drift === 0 ||
+          Math.abs(platform.drift) > 60)) ||
       platform.x < 0 ||
       platform.x + platform.w > level.width
     ) {
@@ -162,6 +178,22 @@ export function validateLevel(level: Level): string[] {
       zone.strength > 300
     )
       errors.push("Updraft geometry or strength is invalid.");
+  for (const surge of level.surges ?? [])
+    if (
+      ![surge.x, surge.y, surge.w, surge.h, surge.strength, surge.period].every(
+        Number.isFinite,
+      ) ||
+      surge.x < 0 ||
+      surge.x + surge.w > level.width ||
+      surge.y < 0 ||
+      surge.y + surge.h > 300 ||
+      surge.w <= 0 ||
+      surge.h <= 0 ||
+      surge.strength === 0 ||
+      Math.abs(surge.strength) > 240 ||
+      surge.period < 2
+    )
+      errors.push("Surge geometry, strength, or period is invalid.");
   for (const hazard of level.hazards) {
     if (
       !Number.isFinite(hazard.x) ||

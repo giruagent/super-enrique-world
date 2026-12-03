@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.20.0** opens Sunspray Coast: five beach routes that are each at least 34% longer than their Candy World counterpart, two new traversal mechanics (tide-drift planks and airborne shore surges), five original enemies (sand crab, gull diver, urchin warden, jelly drifter, shell spinner), and The Saltwarden, a six-hit guardian wearing the lighthouse lamp housing. Every route has a deterministic zero-retry replay that banks no stamps, and a new `beachEnemyPhase`/`beachStompGuarded` contract keeps guarded stomp windows reproducible. See the [World 4 plan](docs/world-4-plan.md), [progress record](docs/world-4-progress.md), and [beach enemy catalog](docs/beach-enemy-catalog.md).
+
 **Version 0.19.0** rebuilds The Moldmaster as the Ascendente finale: a 6-second, three-stage fight of high leaps, steam flight, landing spills, and faster press attacks instead of a stationary wave loop. It also includes the upper-platform patrols across all five Candy World routes. Spun Sugar Tower publishes the remaining catalog enemies — lollipop sentries, meringue puffers, wafer gliders, cotton drifters, and jawbreaker skippers — across a vertical tower with three stamps. The Moldmaster closes the world with a six-hit gelatin guardian, alternating spill waves, a 1.9-second open crown, and a mold-press arena. All five Candy routes are now playable in sequence, with deterministic mandatory and all-stamp replays for each. The [candy enemy catalog](docs/candy-enemy-catalog.md), [creative level workflow](docs/level-quality-workflow.md), [enemy art record](docs/enemy-art-quality.md), and the [Candy Market](docs/candy-market-quality.md), [Cookie Ovens](docs/cookie-ovens-quality.md), [Syrup Canals](docs/syrup-canals-quality.md), [Spun Sugar Tower](docs/spun-sugar-tower-quality.md), and [Moldmaster](docs/the-moldmaster-quality.md) records distinguish implemented content from pending verification and playtesting. Development mode opens all implemented routes for testing; production retains sequential unlocks. Physical-device playtesting remains the release gate.
 
 ## Play
@@ -15,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Choose an open district on the campaign map and start the route. Clear The Tidekeeper to unlock Candy Market, then follow Cookie Ovens, Syrup Canals, Spun Sugar Tower, and The Moldmaster in order on the same map. All five Candy World routes are playable. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+Choose an open district on the campaign map and start the route. Clear The Tidekeeper to unlock Candy Market, then follow Cookie Ovens, Syrup Canals, Spun Sugar Tower, and The Moldmaster in order on the same map. Clear The Moldmaster to open Foamstep Beach, Driftwood Row, Tidepool Terrace, Saltglass Lighthouse, and The Saltwarden. All twenty routes are playable. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
 
 With `npm run dev`, all implemented routes are available from the campaign map without prerequisites. Unbuilt routes remain unavailable, and opening the map does not mark anything cleared. `npm run preview` serves the production build and uses normal progression.
 
@@ -35,6 +37,20 @@ Sound starts when you start play, respects the Game sound toggle, and pauses wit
 See [the PWA and deployment runbook](docs/pwa-deployment.md) for path-prefixed preview, offline testing, worker updates, and GitHub Pages setup.
 
 The [roadmap](docs/roadmap.md) records the MVP review, next route and art milestones, and physical iPhone/iPad release gates.
+
+## World 4 · Sunspray Coast
+
+| Slot | Route                | Focus                                                 |
+| ---- | -------------------- | ----------------------------------------------------- |
+| 4-1  | Foamstep Beach       | Coral decks, tide-drift planks, first crabs and gulls |
+| 4-2  | Driftwood Row        | Raft ferries, drift hand-offs, spinner turns          |
+| 4-3  | Tidepool Terrace     | Shore surges, urchin windows, jelly crossings         |
+| 4-4  | Saltglass Lighthouse | Lifts, spray arch, surge gallery, lamp stair          |
+| 4-5  | The Saltwarden       | Six-hit guardian whose shell is the lamp housing      |
+
+Every route is at least 34% wider than its Candy World counterpart and adds one
+section rather than stretching existing ones. See [the World 4 plan](docs/world-4-plan.md),
+[progress record](docs/world-4-progress.md), and [beach enemy catalog](docs/beach-enemy-catalog.md).
 
 ## Project
 

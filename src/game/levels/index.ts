@@ -14,6 +14,11 @@ import { COOKIE_OVENS } from "./cookie-ovens.ts";
 import { SYRUP_CANALS } from "./syrup-canals.ts";
 import { SPUN_SUGAR_TOWER } from "./spun-sugar-tower.ts";
 import { THE_MOLDMASTER } from "./the-moldmaster.ts";
+import { FOAMSTEP_BEACH } from "./foamstep-beach.ts";
+import { DRIFTWOOD_ROW } from "./driftwood-row.ts";
+import { TIDEPOOL_TERRACE } from "./tidepool-terrace.ts";
+import { SALTGLASS_LIGHTHOUSE } from "./saltglass-lighthouse.ts";
+import { THE_SALTWARDEN } from "./the-saltwarden.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -246,6 +251,11 @@ export const LEVELS: readonly Level[] = [
   SYRUP_CANALS,
   SPUN_SUGAR_TOWER,
   THE_MOLDMASTER,
+  FOAMSTEP_BEACH,
+  DRIFTWOOD_ROW,
+  TIDEPOOL_TERRACE,
+  SALTGLASS_LIGHTHOUSE,
+  THE_SALTWARDEN,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

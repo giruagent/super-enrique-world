@@ -82,3 +82,7 @@ The brick oven gallery, arched oven mouths, ember lines, suspended cooling rails
 ## Glasswater routes 7–10 (0.11.0)
 
 Turning Gardens' irrigation wheel, Rainbell Canopy's layered trees, the moonlit Reservoir Approach, and the Tidekeeper's circular arena are original Canvas compositions in `src/game/glasswater-art.ts`. Shellbud, the Tidekeeper's animated ceramic crown and armor, and its water-wave projectile are original Canvas artwork. Four additional route motifs and bass arrangements are synthesized locally in `src/game/audio.ts`; they use Web Audio oscillators and require no audio files or third-party assets. Supplied character files remain byte-for-byte unchanged.
+
+## Sunspray Coast (0.20.0)
+
+The coral-deck crests, surf hazard, drift chevrons, raft ferries, shore-surge streaks, foam sheets, and the five route backdrops in `src/game/beach-art.ts` are original procedural Canvas artwork created for this project. The sand crab, gull diver, urchin warden, jelly drifter, shell spinner, and The Saltwarden in `src/game/beach-enemy-art.ts` are original procedural Canvas artwork; their phases, guarded windows, and boss cycle are original design in `src/game/encounters.ts`. Five route motifs, bass progressions, and tempi were added to `src/game/audio.ts` and are synthesized locally with Web Audio oscillators. No raster, vector, font, sampled-audio, or third-party runtime asset was added, and the supplied character atlas and map remain byte-for-byte unchanged.

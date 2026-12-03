@@ -53,6 +53,24 @@ export const WORLDS = [
       "The Moldmaster",
     ],
   },
+  {
+    id: "sunspray-coast",
+    title: "Sunspray Coast",
+    routes: [
+      "foamstep-beach",
+      "driftwood-row",
+      "tidepool-terrace",
+      "saltglass-lighthouse",
+      "the-saltwarden",
+    ],
+    titles: [
+      "Foamstep Beach",
+      "Driftwood Row",
+      "Tidepool Terrace",
+      "Saltglass Lighthouse",
+      "The Saltwarden",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>

@@ -123,3 +123,9 @@ Target a 60 Hz simulation, approximately 16.7 ms per frame on the supported test
 ## Earlier releases
 
 0.1.0 established the static foundation. 0.2.0 shipped Dye Steps and offline play. 0.3.0 added the three-district campaign with sequential unlocks. 0.3.3 added iOS gesture handling and uniform fullscreen scaling.
+
+## 0.20.0 · Sunspray Coast
+
+World 4 opens after The Moldmaster with five routes that are each at least 34% wider than their Candy counterpart and add a section rather than stretching existing geometry. Foamstep Beach teaches tide-drift planks on safe ground before placing them over surf; Driftwood Row adds raft ferries and drift hand-offs; Tidepool Terrace introduces airborne shore surges, urchin windows, and jelly crossings; Saltglass Lighthouse combines lifts, a spray arch, a surge gallery, and spinner stairs; The Saltwarden closes the world with a six-hit guardian whose shell is the lamp housing.
+
+Two engine mechanics were added with hard limits: `Platform.drift` (±60 px/s, wall-safe, applied before the player step) and `Level.surges` (eased airborne push, ±240 px/s, period ≥ 2s). Five original enemies ship with deterministic phases and guarded stomp windows. Every route has a zero-retry mandatory replay that banks no stamps, `npm test` passes with 177 tests, and the production build was inspected at the Pages subpath. Physical-device playtesting and all-stamp replay fixtures remain open gates. See [World 4 plan](world-4-plan.md), [progress](world-4-progress.md), and [beach enemy catalog](beach-enemy-catalog.md).

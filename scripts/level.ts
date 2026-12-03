@@ -36,6 +36,18 @@ try {
                 effect: "upward acceleration while airborne",
                 gliding: "hold Jump for the existing sail behavior",
               },
+              drift: {
+                required: ["x", "y", "w", "h", "drift"],
+                effect: "horizontal carry while standing on the deck",
+                limit: "absolute drift at most 60 logical pixels per second",
+              },
+              surge: {
+                required: ["x", "y", "w", "h", "strength", "period"],
+                effect: "eased horizontal push while airborne",
+                minPeriod: 2,
+                limit:
+                  "absolute strength at most 240 logical pixels per second",
+              },
             },
             world: { floor: 270, retryBelow: 300, tickHz: 60 },
             enemies: ENEMY_KINDS,
@@ -46,9 +58,11 @@ try {
                 title,
                 width,
                 palette,
+                platforms,
                 lifts,
                 ferries,
                 updrafts,
+                surges,
                 enemies,
                 powerUps,
               }) => ({
@@ -60,6 +74,10 @@ try {
                   ferry: (ferries?.length ?? 0) > 0,
                   lift: (lifts?.length ?? 0) > 0,
                   updraft: (updrafts?.length ?? 0) > 0,
+                  drift: platforms.some(
+                    (platform) => platform.drift !== undefined,
+                  ),
+                  surge: (surges?.length ?? 0) > 0,
                   enemies: [...new Set(enemies.map(({ kind }) => kind))],
                   powerUps: [...new Set(powerUps.map(({ kind }) => kind))],
                 },
@@ -124,6 +142,10 @@ try {
             reboundPads: level.platforms.filter(
               (platform) => platform.rebound !== undefined,
             ).length,
+            driftDecks: level.platforms.filter(
+              (platform) => platform.drift !== undefined,
+            ).length,
+            surgeZones: level.surges?.length ?? 0,
             enemyKinds: [...new Set(level.enemies.map(({ kind }) => kind))],
             powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
             checkpoints: level.checkpoints.length,
@@ -195,6 +217,19 @@ try {
                   w,
                   h,
                   strength,
+                }),
+              ),
+              drifts: level.platforms
+                .filter((platform) => platform.drift !== undefined)
+                .map(({ x, y, w, drift }) => ({ x, y, w, drift })),
+              surges: (level.surges ?? []).map(
+                ({ x, y, w, h, strength, period }) => ({
+                  x,
+                  y,
+                  w,
+                  h,
+                  strength,
+                  period,
                 }),
               ),
               gaps: level.hazards.map(({ x, w }) => ({ from: x, to: x + w })),

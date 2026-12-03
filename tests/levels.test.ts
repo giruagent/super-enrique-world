@@ -5,6 +5,11 @@ import cookieMainReplay from "./fixtures/cookie-ovens-main.json" with { type: "j
 import syrupMainReplay from "./fixtures/syrup-canals-main.json" with { type: "json" };
 import spunMainReplay from "./fixtures/spun-sugar-tower-main.json" with { type: "json" };
 import moldmasterReplay from "./fixtures/the-moldmaster-replay.json" with { type: "json" };
+import foamstepReplay from "./fixtures/foamstep-beach-main.json" with { type: "json" };
+import driftwoodReplay from "./fixtures/driftwood-row-main.json" with { type: "json" };
+import tidepoolReplay from "./fixtures/tidepool-terrace-main.json" with { type: "json" };
+import saltglassReplay from "./fixtures/saltglass-lighthouse-main.json" with { type: "json" };
+import saltwardenReplay from "./fixtures/the-saltwarden-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -38,6 +43,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "syrup-canals",
       "spun-sugar-tower",
       "the-moldmaster",
+      "foamstep-beach",
+      "driftwood-row",
+      "tidepool-terrace",
+      "saltglass-lighthouse",
+      "the-saltwarden",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -61,7 +71,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 15);
+  assert.equal(LEVELS.length, 20);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -123,22 +133,29 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       assert.deepEqual([...attempt.bossHits.values()], [6]);
       continue;
     }
-    if (
-      level.id === "candy-market" ||
-      level.id === "cookie-ovens" ||
-      level.id === "syrup-canals" ||
-      level.id === "spun-sugar-tower"
-    ) {
+    const replayFixtures: Record<
+      string,
+      readonly {
+        frames: number;
+        left?: boolean;
+        right?: boolean;
+        jump?: boolean;
+      }[]
+    > = {
+      "candy-market": candyMainReplay,
+      "cookie-ovens": cookieMainReplay,
+      "syrup-canals": syrupMainReplay,
+      "spun-sugar-tower": spunMainReplay,
+      "foamstep-beach": foamstepReplay,
+      "driftwood-row": driftwoodReplay,
+      "tidepool-terrace": tidepoolReplay,
+      "saltglass-lighthouse": saltglassReplay,
+      "the-saltwarden": saltwardenReplay,
+    };
+    const fixture = replayFixtures[level.id];
+    if (fixture) {
       // These routes combine gummies, short decks, and candy patrols rather
       // than tall terraces. Verify their actual exits through simulation.
-      const fixture =
-        level.id === "candy-market"
-          ? candyMainReplay
-          : level.id === "cookie-ovens"
-            ? cookieMainReplay
-            : level.id === "syrup-canals"
-              ? syrupMainReplay
-              : spunMainReplay;
       let attempt = makeAttempt(level);
       let cleared = false;
       for (const segment of fixture) {
