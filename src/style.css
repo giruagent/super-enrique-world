@@ -316,8 +316,14 @@ h2 {
   color: #aeece3;
 }
 #menu-intro {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
   margin: 12px 0 16px;
+  block-size: calc(0.86rem * 1.45 * 3);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 .primary-button,
 .quiet-button {
@@ -719,6 +725,11 @@ h2 {
   line-height: 1.35;
   margin: 7px 0;
   color: #d7dfcb;
+  block-size: calc(0.72rem * 1.35 * 2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 @media (any-pointer: coarse) {
@@ -877,6 +888,15 @@ h2 {
   .title-content .map-label,
   .title-content .world-note {
     display: none;
+  }
+}
+
+/* Taller phones can show one more line of the route intro without moving the
+   panel: the block stays fixed, only its height changes with the breakpoint. */
+@media (min-height: 760px) and (orientation: portrait) {
+  #menu-intro {
+    block-size: calc(0.86rem * 1.45 * 4);
+    -webkit-line-clamp: 4;
   }
 }
 
@@ -1053,8 +1073,16 @@ h2 {
     font-size: clamp(2rem, 5vw, 3rem);
   }
 }
+.route-map[data-world="workshop"] {
+  background: radial-gradient(ellipse at 75% 25%, #4b365b, #221930 72%);
+}
 .route-map[data-world="glasswater"] {
   background: radial-gradient(ellipse at 75% 25%, #35676c, #132e3b 72%);
+  border-color: #8fc9c966;
+}
+.route-map[data-world="candy-world"] {
+  background: radial-gradient(ellipse at 75% 25%, #6d3350, #2a1220 72%);
+  border-color: #f0a6c466;
 }
 .route-map[data-world="jade-canopy"] {
   background: radial-gradient(ellipse at 75% 25%, #22412f, #101d17 72%);
