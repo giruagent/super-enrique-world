@@ -24,30 +24,34 @@ const routeIds = [
   "the-moldmaster",
 ];
 
-test("Candy World has five stable slots and only Candy Market is published", () => {
+test("Candy World keeps five stable slots with two published routes", () => {
   const candy = WORLDS.find((world) => world.id === "candy-world");
   assert.ok(candy);
   assert.deepEqual(candy.routes, routeIds);
   assert.deepEqual(candy.titles, titles);
-  assert.equal(
+  assert.deepEqual(
     LEVELS.filter((level) =>
       (candy.routes as readonly string[]).includes(level.id),
-    ).length,
-    1,
+    ).map(({ id }) => id),
+    ["candy-market", "cookie-ovens"],
   );
-  assert.equal(LEVELS.at(-1)?.id, "candy-market");
+  assert.equal(LEVELS.at(-1)?.id, "cookie-ovens");
   for (const id of routeIds) assert.equal(worldForRoute(id)?.id, "candy-world");
-  for (const level of LEVELS)
-    if ((candy.routes as readonly string[]).includes(level.id))
-      assert.equal(level.id, "candy-market");
 });
 
-test("Candy Market follows The Tidekeeper in normal sequential progression", () => {
+test("Candy Market then Cookie Ovens follow The Tidekeeper in order", () => {
   assert.equal(getNextLevel("the-tidekeeper")?.id, "candy-market");
   assert.equal(getUnlockPrerequisite("candy-market")?.id, "the-tidekeeper");
+  assert.equal(getNextLevel("candy-market")?.id, "cookie-ovens");
+  assert.equal(getUnlockPrerequisite("cookie-ovens")?.id, "candy-market");
   assert.equal(isLevelUnlocked("candy-market", []), false);
   assert.equal(isLevelUnlocked("candy-market", ["the-tidekeeper"]), true);
   assert.equal(isLevelUnlocked("candy-market", ["storm-crown"]), false);
+  assert.equal(isLevelUnlocked("cookie-ovens", ["the-tidekeeper"]), false);
+  assert.equal(
+    isLevelUnlocked("cookie-ovens", ["the-tidekeeper", "candy-market"]),
+    true,
+  );
 });
 
 test("normal app startup uses the shared campaign map without draft or alternate menu code", async () => {
@@ -63,7 +67,10 @@ test("normal app startup uses the shared campaign map without draft or alternate
   assert.doesNotMatch(app, /isDraft|draftLevel|mountDraftMenu|Draft progress/);
   assert.match(app, /className = "map-node"/);
   assert.match(app, /button\.dataset\.mapStep = String\(mapStep\)/);
-  assert.match(app, /World 3 · Candy World · Five routes/);
+  assert.match(
+    app,
+    /World 3 · Candy World · Clear Candy Market to open Cookie Ovens/,
+  );
   assert.match(
     app,
     /World 1 · Five routes\. Storm Crown guards the crossing to Glasswater\./,

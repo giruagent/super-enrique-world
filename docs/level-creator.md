@@ -16,7 +16,9 @@ All additions must meet the [game quality standards](quality-standards.md). The 
 
 ## Candy Market and gummy platforms
 
-Candy Market is the first route of Candy World and unlocks after The Tidekeeper. The campaign map previews the four remaining slots without making them playable. Use `npm run level -- validate candy-market` to inspect terrain and gaps, then run the main and all-stamp replays in `tests/fixtures/` with `npm run level -- replay candy-market <replay.json>`.
+Candy Market is the first route of Candy World and unlocks after The Tidekeeper; Cookie Ovens unlocks after Candy Market. The campaign map previews the three remaining slots without making them playable. Use `npm run level -- validate candy-market` and `npm run level -- validate cookie-ovens` to inspect terrain and gaps, then run their main and all-stamp replays in `tests/fixtures/` with `npm run level -- replay <route-id> <replay.json>`.
+
+Cookie Ovens keeps gummy rebounds but raises the route into an oven gallery. Follow a launch with exactly one readable decision, and keep optional cooling racks at jump-step heights that still leave a floor recovery. Its high route carries stamp and power rewards; verify a low clear without either.
 
 A platform's optional positive `rebound` sets its fixed upward launch speed when Enrique lands on it from above. The gummy keeps horizontal control and does not react to holding or releasing Jump during ascent. Introduce the first pad on safe ground, then ask for a deliberate move to another pad or a visible landing. Test a clear without stamps or power-ups, and verify that holding one direction alone cannot clear a route built around jumps.
 

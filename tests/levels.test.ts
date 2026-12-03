@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import candyMainReplay from "./fixtures/candy-market-main.json" with { type: "json" };
+import cookieMainReplay from "./fixtures/cookie-ovens-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -30,6 +31,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "reservoir-approach",
       "the-tidekeeper",
       "candy-market",
+      "cookie-ovens",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -53,7 +55,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 11);
+  assert.equal(LEVELS.length, 12);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -91,12 +93,14 @@ test("every route has a deterministic no-stamp path to its exit", () => {
   const jumpRight = { left: false, right: true, jump: true };
 
   for (const level of LEVELS) {
-    if (level.id === "candy-market") {
-      // This route combines gummies and short decks rather than tall terraces.
-      // Verify its actual exit through the complete simulation instead.
+    if (level.id === "candy-market" || level.id === "cookie-ovens") {
+      // These routes combine gummies, short decks, and candy patrols rather
+      // than tall terraces. Verify their actual exits through simulation.
+      const fixture =
+        level.id === "candy-market" ? candyMainReplay : cookieMainReplay;
       let attempt = makeAttempt(level);
       let cleared = false;
-      for (const segment of candyMainReplay) {
+      for (const segment of fixture) {
         for (let frame = 0; frame < segment.frames && !cleared; frame++) {
           const result = stepRun(
             attempt,

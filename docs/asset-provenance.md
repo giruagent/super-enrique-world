@@ -59,6 +59,10 @@ The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, can
 
 The peppermint signs and striped market stalls are original procedural Canvas artwork in `src/game/candy-art.ts`; the Candy Market melody and bass loop are original synthesized arrangements in `src/game/audio.ts`. Gummy platforms use a rounded silhouette and landing chevron. The licorice roller and sugar hopper are original procedural shapes in `src/game/candy-enemy-art.ts`; their windup, roll, compression, hop, and recovery silhouettes are aligned to their collision bodies. No reference sprite or external character art was used. Candy World uses the existing campaign menu components and route markers. No external artwork, sounds, fonts, or runtime assets were added; the supplied character files remain unchanged.
 
+## Cookie Ovens (0.14.0)
+
+The brick oven gallery, arched oven mouths, ember lines, suspended cooling rails, and charred hazard pits in `src/game/candy-art.ts` are original procedural Canvas artwork created for this project. They reuse the existing candy palette system without adding raster, vector, font, or sampled-audio files. The Cookie Ovens melody, bass progression, and tempo are an original local arrangement in `src/game/audio.ts` synthesized with browser oscillators. Gummy pads, licorice rollers, and sugar hoppers reuse the existing original candy artwork from `candy-enemy-art.ts`. The supplied character atlas and map remain byte-for-byte unchanged.
+
 ## Glasswater routes 7–10 (0.11.0)
 
 Turning Gardens' irrigation wheel, Rainbell Canopy's layered trees, the moonlit Reservoir Approach, and the Tidekeeper's circular arena are original Canvas compositions in `src/game/glasswater-art.ts`. Shellbud, the Tidekeeper's animated ceramic crown and armor, and its water-wave projectile are original Canvas artwork. Four additional route motifs and bass arrangements are synthesized locally in `src/game/audio.ts`; they use Web Audio oscillators and require no audio files or third-party assets. Supplied character files remain byte-for-byte unchanged.

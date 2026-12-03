@@ -1,0 +1,20 @@
+[
+  { "frames": 402, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 60, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 105, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 86, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 290, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 20, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 12, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 60, "right": true },
+  { "frames": 6, "right": true },
+  { "frames": 12, "right": true, "jump": true },
+  { "frames": 600, "right": true }
+]

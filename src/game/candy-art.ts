@@ -82,6 +82,144 @@ export function drawCandyMarket(
   context.restore();
 }
 
+/**
+ * Cookie Ovens keeps the market's warm silhouette but trades awnings for a
+ * double-height brick oven gallery. Bays stay quiet and grounded so the pale
+ * landing edge and the cocoa racks remain the readable layer.
+ */
+export function drawCookieOvens(
+  context: CanvasRenderingContext2D,
+  camera: number,
+  width: number,
+  height: number,
+) {
+  const wallTop = height * 0.2;
+  const floor = height * 0.93;
+  const offset = camera * 0.2;
+  context.save();
+
+  context.fillStyle = "#3b242a";
+  context.fillRect(0, wallTop, width, floor - wallTop);
+
+  // Offset brick courses give the wall texture without competing with decks.
+  const brickWidth = 56;
+  const brickHeight = 16;
+  const firstRow = Math.floor(wallTop / brickHeight);
+  const lastRow = Math.ceil(floor / brickHeight);
+  for (let row = firstRow; row <= lastRow; row++) {
+    const stagger = row % 2 === 0 ? 0 : -brickWidth / 2;
+    const y = row * brickHeight;
+    for (
+      let x = -brickWidth - ((offset + stagger) % brickWidth);
+      x < width + brickWidth;
+      x += brickWidth
+    ) {
+      context.fillStyle = row % 3 === 0 ? "#452a2f" : "#3f262c";
+      context.fillRect(x + 1, y + 1, brickWidth - 3, brickHeight - 3);
+    }
+  }
+
+  // Repeated oven mouths with a low ember line. Their arches start on the
+  // floor band so nothing reads as a floating platform.
+  const bay = 196;
+  const first = Math.floor((offset - bay) / bay);
+  const last = Math.ceil((offset + width) / bay);
+  for (let index = first; index <= last; index++) {
+    const center = index * bay - offset + 46;
+    const mouthWidth = index % 2 === 0 ? 92 : 74;
+    const mouthTop = height * 0.58 + (index % 3) * 12;
+    const left = center - mouthWidth / 2;
+    context.fillStyle = "#2a191f";
+    context.beginPath();
+    context.moveTo(left - 8, floor);
+    context.lineTo(left - 8, mouthTop + 18);
+    context.quadraticCurveTo(
+      center,
+      mouthTop - 18,
+      left + mouthWidth + 8,
+      mouthTop + 18,
+    );
+    context.lineTo(left + mouthWidth + 8, floor);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#1c1116";
+    context.beginPath();
+    context.moveTo(left, floor);
+    context.lineTo(left, mouthTop + 20);
+    context.quadraticCurveTo(
+      center,
+      mouthTop,
+      left + mouthWidth,
+      mouthTop + 20,
+    );
+    context.lineTo(left + mouthWidth, floor);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#c46d43";
+    context.fillRect(left + 10, floor - 9, mouthWidth - 20, 3);
+    context.fillStyle = "#e8a466";
+    for (let ember = 0; ember < 4; ember++)
+      context.fillRect(
+        left + 14 + ember * 17,
+        floor - 14 - (ember % 2) * 3,
+        6,
+        2,
+      );
+    context.fillStyle = "#5c3330";
+    context.fillRect(left - 10, floor - 4, 9, 5);
+    context.fillRect(left + mouthWidth + 1, floor - 4, 9, 5);
+  }
+
+  // Suspended cooling rails and folded cloth catches, deliberately above the
+  // playfield architecture and far quieter than the stamped decks.
+  const railSpacing = 244;
+  const railOffset = camera * 0.32;
+  const firstRail = Math.floor((railOffset - railSpacing) / railSpacing);
+  const lastRail = Math.ceil((railOffset + width) / railSpacing);
+  for (let index = firstRail; index <= lastRail; index++) {
+    const x = index * railSpacing - railOffset + 40;
+    const railY = height * 0.27 + (index % 2) * 14;
+    context.strokeStyle = "#6a4140";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(x, railY);
+    context.lineTo(x + railSpacing - 88, railY);
+    context.stroke();
+    context.strokeStyle = "#8b5b4d";
+    context.lineWidth = 1;
+    for (let hook = 0; hook < 4; hook++) {
+      const hookX = x + 22 + hook * 28;
+      context.beginPath();
+      context.moveTo(hookX, railY);
+      context.lineTo(hookX, railY + 10);
+      context.stroke();
+      context.fillStyle = hook % 2 === 0 ? "#7c4f45" : "#6c4340";
+      context.fillRect(hookX - 4, railY + 10, 8, 16);
+    }
+  }
+  context.restore();
+}
+
+export function drawOvenPit(
+  context: CanvasRenderingContext2D,
+  x: number,
+  width: number,
+) {
+  context.save();
+  context.fillStyle = "#241318";
+  context.fillRect(x, 250, width, 60);
+  context.fillStyle = "#4b2928";
+  context.fillRect(x, 250, width, 5);
+  context.fillStyle = "#8d4534";
+  context.fillRect(x + 3, 258, Math.max(0, width - 6), 2);
+  context.fillStyle = "#d06a40";
+  for (let ember = 8; ember + 6 < width; ember += 15)
+    context.fillRect(x + ember, 266 + (ember % 3), 7, 2);
+  context.fillStyle = "#170d12";
+  context.fillRect(x, 280, width, 30);
+  context.restore();
+}
+
 export function drawCandySyrup(
   context: CanvasRenderingContext2D,
   x: number,

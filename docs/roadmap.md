@@ -80,6 +80,10 @@ Boss encounters now produce deterministic, limited-time shield and pulse caches.
 
 Replace the static pulse trace with a fast electric projectile and a readable impact burst. Reduced motion keeps the shot line and hit marker static. The animation remains inside the existing bounded effect lifetime and does not change combat timing.
 
+## 0.14.0 · Cookie Ovens
+
+Candy World's second route replaces the market street with a two-tier oven gallery. Four gummy launches lead into a low oven floor punctuated by short gaps; three stepped cooling racks hold the optional stamps, overdrive, and spring. Licorice rollers patrol below the racks, while isolated sugar hoppers guard the late floor. The route adds an original brick-and-ember background, matching hazard pit, and a local oven-bell score. Mandatory and all-stamp replays clear with zero retries. See [Cookie Ovens quality](cookie-ovens-quality.md); the remaining three routes and boss are still unimplemented.
+
 ## Next · District identity
 
 Build the Yard around a telegraphed moving hoist and Roofline around alternate roof elevations after the Dye Steps device pass. Add one enemy variant that changes an existing jump decision, then introduce it in isolation before combining it with other threats. Use an authored placement and a short wait for its first safe crossing. Extend the campaign overview with secret-route discoveries without gating the ending behind collection.

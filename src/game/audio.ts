@@ -51,6 +51,11 @@ const melodies = [
     77, 0, 81, 84, 0, 81, 79, 0, 74, 77, 0, 86, 84, 81, 0, 77, 0, 82, 79, 82,
     86, 0, 84, 82, 81, 0, 77, 79, 74, 0, 72, 0,
   ],
+  // Cookie Ovens: stepwise oven-bell calls over a patient cocoa bass.
+  [
+    74, 0, 77, 81, 0, 79, 77, 0, 72, 0, 74, 77, 0, 81, 79, 0, 76, 0, 79, 83, 0,
+    81, 79, 0, 74, 0, 77, 81, 0, 79, 74, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -64,6 +69,7 @@ const bass = [
   [45, 52, 50, 47],
   [43, 50, 55, 48],
   [41, 50, 46, 48],
+  [38, 41, 43, 38],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -184,7 +190,8 @@ export class GameAudio {
     const melody = melodies[this.track] ?? melodies[0];
     const roots = bass[this.track] ?? bass[0]!;
     const interval =
-      30 / [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110][this.track]!;
+      30 /
+      [112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120][this.track]!;
     if (this.nextNote < now) this.nextNote = now + 0.02;
     while (this.nextNote < now + 0.09) {
       const pitch = melody[this.step]!;

@@ -14,6 +14,8 @@ Enrique carries the night delivery signal through five hillside workshop distric
 
 World 2's route order is Lantern Landing, Turning Gardens, Rainbell Canopy, Reservoir Approach, and The Tidekeeper. It introduces ferry boarding, Shellbud's open/closed stomp timing, vertical lifts, and airborne updrafts before combining them in separate reservoir rooms. Five original local music arrangements develop the Glasswater motif. The boss uses a readable warning and alternating floor wave before its open-crown stomp window.
 
+World 3 is Candy World. Candy Market opens with gummy rebound pads and licorice-roller and sugar-hopper patrols along a market street. Cookie Ovens reuses the gummy launch as an oven-rack rhythm: each launch is followed by one gap, patrol, or optional climb, and the high cooling racks carry the stamps, overdrive, and spring while always returning to the low floor.
+
 The map unlocks routes in order after each stored clear and supports replay. Stamps are optional and never gate completion. Each route has two lantern checkpoints. Touching a later lantern prevents earlier ones replacing it. A retry resets loose stamps, ordinary enemies, and power-ups. Guardian damage survives retries within the current run. Restarting or leaving the route resets the encounter.
 
 ## Movement and input
