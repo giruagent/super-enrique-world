@@ -1,6 +1,6 @@
 [
   {
-    "frames": 216,
+    "frames": 222,
     "right": true
   },
   {
@@ -9,16 +9,25 @@
     "jump": true
   },
   {
-    "frames": 132,
+    "frames": 150,
     "right": true
   },
   {
-    "frames": 18,
+    "frames": 6,
     "right": true,
     "jump": true
   },
   {
-    "frames": 96,
+    "frames": 36,
+    "right": true
+  },
+  {
+    "frames": 12,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 36,
     "right": true
   },
   {
@@ -36,7 +45,7 @@
     "jump": true
   },
   {
-    "frames": 120,
+    "frames": 126,
     "right": true
   },
   {
@@ -49,12 +58,12 @@
     "right": true
   },
   {
-    "frames": 12,
+    "frames": 6,
     "right": true,
     "jump": true
   },
   {
-    "frames": 108,
+    "frames": 114,
     "right": true
   },
   {
@@ -63,7 +72,7 @@
     "jump": true
   },
   {
-    "frames": 156,
+    "frames": 162,
     "right": true
   },
   {
@@ -72,7 +81,7 @@
     "jump": true
   },
   {
-    "frames": 84,
+    "frames": 72,
     "right": true
   }
 ]

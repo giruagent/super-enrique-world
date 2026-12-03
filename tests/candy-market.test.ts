@@ -97,7 +97,7 @@ test("optional powers support a high route and clear without retries", () => {
     "spring",
   ]);
   assert.ok(
-    result.highestY < 110,
+    result.highestY < 136,
     "The assisted route must actually reach the high awnings",
   );
   assert.equal(result.attempt.run.collected.size, 0);

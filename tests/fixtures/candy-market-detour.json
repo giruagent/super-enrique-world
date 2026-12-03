@@ -1,24 +1,24 @@
 [
   {
+    "frames": 66,
+    "right": true
+  },
+  {
+    "frames": 6,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 150,
+    "right": true
+  },
+  {
+    "frames": 12,
+    "right": true,
+    "jump": true
+  },
+  {
     "frames": 60,
-    "right": true
-  },
-  {
-    "frames": 6,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 114,
-    "right": true
-  },
-  {
-    "frames": 6,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 30,
     "right": true
   },
   {
@@ -27,7 +27,32 @@
     "jump": true
   },
   {
-    "frames": 24,
+    "frames": 6,
+    "right": true
+  },
+  {
+    "frames": 18,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 36,
+    "right": true
+  },
+  {
+    "frames": 6
+  },
+  {
+    "frames": 12,
+    "right": true
+  },
+  {
+    "frames": 6,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 36,
     "right": true
   },
   {
@@ -40,7 +65,16 @@
     "right": true
   },
   {
-    "frames": 6,
+    "frames": 12,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 162,
+    "right": true
+  },
+  {
+    "frames": 12,
     "right": true,
     "jump": true
   },
@@ -49,48 +83,12 @@
     "right": true
   },
   {
-    "frames": 6,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 114,
-    "right": true
-  },
-  {
-    "frames": 6,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 168,
-    "right": true
-  },
-  {
     "frames": 12,
     "right": true,
     "jump": true
   },
   {
-    "frames": 30,
-    "right": true
-  },
-  {
-    "frames": 12,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 18,
-    "right": true
-  },
-  {
-    "frames": 12,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 54,
+    "frames": 264,
     "right": true
   },
   {
@@ -99,16 +97,7 @@
     "jump": true
   },
   {
-    "frames": 60,
-    "right": true
-  },
-  {
-    "frames": 12,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 108,
+    "frames": 162,
     "right": true
   },
   {
@@ -117,16 +106,7 @@
     "jump": true
   },
   {
-    "frames": 156,
-    "right": true
-  },
-  {
-    "frames": 6,
-    "right": true,
-    "jump": true
-  },
-  {
-    "frames": 84,
+    "frames": 72,
     "right": true
   }
 ]
