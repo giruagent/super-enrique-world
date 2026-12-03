@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.22.4** makes the Candy timing-tolerance gate deterministic: it drew jitter from `Math.random()`, so the same commit could score 44% or 56% against a 45% floor and turn `main` red on CI. It now uses a seeded PRNG (300 rounds: 0.563 / 0.500 / 0.817), which unblocks the Pages deployment.
+
 **Version 0.22.3** makes each world's map unmistakable: the route panel now uses a full-panel gradient in the world's own hue with a diagonal weave, and the route cards are translucent so the tint shows through instead of covering almost all of it. Jade Canopy reads forest green and Frostfall Range ice blue at a glance.
 
 **Version 0.22.2** fixes two campaign-menu defects: Candy World had no map palette (it reused the Workshop gradient, so switching worlds could look like nothing happened), and the panel re-centred because the route intro and world note had different heights per world. Every world now paints its own map background and both paragraphs reserve a fixed three-line / two-line block, so the menu never jumps in portrait or landscape.
