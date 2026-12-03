@@ -124,8 +124,7 @@ export function startGame() {
     button.addEventListener("click", () => {
       const playable = LEVELS.find(
         (route) =>
-          worldForRoute(route.id)?.id === world.id &&
-          isLevelUnlocked(route.id, progress.cleared),
+          worldForRoute(route.id)?.id === world.id && canStartRoute(route),
       );
       if (playable) selectRoute(playable.id);
       else showWorld(world.id);
@@ -140,6 +139,8 @@ export function startGame() {
       return { version: 1 as const, cleared: [], bankedStamps: [] };
     }
   })();
+  const canStartRoute = (route: Level) =>
+    import.meta.env.DEV || isLevelUnlocked(route.id, progress.cleared);
   const status = $("#hud-status");
   const stampStatus = $("#stamp-status");
   const powerStatus = $("#power-status");
@@ -219,7 +220,7 @@ export function startGame() {
       const prerequisite = getUnlockPrerequisite(id);
       const route = LEVELS.find((route) => route.id === id);
       const playable = Boolean(route);
-      const unlocked = playable && isLevelUnlocked(id, progress.cleared);
+      const unlocked = route !== undefined && canStartRoute(route);
       const isCleared = cleared && playable;
       button.disabled = !unlocked;
       button.setAttribute("aria-pressed", String(id === level.id));
@@ -249,7 +250,7 @@ export function startGame() {
   };
   const selectRoute = (levelId: string) => {
     const selected = LEVELS.find((item) => item.id === levelId);
-    if (!selected || !isLevelUnlocked(levelId, progress.cleared)) return;
+    if (!selected || !canStartRoute(selected)) return;
     resetDefeats();
     level = selected;
     showWorld(worldForRoute(level.id)?.id ?? "workshop");
@@ -300,9 +301,7 @@ export function startGame() {
   }
   selectRoute(
     LEVELS.find(
-      (route) =>
-        !progress.cleared.includes(route.id) &&
-        isLevelUnlocked(route.id, progress.cleared),
+      (route) => !progress.cleared.includes(route.id) && canStartRoute(route),
     )?.id ?? level.id,
   );
   touchControls.inert = true;
@@ -478,7 +477,7 @@ export function startGame() {
   $("#leave-route-button").addEventListener("click", leaveRoute);
   $("#next-button").addEventListener("click", () => {
     const next = getNextLevel(level.id);
-    if (next && isLevelUnlocked(next.id, progress.cleared)) {
+    if (next && canStartRoute(next)) {
       selectRoute(next.id);
       setMode("menu");
       routeMap
