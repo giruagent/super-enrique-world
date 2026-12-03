@@ -223,3 +223,25 @@ test("the menu can never overflow its column or scroll", () => {
   assert.match(gameApp, /aria-label", `World \$\{index \+ 1\}/);
   assert.match(gameApp, /mapTitle\.textContent = activeWorld/);
 });
+
+test("every campaign world has its own map palette", async () => {
+  const { WORLDS } = await import("../src/game/worlds.ts");
+  for (const world of WORLDS) {
+    const rule = ruleFor(`.route-map[data-world="${world.id}"]`);
+    assert.match(
+      rule,
+      /background:\s*radial-gradient/,
+      `${world.id} needs a map background so switching worlds is visible`,
+    );
+  }
+});
+
+test("the menu reserves fixed text blocks so the panel never jumps", () => {
+  const intro = ruleFor("#menu-intro");
+  const note = ruleFor(".world-note");
+
+  assert.match(intro, /block-size:\s*calc\(/);
+  assert.match(intro, /-webkit-line-clamp:\s*3/);
+  assert.match(note, /block-size:\s*calc\(/);
+  assert.match(note, /-webkit-line-clamp:\s*2/);
+});
