@@ -39,6 +39,17 @@ import {
   drawStranglerWave,
   drawVineColumn,
 } from "./jungle-art.ts";
+import {
+  drawFrostfallRange,
+  drawGustChannel,
+  drawIcePatch,
+  drawPowderZone,
+  drawRimeSheet,
+  drawRimewardenArena,
+  drawSnowDeck,
+  drawSnowFloat,
+  drawSnowPit,
+} from "./snow-art.ts";
 import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
@@ -53,6 +64,8 @@ import {
   bossPhase,
   moldmasterWaves,
   saltwardenWaves,
+  snowGuardianWaves,
+  rimewardenWaves,
   stranglerWaves,
   tidekeeperWave,
 } from "./encounters.ts";
@@ -150,7 +163,9 @@ export function startGame() {
             ? "World 4 · Sunspray Coast · Ride the tide planks and read the surge. The Saltwarden keeps the lamp."
             : id === "jade-canopy"
               ? "World 5 · Jade Canopy · Mud drags, vines climb. The Strangler holds the last relay."
-              : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+              : id === "frostfall-range"
+                ? "World 6 · Frostfall Range · Ice carries, powder lifts, the blizzard only lets you jump in the lull. The Rimewarden holds the summit bell."
+                : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -1036,9 +1051,10 @@ export function startGame() {
     const candy = world === "candy-world";
     const beach = world === "sunspray-coast";
     const jungle = world === "jade-canopy";
+    const snow = world === "frostfall-range";
     for (
       let layer = 0;
-      !garden && !candy && !beach && !jungle && layer < 3;
+      !garden && !candy && !beach && !jungle && !snow && layer < 3;
       layer++
     ) {
       const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
@@ -1071,6 +1087,19 @@ export function startGame() {
         drawStranglerArena(context, decorCamera, viewWidth, viewHeight);
       else
         drawJadeCanopy(context, decorCamera, viewWidth, viewHeight, level.id);
+    } else if (snow) {
+      const time = prefersReducedMotion.matches ? 0 : elapsed;
+      if (level.id === "the-rimewarden")
+        drawRimewardenArena(context, decorCamera, viewWidth, viewHeight, time);
+      else
+        drawFrostfallRange(
+          context,
+          decorCamera,
+          viewWidth,
+          viewHeight,
+          level.id,
+          time,
+        );
     } else if (level.id === "cookie-ovens")
       drawCookieOvens(context, decorCamera, viewWidth, viewHeight);
     else if (level.id === "syrup-canals")
@@ -1084,7 +1113,8 @@ export function startGame() {
     else
       drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
-      if (shape.kind === "circle" || garden || candy || jungle) continue;
+      if (shape.kind === "circle" || garden || candy || jungle || snow)
+        continue;
       const x =
         shape.x -
         (shape.parallax === 1 ? cameraX : decorCamera * shape.parallax);
@@ -1112,6 +1142,7 @@ export function startGame() {
         );
       else if (beach) drawBeachSurf(context, gap.x, gap.w, level.id);
       else if (jungle) drawJunglePit(context, gap.x, gap.w, level.id);
+      else if (snow) drawSnowPit(context, gap.x, gap.w, level.id);
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
       else if (level.id === "syrup-canals")
         drawSyrupCanalPit(context, gap.x, gap.w);
@@ -1133,6 +1164,10 @@ export function startGame() {
       }
       if (jungle) {
         drawJungleDeck(context, platform, level.id);
+        continue;
+      }
+      if (snow) {
+        drawSnowDeck(context, platform, level.id);
         continue;
       }
       context.fillStyle = level.palette.platform;
@@ -1211,6 +1246,7 @@ export function startGame() {
       const bounds = ferryBounds(ferry, encounterTime);
       if (beach) drawBeachRaft(context, bounds, level.id);
       else if (jungle) drawJungleFloat(context, bounds, level.id);
+      else if (snow) drawSnowFloat(context, bounds, level.id);
       else drawGlassDeck(context, bounds, true);
     }
     for (const lift of level.lifts ?? []) {
@@ -1233,6 +1269,11 @@ export function startGame() {
     for (const zone of level.muds ?? []) drawMud(context, zone, level.id);
     for (const zone of level.vines ?? [])
       drawVineColumn(context, zone, elapsed, prefersReducedMotion.matches);
+    for (const zone of level.ice ?? [])
+      drawIcePatch(context, zone, prefersReducedMotion.matches ? 0 : elapsed);
+    for (const zone of level.powders ?? []) drawPowderZone(context, zone);
+    for (const zone of level.gusts ?? [])
+      drawGustChannel(context, zone, elapsed, prefersReducedMotion.matches);
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();
@@ -1296,12 +1337,28 @@ export function startGame() {
           attempt.time,
           attempt.bossHits.get(enemy) ?? 0,
         ),
+        ...snowGuardianWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
+        ...rimewardenWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
       ];
       for (const wave of waves) {
         if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
         if (enemy.kind === "moldmaster") drawMoldmasterWave(context, wave);
         else if (enemy.kind === "saltwarden") drawSaltwardenWave(context, wave);
         else if (enemy.kind === "strangler") drawStranglerWave(context, wave);
+        else if (
+          enemy.kind === "rimewarden" ||
+          enemy.kind === "frost-sentinel" ||
+          enemy.kind === "glacier-golem"
+        )
+          drawRimeSheet(context, wave);
         else drawTidekeeperWave(context, wave);
       }
     }

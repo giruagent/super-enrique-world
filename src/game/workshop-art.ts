@@ -3,6 +3,12 @@ import { drawCandyEnemy, drawMoldmaster } from "./candy-enemy-art.ts";
 import { drawBeachEnemy, drawSaltwarden } from "./beach-enemy-art.ts";
 import { drawJungleEnemy, drawStrangler } from "./jungle-enemy-art.ts";
 import {
+  drawGlacierGolem,
+  drawRimewarden,
+  drawSnowEnemy,
+  drawSnowSentinel,
+} from "./snow-enemy-art.ts";
+import {
   colossusMotion,
   bossGuarded,
   bossHealth,
@@ -12,6 +18,7 @@ import {
   isBeachEnemy,
   isCandyEnemy,
   isJungleEnemy,
+  isSnowEnemy,
   type Enemy,
   type BossSupply,
   type PowerUp,
@@ -124,6 +131,22 @@ export function drawEnemy(
   }
   if (isJungleEnemy(enemy)) {
     drawJungleEnemy(ctx, enemy, time, reducedMotion);
+    return;
+  }
+  if (enemy.kind === "frost-sentinel") {
+    drawSnowSentinel(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (enemy.kind === "glacier-golem") {
+    drawGlacierGolem(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (enemy.kind === "rimewarden") {
+    drawRimewarden(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (isSnowEnemy(enemy)) {
+    drawSnowEnemy(ctx, enemy, time, reducedMotion);
     return;
   }
   if (enemy.kind === "strangler") {
