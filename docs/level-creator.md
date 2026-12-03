@@ -4,6 +4,8 @@ Start with the repository [agent instructions](../AGENTS.md), [game design](game
 
 ## Plan, generate, and verify
 
+Use the [creative level workflow](level-quality-workflow.md) to define distinct encounters, platform decisions, themed enemies and purposeful power-ups before writing coordinates. Its scorecard and playtest record complement the validator; automated clears alone do not establish level quality.
+
 1. Sketch the intended route as ordered sections. For each section, name its teaching moment, safe landing, optional reward, and recovery point. Introduce a new mechanic on forgiving ground before combining it with a gap or an enemy. Use [Dye Steps](../src/game/levels/dye-steps.ts) as a teaching example and [Ember Terminal](../src/game/levels/ember-terminal.ts) as a guardian example.
 2. Run `npm run level -- catalog` for supported kinds and the current campaign. Run `npm run level -- new lantern-harbor /tmp/lantern-harbor.json` for an editable draft. The generator copies proven starter geometry and assigns new save IDs. Replace the draft geometry, text, and encounter placements with your authored design.
 3. Run `npm run level -- validate /tmp/lantern-harbor.json`. The command checks runtime rules and ID conflicts, then emits terrain, gaps, and guardians for review.
