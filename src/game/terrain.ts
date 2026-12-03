@@ -1,5 +1,6 @@
 import {
   PLAYER,
+  gustBlowing,
   stepPlayer,
   type InputState,
   type Level,
@@ -9,6 +10,18 @@ import {
 
 export type Ferry = Platform & { travel: number; period: number };
 export type Lift = Platform & { travelY: number; period: number };
+
+function solidBlocks(level: Level, x: number, y: number) {
+  return level.platforms.some(
+    (platform) =>
+      platform.solid &&
+      x < platform.x + platform.w &&
+      x + PLAYER.width > platform.x &&
+      y < platform.y + platform.h &&
+      y + PLAYER.height > platform.y + 0.1,
+  );
+}
+
 export function liftBounds(lift: Lift, time: number): Platform {
   const phase =
     (((time % lift.period) + lift.period) % lift.period) / lift.period;
@@ -110,7 +123,44 @@ export function stepTerrainPlayer(
     );
     if (!blocked) riding = candidate;
   }
+  const direction = Number(input.right) - Number(input.left);
+  const iceZone = (level.ice ?? []).find(
+    (zone) =>
+      carried.x + PLAYER.width > zone.x &&
+      carried.x < zone.x + zone.w &&
+      carried.y + PLAYER.height > zone.y &&
+      carried.y < zone.y + zone.h,
+  );
+  let carry = carried.carry ?? 0;
+  if (iceZone && carried.grounded) {
+    const target = direction * PLAYER.speed * 0.34;
+    const limit = 180 * dt;
+    carry += Math.max(-limit, Math.min(limit, target - carry));
+  } else if (!carried.grounded) {
+    const decay = 260 * dt;
+    carry = carry > 0 ? Math.max(0, carry - decay) : Math.min(0, carry + decay);
+  } else {
+    carry = 0;
+  }
   const next = stepPlayer(riding, input, dt, movingLevel, spring, sail);
+  next.carry = Math.abs(carry) < 0.01 ? undefined : carry;
+  if (carry !== 0) {
+    const candidate = Math.max(
+      0,
+      Math.min(level.width - PLAYER.width, next.x + carry * dt),
+    );
+    if (!solidBlocks(level, candidate, next.y)) next.x = candidate;
+  }
+  const powder = (level.powders ?? []).find(
+    (zone) =>
+      riding.x + PLAYER.width > zone.x &&
+      riding.x < zone.x + zone.w &&
+      riding.y + PLAYER.height > zone.y &&
+      riding.y < zone.y + zone.h,
+  );
+  if (powder && next.grounded) next.x = riding.x + (next.x - riding.x) * 0.7;
+  if (powder && state.grounded && input.jump && !state.jumpHeld)
+    next.vy = Math.min(next.vy, PLAYER.jumpVelocity * 1.18);
   const updraft = (level.updrafts ?? []).find(
     (z) =>
       carried.x + PLAYER.width > z.x &&
@@ -163,6 +213,21 @@ export function stepTerrainPlayer(
     // A vine caps the fall and turns held Jump into a controlled climb.
     next.vy = Math.min(next.vy, 55);
     if (input.jump) next.vy = -90;
+  }
+  const gust = (level.gusts ?? []).find(
+    (zone) =>
+      next.x + PLAYER.width > zone.x &&
+      next.x < zone.x + zone.w &&
+      next.y + PLAYER.height > zone.y &&
+      next.y < zone.y + zone.h,
+  );
+  if (!next.grounded && gust && gustBlowing(gust, time)) {
+    const candidate = next.x + gust.direction * gust.strength * dt;
+    const clamped = Math.max(
+      0,
+      Math.min(level.width - PLAYER.width, candidate),
+    );
+    if (!solidBlocks(level, clamped, next.y)) next.x = clamped;
   }
   return next;
 }

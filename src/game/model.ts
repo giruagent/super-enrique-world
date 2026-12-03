@@ -60,6 +60,21 @@ export type Surge = {
 /** Ground drag zone: damped movement and a shorter jump while standing inside. */
 export type Mud = { x: number; y: number; w: number; h: number };
 
+/** Slick deck: builds signed horizontal carry while the player is grounded on it. */
+export type Ice = { x: number; y: number; w: number; h: number };
+/** Deep powder: damped ground step and a higher jump impulse. */
+export type Powder = { x: number; y: number; w: number; h: number };
+/** Blizzard channel: airborne push during the first half of its period only. */
+export type Gust = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  direction: 1 | -1;
+  strength: number;
+  period: number;
+};
+
 /** Climbable column: capped fall speed, and Jump climbs instead of jumping. */
 export type Vine = { x: number; y: number; w: number; h: number };
 
@@ -70,6 +85,9 @@ export type Level = {
   surges?: Surge[];
   muds?: Mud[];
   vines?: Vine[];
+  ice?: Ice[];
+  powders?: Powder[];
+  gusts?: Gust[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -96,6 +114,12 @@ export function rectanglesOverlap(first: Rectangle, second: Rectangle) {
     first.y < second.y + second.h &&
     first.y + first.h > second.y
   );
+}
+
+export function gustBlowing(gust: Gust, time: number) {
+  const phase =
+    (((time % gust.period) + gust.period) % gust.period) / gust.period;
+  return phase < 0.5;
 }
 
 export function validateLevel(level: Level): string[] {
@@ -224,6 +248,53 @@ export function validateLevel(level: Level): string[] {
       vine.h < 40
     )
       errors.push("Vine geometry is invalid or smaller than 44x40px.");
+  for (const zone of level.ice ?? [])
+    if (
+      ![zone.x, zone.y, zone.w, zone.h].every(Number.isFinite) ||
+      zone.x < 0 ||
+      zone.x + zone.w > level.width ||
+      zone.y < 0 ||
+      zone.y + zone.h > 300 ||
+      zone.w < 60 ||
+      zone.h <= 0
+    )
+      errors.push("Ice zone geometry is invalid or narrower than 60px.");
+  for (const zone of level.powders ?? [])
+    if (
+      ![zone.x, zone.y, zone.w, zone.h].every(Number.isFinite) ||
+      zone.x < 0 ||
+      zone.x + zone.w > level.width ||
+      zone.y < 0 ||
+      zone.y + zone.h > 300 ||
+      zone.w < 60 ||
+      zone.h <= 0
+    )
+      errors.push("Powder zone geometry is invalid or narrower than 60px.");
+  for (const gust of level.gusts ?? [])
+    if (
+      ![
+        gust.x,
+        gust.y,
+        gust.w,
+        gust.h,
+        gust.direction,
+        gust.strength,
+        gust.period,
+      ].every(Number.isFinite) ||
+      gust.x < 0 ||
+      gust.x + gust.w > level.width ||
+      gust.y < 0 ||
+      gust.y + gust.h > 300 ||
+      gust.w < 80 ||
+      gust.h <= 0 ||
+      (gust.direction !== 1 && gust.direction !== -1) ||
+      gust.strength < 20 ||
+      gust.strength > 140 ||
+      gust.period < 2.6
+    )
+      errors.push(
+        "Gust channel geometry, direction, strength, or period is invalid.",
+      );
   for (const hazard of level.hazards) {
     if (
       !Number.isFinite(hazard.x) ||
@@ -349,6 +420,8 @@ export type MotionState = {
   coyote?: number;
   jumpBuffer?: number;
   reboundPhase?: "launch" | "ascent";
+  /** Signed ice carry in px/s, absent when zero. */
+  carry?: number;
 };
 export const PLAYER = {
   width: 14,

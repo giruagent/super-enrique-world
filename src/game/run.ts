@@ -6,6 +6,7 @@ import {
   COLOSSUS_CYCLE,
   bossHealth,
   bossName,
+  isSixHitBoss,
   candyStompGuarded,
   moldmasterMotion,
   moldmasterWaves,
@@ -19,7 +20,13 @@ import {
   stranglerWaves,
   SPRING_SECONDS,
   TIDEKEEPER_CYCLE,
+  FROST_SENTINEL_CYCLE,
+  GLACIER_GOLEM_CYCLE,
+  RIMEWARDEN_CYCLE,
   shellbudOpen,
+  snowGuardianWaves,
+  snowStompGuarded,
+  rimewardenWaves,
   stompBounce,
   tidekeeperWave,
   type Enemy,
@@ -138,13 +145,7 @@ export function stepRun(
   const damageBoss = (enemy: Enemy, source: "stomp" | "pulse") => {
     const name = bossName(enemy);
     if (!name) return;
-    if (
-      enemy.kind === "colossus" ||
-      enemy.kind === "tidekeeper" ||
-      enemy.kind === "moldmaster" ||
-      enemy.kind === "saltwarden" ||
-      enemy.kind === "strangler"
-    )
+    if (isSixHitBoss(enemy))
       next.bossAttackCycles = new Map([
         ...next.bossAttackCycles,
         [enemy, Math.floor(time / bossCycleSeconds(enemy))],
@@ -289,10 +290,7 @@ export function stepRun(
       target &&
       !bossGuarded(target.enemy, time, next.bossHits.get(target.enemy) ?? 0) &&
       !(
-        (target.enemy.kind === "colossus" ||
-          target.enemy.kind === "tidekeeper" ||
-          target.enemy.kind === "moldmaster" ||
-          target.enemy.kind === "saltwarden") &&
+        isSixHitBoss(target.enemy) &&
         next.bossAttackCycles.get(target.enemy) ===
           Math.floor(time / bossCycleSeconds(target.enemy))
       )
@@ -319,6 +317,8 @@ export function stepRun(
       ...moldmasterWaves(enemy, time, bossHits),
       ...saltwardenWaves(enemy, time, bossHits),
       ...stranglerWaves(enemy, time, bossHits),
+      ...snowGuardianWaves(enemy, time, bossHits),
+      ...rimewardenWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -361,7 +361,8 @@ export function stepRun(
       ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
         candyStompGuarded(enemy, time) ||
         beachStompGuarded(enemy, time) ||
-        jungleStompGuarded(enemy, time))
+        jungleStompGuarded(enemy, time) ||
+        snowStompGuarded(enemy, time))
     ) {
       next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
@@ -371,11 +372,7 @@ export function stepRun(
     if (
       contact === "stomp" &&
       (bossGuarded(enemy, time, bossHits) ||
-        ((enemy.kind === "colossus" ||
-          enemy.kind === "tidekeeper" ||
-          enemy.kind === "moldmaster" ||
-          enemy.kind === "saltwarden" ||
-          enemy.kind === "strangler") &&
+        (isSixHitBoss(enemy) &&
           next.bossAttackCycles.get(enemy) ===
             Math.floor(time / bossCycleSeconds(enemy))))
     ) {
@@ -445,16 +442,19 @@ export function stepRun(
   return { attempt: next, events };
 }
 
+const BOSS_CYCLE_SECONDS: Partial<Record<Enemy["kind"], number>> = {
+  colossus: COLOSSUS_CYCLE,
+  tidekeeper: TIDEKEEPER_CYCLE,
+  moldmaster: MOLDMASTER_CYCLE,
+  saltwarden: SALTWARDEN_CYCLE,
+  strangler: STRANGLER_CYCLE,
+  "frost-sentinel": FROST_SENTINEL_CYCLE,
+  "glacier-golem": GLACIER_GOLEM_CYCLE,
+  rimewarden: RIMEWARDEN_CYCLE,
+};
+
 function bossCycleSeconds(enemy: Enemy) {
-  return enemy.kind === "tidekeeper"
-    ? TIDEKEEPER_CYCLE
-    : enemy.kind === "moldmaster"
-      ? MOLDMASTER_CYCLE
-      : enemy.kind === "saltwarden"
-        ? SALTWARDEN_CYCLE
-        : enemy.kind === "strangler"
-          ? STRANGLER_CYCLE
-          : COLOSSUS_CYCLE;
+  return BOSS_CYCLE_SECONDS[enemy.kind] ?? COLOSSUS_CYCLE;
 }
 
 function stableRoll(

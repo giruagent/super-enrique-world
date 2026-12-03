@@ -15,6 +15,11 @@ import fernReplay from "./fixtures/fern-gully-main.json" with { type: "json" };
 import thornReplay from "./fixtures/thorn-terrace-main.json" with { type: "json" };
 import shrineReplay from "./fixtures/sunken-shrine-main.json" with { type: "json" };
 import stranglerReplay from "./fixtures/the-strangler-main.json" with { type: "json" };
+import powderPassReplay from "./fixtures/powder-pass-main.json" with { type: "json" };
+import icicleHollowReplay from "./fixtures/icicle-hollow-main.json" with { type: "json" };
+import whiteoutBasinReplay from "./fixtures/whiteout-basin-main.json" with { type: "json" };
+import glacierVaultReplay from "./fixtures/glacier-vault-main.json" with { type: "json" };
+import rimewardenReplay from "./fixtures/the-rimewarden-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -58,6 +63,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "thorn-terrace",
       "sunken-shrine",
       "the-strangler",
+      "powder-pass",
+      "icicle-hollow",
+      "whiteout-basin",
+      "glacier-vault",
+      "the-rimewarden",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -81,7 +91,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 25);
+  assert.equal(LEVELS.length, 30);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -166,6 +176,11 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       "thorn-terrace": thornReplay,
       "sunken-shrine": shrineReplay,
       "the-strangler": stranglerReplay,
+      "powder-pass": powderPassReplay,
+      "icicle-hollow": icicleHollowReplay,
+      "whiteout-basin": whiteoutBasinReplay,
+      "glacier-vault": glacierVaultReplay,
+      "the-rimewarden": rimewardenReplay,
     };
     const fixture = replayFixtures[level.id];
     if (fixture) {
