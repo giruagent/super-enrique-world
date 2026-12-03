@@ -255,7 +255,7 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(48px, auto));
   gap: 8px 12px;
-  padding: 8px;
+  padding: 10px;
   border: 1px solid #bc8cd466;
   border-radius: 18px;
   background: radial-gradient(ellipse at 75% 25%, #4b365b, #221930 72%);
@@ -278,7 +278,7 @@ h2 {
   gap: 0 6px;
   border: 1px solid #af91c5;
   border-radius: 12px;
-  background: #28203b;
+  background: #2b2340c2;
   color: inherit;
   text-align: left;
   padding: 4px 5px;
@@ -1074,27 +1074,39 @@ h2 {
   }
 }
 .route-map[data-world="workshop"] {
-  background: radial-gradient(ellipse at 75% 25%, #4b365b, #221930 72%);
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #744a9c, #2a1a42 88%);
 }
 .route-map[data-world="glasswater"] {
-  background: radial-gradient(ellipse at 75% 25%, #35676c, #132e3b 72%);
-  border-color: #8fc9c966;
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #2f8b90, #0d2f3a 88%);
+  border-color: #8fc9c9aa;
 }
 .route-map[data-world="candy-world"] {
-  background: radial-gradient(ellipse at 75% 25%, #6d3350, #2a1220 72%);
-  border-color: #f0a6c466;
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #b0447a, #3a1226 88%);
+  border-color: #f0a6c4aa;
 }
 .route-map[data-world="jade-canopy"] {
-  background: radial-gradient(ellipse at 75% 25%, #22412f, #101d17 72%);
-  border-color: #8fc79a66;
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #3f8c53, #10281a 88%);
+  border-color: #8fc79aaa;
 }
 .route-map[data-world="sunspray-coast"] {
-  background: radial-gradient(ellipse at 75% 25%, #6b5a3f, #2c2a22 72%);
-  border-color: #f3d08a66;
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #b0803f, #3a2a18 88%);
+  border-color: #f3d08aaa;
 }
 .route-map[data-world="frostfall-range"] {
-  background: radial-gradient(ellipse at 75% 25%, #23495c, #0b1724 72%);
-  border-color: #a8dcef66;
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #3f8fc4, #0b1f30 88%);
+  border-color: #a8dcefaa;
 }
 .map-node[hidden] {
   display: none;
