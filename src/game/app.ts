@@ -951,10 +951,10 @@ export function startGame(
     const run = attempt.run;
     const collected = [...run.collected];
     if (isDraft) {
-      $("#clear-summary").textContent =
-        `${level.title} complete. Draft progress is not saved.`;
+      const summary = `${level.title} complete. ${collected.length} / ${level.stamps.length} stamps. ${run.deaths} ${run.deaths === 1 ? "retry" : "retries"}. Draft progress is not saved.`;
+      $("#clear-summary").textContent = summary;
       $("#next-button").hidden = true;
-      live.textContent = `${level.title} complete. Draft progress is not saved.`;
+      live.textContent = summary;
       audio.play("clear");
       setMode("clear");
       return;

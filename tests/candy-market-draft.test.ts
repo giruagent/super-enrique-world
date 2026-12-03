@@ -43,9 +43,11 @@ test("draft validates and stays outside campaign/progress identifiers", () => {
   assert.ok(!LEVELS.some((campaignLevel) => campaignLevel.id === level.id));
   assert.equal(
     level.platforms.filter((platform) => platform.rebound).length,
-    3,
+    7,
   );
   assert.equal(level.checkpoints.length, 2);
+  assert.equal(level.stamps.length, 3);
+  assert.ok(level.enemies.length > 0);
 });
 
 test("main street replay links two rebounds and reaches the exit without retry", () => {
@@ -61,14 +63,19 @@ test("main street replay links two rebounds and reaches the exit without retry",
     `retries=${result.events.filter((event) => event === "retry").length}, bounces=${result.events.filter((event) => event === "bounce").length}`,
   );
   assert.equal(result.attempt.run.collected.size, 0);
+  assert.equal(result.attempt.run.checkpoint, "candy-market-lantern-2");
+  assert.ok(!result.events.includes("power"));
 });
 
-test("optional awning replay returns to the street and collects its stamp", () => {
+test("the optional awnings rejoin the finish with all three stamps and no retries", () => {
   const result = replay(detourReplay);
   assert.ok(result.events.includes("clear"));
-  assert.ok(
-    result.attempt.run.collected.size > 0,
-    `x=${result.attempt.player.x}, collected=${[...result.attempt.run.collected]}`,
-  );
+  assert.deepEqual([...result.attempt.run.collected].sort(), [
+    "candy-market-stamp-1",
+    "candy-market-stamp-2",
+    "candy-market-stamp-3",
+  ]);
   assert.equal(result.attempt.run.deaths, 0);
+  assert.equal(result.attempt.run.checkpoint, "candy-market-lantern-2");
+  assert.ok(!result.events.includes("power"));
 });

@@ -3,5 +3,7 @@
   { "frames": 12, "right": true, "jump": true },
   { "frames": 240, "right": true },
   { "frames": 12, "right": true, "jump": true },
-  { "frames": 700, "right": true }
+  { "frames": 347, "right": true },
+  { "frames": 30, "right": true, "jump": true },
+  { "frames": 650, "right": true }
 ]

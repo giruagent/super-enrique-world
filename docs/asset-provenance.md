@@ -57,7 +57,7 @@ The conservatory roof bays, foliage, seed lamps, pale stone and glass decks, can
 
 ## Candy Market development draft
 
-The Plaza and Calle de los Puestos scene is authored level data rendered by the existing Canvas primitives. Rounded gummy silhouettes and landing chevrons use the project palette; no external art, audio, fonts, or runtime assets were added. The supplied character files remain unchanged.
+The Plaza, Calle de los Puestos, and Andén de Praliné are authored level data rendered by the existing Canvas primitives. Candy World route markers are original HTML/CSS shapes. Rounded gummy silhouettes and landing chevrons use the project palette; no external art, audio, fonts, or runtime assets were added. The supplied character files remain unchanged.
 
 ## Glasswater routes 7–10 (0.11.0)
 

@@ -14,7 +14,7 @@ All additions must meet the [game quality standards](quality-standards.md). The 
 
 ## Unregistered Candy Market development draft
 
-Run `npm run dev` and visit `/?draft=candy-market` to play the Plaza & Calle de los Puestos draft through the existing controls and simulation. The typed level stays outside `LEVELS`; the dev-only dynamic import prevents it from entering production output. In draft mode, the app skips campaign progress reads and writes. Its focused test validates the level and replays the main path and optional awning detour with `stepRun`. Keep this entry development-only unless a separately reviewed milestone approves campaign integration.
+Run `npm run dev` and visit `/?draft=candy-market` to open the Candy World menu and play Candy Market through the existing controls and simulation. The menu lists all five planned routes; only Candy Market starts. Its three sections end at the signal exchange. The typed level stays outside `LEVELS`; the dev-only dynamic import prevents it from entering production output. In draft mode, the app skips campaign progress reads and writes. Its focused test validates the level and replays the main path and optional awning detour with `stepRun`. Keep this entry development-only unless a separately reviewed milestone approves campaign integration.
 
 ## Authoring rules
 
