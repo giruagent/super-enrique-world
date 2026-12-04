@@ -2,6 +2,8 @@
 
 Start with the repository [agent instructions](../AGENTS.md), [game design](game-design.md), [architecture](architecture.md), and [asset provenance](asset-provenance.md). This workflow uses Node 24 and needs no credentials or services.
 
+For new characters, enemies, guardians, and power-ups, follow the canonical [Field guide authoring checklist](field-guide.md) for catalog data, story, art and preview, unlock mapping, provenance, and tests.
+
 ## Plan, generate, and verify
 
 Use the [creative level workflow](level-quality-workflow.md) to define distinct encounters, platform decisions, themed enemies and purposeful power-ups before writing coordinates. Its scorecard and playtest record complement the validator; automated clears alone do not establish level quality.

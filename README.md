@@ -2,6 +2,10 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+See the [Field guide authoring checklist](docs/field-guide.md) when adding catalog entries, stories, illustrations, unlock mappings, or regression coverage.
+
+**Version 0.26.3** adds an in-guide detail view for each of the 65 entries, with original stories, larger illustrations, bounded zoom and native scroll panning. Locked silhouettes keep their identifying text and story private, while card focus returns predictably from Back and Escape.
+
 **Version 0.26.2** sharpens the Field guide previews with a smoothed 3× canvas backing and consistent padded framing for Enrique, enemies, and power-ups. The Back to campaign control now sits in the guide header to make more room for the six-entry pages; all 65 entries and their campaign unlock behavior remain unchanged.
 
 **Version 0.26.0** adds the Field guide: a paginated catalog of Enrique, every enemy, and every power-up, with silhouettes and route-based unlocks that follow campaign progress. Development mode opens all 65 entries and every implemented route for testing without changing the saved clears; production keeps normal progression.

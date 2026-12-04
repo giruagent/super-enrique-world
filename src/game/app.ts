@@ -140,6 +140,9 @@ import {
 } from "./gallery.ts";
 import {
   fitGalleryPreview,
+  GALLERY_DETAIL_PREVIEW_HEIGHT,
+  GALLERY_DETAIL_PREVIEW_SCALE,
+  GALLERY_DETAIL_PREVIEW_WIDTH,
   GALLERY_PREVIEW_ART_BLEED,
   GALLERY_PREVIEW_HEIGHT,
   GALLERY_PREVIEW_LOGICAL_HEIGHT,
@@ -185,6 +188,18 @@ export function startGame() {
   const galleryUnlockedCount = $("#gallery-unlocked-count");
   const galleryCloseButton = $("#gallery-close") as HTMLButtonElement;
   const galleryGrid = $("#gallery-grid");
+  const galleryDetail = $("#gallery-detail");
+  const galleryDetailBack = $("#gallery-detail-back") as HTMLButtonElement;
+  const galleryDetailArt = $(".gallery-detail-art") as HTMLCanvasElement;
+  const galleryDetailArtWrap = $("#gallery-detail-art-wrap");
+  const galleryDetailTitle = $("#gallery-detail-title");
+  const galleryDetailOrigin = $("#gallery-detail-origin");
+  const galleryDetailDescription = $("#gallery-detail-description");
+  const galleryDetailStory = $("#gallery-detail-story");
+  const galleryZoomOut = $("#gallery-zoom-out") as HTMLButtonElement;
+  const galleryZoomIn = $("#gallery-zoom-in") as HTMLButtonElement;
+  const galleryZoomReset = $("#gallery-zoom-reset") as HTMLButtonElement;
+  const galleryZoomLevel = $("#gallery-zoom-level");
   const galleryProgressLabel = $("#gallery-progress");
   const galleryPageLabel = $("#gallery-page-status");
   const galleryPreviousButton = $("#gallery-previous") as HTMLButtonElement;
@@ -261,6 +276,16 @@ export function startGame() {
   let galleryCategory: "all" | GalleryEntryState["category"] = "all";
   let galleryPage = 0;
   const galleryPageSize = 6;
+  let galleryReturnCard: HTMLButtonElement | null = null;
+  let galleryZoom = 1;
+  const galleryZoomMin = 1;
+  const galleryZoomMax = 2.5;
+  const galleryZoomStep = 0.25;
+  const galleryListParts = [
+    $("#gallery-filters"),
+    galleryGrid,
+    $(".gallery-paging"),
+  ];
   const canStartRoute = (route: Level) =>
     import.meta.env.DEV || isLevelUnlocked(route.id, progress.cleared);
   const status = $("#hud-status");
@@ -411,12 +436,14 @@ export function startGame() {
   const renderGalleryPreview = (
     preview: HTMLCanvasElement,
     entry: GalleryEntryState,
+    pixelScale = GALLERY_PREVIEW_SCALE,
   ) => {
     const context = preview.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, preview.width, preview.height);
     context.imageSmoothingEnabled = true;
-    context.scale(GALLERY_PREVIEW_SCALE, GALLERY_PREVIEW_SCALE);
+    context.imageSmoothingQuality = "high";
+    context.scale(pixelScale, pixelScale);
 
     if (entry.category === "enemy") {
       const enemy: Enemy = {
@@ -495,6 +522,79 @@ export function startGame() {
       );
     }
   };
+  const updateGalleryZoom = () => {
+    const aspectRatio =
+      GALLERY_PREVIEW_LOGICAL_WIDTH / GALLERY_PREVIEW_LOGICAL_HEIGHT;
+    const availableWidth = Math.max(1, galleryDetailArtWrap.clientWidth);
+    const availableHeight = Math.max(1, galleryDetailArtWrap.clientHeight);
+    const baseWidth = Math.min(
+      GALLERY_PREVIEW_WIDTH,
+      availableWidth,
+      availableHeight * aspectRatio,
+    );
+    const baseHeight = baseWidth / aspectRatio;
+    galleryDetailArt.style.width = `${Math.round(baseWidth * galleryZoom)}px`;
+    galleryDetailArt.style.height = `${Math.round(baseHeight * galleryZoom)}px`;
+    galleryZoomLevel.textContent = `${Math.round(galleryZoom * 100)}%`;
+    galleryZoomOut.disabled = galleryZoom <= galleryZoomMin;
+    galleryZoomIn.disabled = galleryZoom >= galleryZoomMax;
+    galleryZoomReset.disabled = galleryZoom === galleryZoomMin;
+  };
+  const closeGalleryDetail = (restoreFocus = true) => {
+    galleryDetail.hidden = true;
+    for (const part of galleryListParts) part.hidden = false;
+    const returnCard = galleryReturnCard;
+    galleryReturnCard = null;
+    if (restoreFocus) returnCard?.focus({ preventScroll: true });
+  };
+  const openGalleryDetail = (
+    entry: GalleryEntryState,
+    card: HTMLButtonElement,
+  ) => {
+    galleryReturnCard = card;
+    for (const part of galleryListParts) part.hidden = true;
+    galleryDetail.hidden = false;
+    galleryDetail.dataset.unlocked = String(entry.unlocked);
+    galleryDetailArt.width = GALLERY_DETAIL_PREVIEW_WIDTH;
+    galleryDetailArt.height = GALLERY_DETAIL_PREVIEW_HEIGHT;
+    galleryDetailArt.setAttribute("role", "img");
+    galleryDetailArt.setAttribute(
+      "aria-label",
+      entry.unlocked
+        ? `${entry.title} illustration`
+        : "Undiscovered field guide illustration",
+    );
+    renderGalleryPreview(galleryDetailArt, entry, GALLERY_DETAIL_PREVIEW_SCALE);
+    galleryDetailTitle.textContent = entry.unlocked
+      ? entry.title
+      : "Undiscovered";
+    galleryDetailOrigin.textContent = entry.unlocked
+      ? `${entry.unlockRouteTitle} · ${entry.category === "character" ? "Hero" : entry.category === "enemy" ? (entry.description === "Campaign guardian." ? "Guardian" : "Enemy") : "Power-up"}`
+      : "A silhouette from a locked route.";
+    galleryDetailDescription.textContent = entry.unlocked
+      ? entry.description
+      : "Keep clearing routes to complete the field guide.";
+    galleryDetailStory.textContent = entry.unlocked ? entry.story : "";
+    galleryDetailStory.hidden = !entry.unlocked;
+    galleryZoom = galleryZoomMin;
+    updateGalleryZoom();
+    galleryDetailArtWrap.scrollTo({ left: 0, top: 0, behavior: "auto" });
+    galleryDetailBack.focus({ preventScroll: true });
+  };
+  galleryDetailBack.addEventListener("click", () => closeGalleryDetail());
+  galleryZoomIn.addEventListener("click", () => {
+    galleryZoom = Math.min(galleryZoomMax, galleryZoom + galleryZoomStep);
+    updateGalleryZoom();
+  });
+  galleryZoomOut.addEventListener("click", () => {
+    galleryZoom = Math.max(galleryZoomMin, galleryZoom - galleryZoomStep);
+    updateGalleryZoom();
+  });
+  galleryZoomReset.addEventListener("click", () => {
+    galleryZoom = galleryZoomMin;
+    updateGalleryZoom();
+    galleryDetailArtWrap.scrollTo({ left: 0, top: 0, behavior: "auto" });
+  });
   const renderGallery = () => {
     const entries = galleryEntriesForProgress(
       progress.cleared,
@@ -518,6 +618,17 @@ export function startGame() {
       card.dataset.entryId = entry.id;
       card.dataset.unlocked = String(entry.unlocked);
       card.setAttribute("role", "listitem");
+
+      const openButton = document.createElement("button");
+      openButton.type = "button";
+      openButton.className = "gallery-card-open";
+      openButton.setAttribute(
+        "aria-label",
+        entry.unlocked ? `View ${entry.title}` : "View undiscovered silhouette",
+      );
+      openButton.addEventListener("click", () =>
+        openGalleryDetail(entry, openButton),
+      );
 
       const previewFrame = document.createElement("div");
       previewFrame.className = "gallery-preview";
@@ -557,7 +668,8 @@ export function startGame() {
         ? entry.description
         : "Keep clearing routes to complete the field guide.";
 
-      card.append(previewFrame, title, origin, description);
+      openButton.append(previewFrame, title, origin, description);
+      card.append(openButton);
       galleryGrid.append(card);
     }
 
@@ -660,6 +772,7 @@ export function startGame() {
     }
   };
   const closeGallery = () => {
+    closeGalleryDetail(false);
     setMode("menu");
     document.title = `Super Enrique World — ${level.title}`;
     galleryButton.focus({ preventScroll: true });
@@ -855,12 +968,47 @@ export function startGame() {
   );
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
+    if (key === "tab" && mode === "gallery") {
+      const focusable = Array.from(
+        screens.gallery.querySelectorAll<HTMLButtonElement>(
+          "button:not(:disabled)",
+        ),
+      ).filter(
+        (button) =>
+          button.getClientRects().length > 0 && !button.closest("[inert]"),
+      );
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      const active = document.activeElement;
+      const outsideDialog = !active || !screens.gallery.contains(active);
+      // This in-frame custom modal needs a Tab boundary because it is not a native <dialog>.
+      if (event.shiftKey && (active === first || outsideDialog) && last) {
+        event.preventDefault();
+        last.focus();
+        return;
+      }
+      if (!event.shiftKey && (active === last || outsideDialog) && first) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
+    }
     if (key === "escape" && getFullscreenElement(document) === gameColumn)
       return;
     if (key === "escape" && expandedView && !event.repeat) {
       event.preventDefault();
       setExpandedView(false);
       live.textContent = "Returned to the full page.";
+      return;
+    }
+    if (
+      key === "escape" &&
+      mode === "gallery" &&
+      !galleryDetail.hidden &&
+      !event.repeat
+    ) {
+      event.preventDefault();
+      closeGalleryDetail();
       return;
     }
     if (key === "escape" && mode === "gallery" && !event.repeat) {
@@ -923,6 +1071,9 @@ export function startGame() {
     if (document.hidden && mode === "playing") setMode("paused");
   });
   window.addEventListener("resize", resize);
+  window.addEventListener("resize", () => {
+    if (!galleryDetail.hidden) updateGalleryZoom();
+  });
 
   function resize() {
     const rect = canvas.getBoundingClientRect();

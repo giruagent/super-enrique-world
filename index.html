@@ -195,6 +195,75 @@
                     Next
                   </button>
                 </nav>
+                <section
+                  id="gallery-detail"
+                  class="gallery-detail"
+                  hidden
+                  aria-labelledby="gallery-detail-title"
+                >
+                  <button
+                    id="gallery-detail-back"
+                    class="quiet-button gallery-detail-back"
+                    type="button"
+                  >
+                    Back to entries
+                  </button>
+                  <div
+                    id="gallery-detail-art-wrap"
+                    class="gallery-detail-art-wrap"
+                  >
+                    <canvas
+                      id="gallery-detail-art"
+                      class="gallery-detail-art"
+                      width="768"
+                      height="576"
+                      role="img"
+                      aria-label="Field guide illustration"
+                    ></canvas>
+                  </div>
+                  <div class="gallery-detail-copy">
+                    <p class="eyebrow">Field guide entry</p>
+                    <h3 id="gallery-detail-title" tabindex="-1"></h3>
+                    <p
+                      id="gallery-detail-origin"
+                      class="gallery-detail-origin"
+                    ></p>
+                    <p id="gallery-detail-description"></p>
+                    <p id="gallery-detail-story" class="gallery-story"></p>
+                  </div>
+                  <div
+                    class="gallery-zoom-controls"
+                    role="group"
+                    aria-label="Illustration zoom"
+                  >
+                    <button
+                      id="gallery-zoom-out"
+                      class="quiet-button"
+                      type="button"
+                      aria-label="Zoom out"
+                    >
+                      −
+                    </button>
+                    <button
+                      id="gallery-zoom-reset"
+                      class="quiet-button"
+                      type="button"
+                    >
+                      Reset zoom
+                    </button>
+                    <output id="gallery-zoom-level" aria-live="polite"
+                      >100%</output
+                    >
+                    <button
+                      id="gallery-zoom-in"
+                      class="quiet-button"
+                      type="button"
+                      aria-label="Zoom in"
+                    >
+                      +
+                    </button>
+                  </div>
+                </section>
               </div>
             </section>
             <section

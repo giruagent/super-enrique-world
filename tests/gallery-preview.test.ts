@@ -8,6 +8,9 @@ import {
 } from "../src/game/encounters.ts";
 import {
   fitGalleryPreview,
+  GALLERY_DETAIL_PREVIEW_HEIGHT,
+  GALLERY_DETAIL_PREVIEW_SCALE,
+  GALLERY_DETAIL_PREVIEW_WIDTH,
   GALLERY_PREVIEW_ART_BLEED,
   GALLERY_PREVIEW_HEIGHT,
   GALLERY_PREVIEW_LOGICAL_HEIGHT,
@@ -42,6 +45,23 @@ test("gallery preview canvases use a three-times logical backing resolution", ()
   assert.match(previewRule, /inset:\s*0/);
   assert.match(previewRule, /object-fit:\s*contain/);
   assert.doesNotMatch(styles, /image-rendering:\s*pixelated/i);
+});
+
+test("detail illustration backing stays sharp at the maximum zoom", () => {
+  assert.equal(GALLERY_DETAIL_PREVIEW_SCALE, 6);
+  assert.equal(GALLERY_DETAIL_PREVIEW_WIDTH, GALLERY_PREVIEW_LOGICAL_WIDTH * 6);
+  assert.equal(
+    GALLERY_DETAIL_PREVIEW_HEIGHT,
+    GALLERY_PREVIEW_LOGICAL_HEIGHT * 6,
+  );
+  assert.match(
+    appSource,
+    /galleryDetailArt\.width = GALLERY_DETAIL_PREVIEW_WIDTH/,
+  );
+  assert.match(
+    appSource,
+    /galleryDetailArt\.height = GALLERY_DETAIL_PREVIEW_HEIGHT/,
+  );
 });
 
 test("short landscape gives all six preview cards a tall row", () => {
