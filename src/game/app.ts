@@ -61,6 +61,16 @@ import {
   drawLavaField,
   drawShockwave,
 } from "./ember-art.ts";
+import {
+  drawDebrisField,
+  drawGravityTrail,
+  drawGravityZone,
+  drawLaserGate,
+  drawStarDeck,
+  drawStarfall,
+  drawStarFloat,
+  drawStarPit,
+} from "./star-art.ts";
 import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
@@ -73,12 +83,14 @@ import {
   bossHealth,
   bossName,
   bossPhase,
+  broodmindWaves,
   emberGuardianWaves,
   emberwrightWaves,
   moldmasterWaves,
   saltwardenWaves,
   snowGuardianWaves,
   rimewardenWaves,
+  starGuardianWaves,
   stranglerWaves,
   tidekeeperWave,
 } from "./encounters.ts";
@@ -186,7 +198,9 @@ export function startGame() {
                 ? "World 6 · Frostfall Range · Ice carries, powder lifts, the blizzard only lets you jump in the lull. The Rimewarden holds the summit bell."
                 : id === "ember-caldera"
                   ? "World 7 · Ember Caldera · Lava rises on a timer, belts push the floor, geysers launch you. The Emberwright holds the anvil."
-                  : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+                  : id === "starfall-expanse"
+                    ? "World 8 · Starfall Expanse · Low gravity bends jumps, lasers cycle and meteor shadows warn of impact. The Broodmind holds the signal."
+                    : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -848,14 +862,22 @@ export function startGame() {
             false,
           );
           break;
-        case "boss":
+        case "boss": {
           bossHitAt = elapsed;
           emitEffect(
             "stomp",
             attempt.player.x + 7,
             attempt.player.y + PLAYER.height,
           );
-          audio.play(event.remaining ? "stomp" : "relay");
+          const starCue =
+            event.name === "Sentinel Drone"
+              ? "sentinel-drone"
+              : event.name === "Hive Guardian"
+                ? "hive-guardian"
+                : event.name === "The Broodmind"
+                  ? "broodmind"
+                  : "stomp";
+          audio.play(event.remaining ? starCue : "relay");
           showBanner(
             event.remaining
               ? `${event.name} · ${event.remaining} hits left`
@@ -863,6 +885,7 @@ export function startGame() {
             false,
           );
           break;
+        }
         case "boss-shot":
           emitEffect("pulse", event.x, event.y, event.toX, event.toY);
           break;
@@ -1078,9 +1101,17 @@ export function startGame() {
     const jungle = world === "jade-canopy";
     const snow = world === "frostfall-range";
     const ember = world === "ember-caldera";
+    const star = world === "starfall-expanse";
     for (
       let layer = 0;
-      !garden && !candy && !beach && !jungle && !snow && !ember && layer < 3;
+      !garden &&
+      !candy &&
+      !beach &&
+      !jungle &&
+      !snow &&
+      !ember &&
+      !star &&
+      layer < 3;
       layer++
     ) {
       const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
@@ -1139,6 +1170,15 @@ export function startGame() {
           level.id,
           time,
         );
+    } else if (star) {
+      drawStarfall(
+        context,
+        decorCamera,
+        viewWidth,
+        viewHeight,
+        level.id,
+        prefersReducedMotion.matches ? 0 : elapsed,
+      );
     } else if (level.id === "cookie-ovens")
       drawCookieOvens(context, decorCamera, viewWidth, viewHeight);
     else if (level.id === "syrup-canals")
@@ -1152,7 +1192,15 @@ export function startGame() {
     else
       drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
-      if (shape.kind === "circle" || garden || candy || jungle || snow || ember)
+      if (
+        shape.kind === "circle" ||
+        garden ||
+        candy ||
+        jungle ||
+        snow ||
+        ember ||
+        star
+      )
         continue;
       const x =
         shape.x -
@@ -1183,6 +1231,7 @@ export function startGame() {
       else if (jungle) drawJunglePit(context, gap.x, gap.w, level.id);
       else if (snow) drawSnowPit(context, gap.x, gap.w, level.id);
       else if (ember) drawEmberPit(context, gap.x, gap.w, level.id);
+      else if (star) drawStarPit(context, gap.x, gap.w, level.id);
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
       else if (level.id === "syrup-canals")
         drawSyrupCanalPit(context, gap.x, gap.w);
@@ -1212,6 +1261,10 @@ export function startGame() {
       }
       if (ember) {
         drawBasaltDeck(context, platform, level.id);
+        continue;
+      }
+      if (star) {
+        drawStarDeck(context, platform, level.id);
         continue;
       }
       context.fillStyle = level.palette.platform;
@@ -1292,12 +1345,14 @@ export function startGame() {
       else if (jungle) drawJungleFloat(context, bounds, level.id);
       else if (snow) drawSnowFloat(context, bounds, level.id);
       else if (ember) drawBasaltFloat(context, bounds, level.id);
+      else if (star) drawStarFloat(context, bounds);
       else drawGlassDeck(context, bounds, true);
     }
     for (const lift of level.lifts ?? []) {
       const p = liftBounds(lift, encounterTime);
       if (beach) drawBeachRaft(context, p, level.id);
       else if (ember) drawBasaltFloat(context, p, level.id);
+      else if (star) drawStarFloat(context, p);
       else drawGlassDeck(context, p, true);
       context.strokeStyle = beach ? "#f2dfb477" : "#d7cfa077";
       context.lineWidth = 2;
@@ -1335,6 +1390,20 @@ export function startGame() {
         encounterTime,
         prefersReducedMotion.matches,
       );
+    for (const zone of level.gravities ?? [])
+      drawGravityZone(
+        context,
+        zone,
+        prefersReducedMotion.matches ? 0 : encounterTime,
+        player.x + PLAYER.width > zone.x &&
+          player.x < zone.x + zone.w &&
+          player.y + PLAYER.height > zone.y &&
+          player.y < zone.y + zone.h,
+      );
+    for (const laser of level.lasers ?? [])
+      drawLaserGate(context, laser, encounterTime);
+    for (const zone of level.debris ?? [])
+      drawDebrisField(context, zone, encounterTime);
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();
@@ -1418,6 +1487,16 @@ export function startGame() {
           attempt.time,
           attempt.bossHits.get(enemy) ?? 0,
         ),
+        ...starGuardianWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
+        ...broodmindWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
       ];
       for (const wave of waves) {
         if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
@@ -1433,7 +1512,10 @@ export function startGame() {
         else if (
           enemy.kind === "emberwright" ||
           enemy.kind === "forge-sentinel" ||
-          enemy.kind === "slag-golem"
+          enemy.kind === "slag-golem" ||
+          enemy.kind === "broodmind" ||
+          enemy.kind === "sentinel-drone" ||
+          enemy.kind === "hive-guardian"
         )
           drawShockwave(context, wave);
         else drawTidekeeperWave(context, wave);
@@ -1525,6 +1607,15 @@ export function startGame() {
   }
   function drawPlayer() {
     const player = attempt.player;
+    if (level.gravities?.length)
+      drawGravityTrail(
+        context,
+        player,
+        level.gravities,
+        attempt.time,
+        prefersReducedMotion.matches,
+        facingLeft,
+      );
     const pose = death
       ? defeatPose(
           elapsed - death.started,

@@ -34,6 +34,11 @@ import { BASALT_GALLERIES } from "./basalt-galleries.ts";
 import { FUMAROLE_FLATS } from "./fumarole-flats.ts";
 import { SLAGWORKS } from "./slagworks.ts";
 import { THE_EMBERWRIGHT } from "./the-emberwright.ts";
+import { ION_RIDGE } from "./ion-ridge.ts";
+import { ASTEROID_RUN } from "./asteroid-run.ts";
+import { NEBULA_REEF } from "./nebula-reef.ts";
+import { ORBITAL_WRECK } from "./orbital-wreck.ts";
+import { THE_BROODMIND } from "./the-broodmind.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -286,6 +291,11 @@ export const LEVELS: readonly Level[] = [
   FUMAROLE_FLATS,
   SLAGWORKS,
   THE_EMBERWRIGHT,
+  ION_RIDGE,
+  ASTEROID_RUN,
+  NEBULA_REEF,
+  ORBITAL_WRECK,
+  THE_BROODMIND,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

@@ -125,6 +125,24 @@ export const WORLDS = [
       "The Emberwright",
     ],
   },
+  {
+    id: "starfall-expanse",
+    title: "Starfall Expanse",
+    routes: [
+      "ion-ridge",
+      "asteroid-run",
+      "nebula-reef",
+      "orbital-wreck",
+      "the-broodmind",
+    ],
+    titles: [
+      "Ion Ridge",
+      "Asteroid Run",
+      "Nebula Reef",
+      "Orbital Wreck",
+      "The Broodmind",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>

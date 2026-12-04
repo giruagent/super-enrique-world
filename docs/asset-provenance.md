@@ -98,3 +98,12 @@ The aurora, angular ridges, pines, ice spires, snowfall, summit bell, slate-and-
 ## Ember Caldera art and audio (world 7, round 2)
 
 The caldera ridges, ash dunes, basalt columns, fumaroles, slagworks, forge arena, basalt decks and floats, crevasses, lava fields, belt runs, geyser vents and shockwaves in `src/game/ember-art.ts` are original procedural Canvas artwork created for this project. The ember slug, cinder bat, magma crab, ash wisp, obsidian hound, Forge Sentinel, Slag Golem and Emberwright in `src/game/ember-enemy-art.ts` are original procedural Canvas artwork. Five route melodies, bass progressions and tempi were added to `src/game/audio.ts` and are synthesized locally with Web Audio oscillators. No raster, vector, font, sampled-audio or third-party runtime asset was added, and the supplied character atlas and map remain byte-for-byte unchanged.
+
+## Starfall Expanse art and audio (world 8)
+
+| Module                       | Provenance                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/game/star-art.ts`       | Original procedural Canvas artwork created for this project: seeded star fields, celestial bodies, route horizons, decks, floats, space pits, gravity haze, laser gates and debris. No external image, font or runtime asset is used. |
+| `src/game/star-enemy-art.ts` | Original procedural Canvas artwork created for this project: five aliens, the Sentinel Drone, Hive Guardian and Broodmind, including their deterministic posture and crown-window drawings. No third-party character art is used.     |
+
+The five Starfall route melodies, bass progressions and tempi, plus the three guardian cues in `src/game/audio.ts`, are original arrangements synthesized locally with existing Web Audio oscillators. The map treatment uses original CSS gradients. No raster, vector, font, sampled-audio or third-party runtime asset was added, and the supplied character atlas and map remain byte-for-byte unchanged.

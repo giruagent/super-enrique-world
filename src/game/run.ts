@@ -26,12 +26,18 @@ import {
   FORGE_SENTINEL_CYCLE,
   SLAG_GOLEM_CYCLE,
   EMBERWRIGHT_CYCLE,
+  SENTINEL_DRONE_CYCLE,
+  HIVE_GUARDIAN_CYCLE,
+  BROODMIND_CYCLE,
   shellbudOpen,
   snowGuardianWaves,
   snowStompGuarded,
   emberGuardianWaves,
   emberStompGuarded,
   emberwrightWaves,
+  starGuardianWaves,
+  starStompGuarded,
+  broodmindWaves,
   rimewardenWaves,
   stompBounce,
   tidekeeperWave,
@@ -40,9 +46,12 @@ import {
   type PowerUp,
 } from "./encounters.ts";
 import {
+  DEBRIS_SIZE,
   PLAYER,
   activateCheckpoint,
   collectStamp,
+  debrisY,
+  laserOn,
   lavaSurface,
   makeRun,
   playerTouchesExit,
@@ -188,7 +197,12 @@ export function stepRun(
     console.error("DEBUG_FALL", time, player.x, player.y);
     return retry();
   }
-  if (lavaBurns(player, level, time)) return retry();
+  if (
+    lavaBurns(player, level, time) ||
+    laserBurns(player, level, time) ||
+    debrisCrushes(player, level, time)
+  )
+    return retry();
   if (player.reboundPhase === "launch") events.push({ kind: "bounce" });
   else if (player.vy < attempt.player.vy - 150) events.push({ kind: "jump" });
 
@@ -329,6 +343,8 @@ export function stepRun(
       ...rimewardenWaves(enemy, time, bossHits),
       ...emberGuardianWaves(enemy, time, bossHits),
       ...emberwrightWaves(enemy, time, bossHits),
+      ...starGuardianWaves(enemy, time, bossHits),
+      ...broodmindWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -373,7 +389,8 @@ export function stepRun(
         beachStompGuarded(enemy, time) ||
         jungleStompGuarded(enemy, time) ||
         snowStompGuarded(enemy, time) ||
-        emberStompGuarded(enemy, time))
+        emberStompGuarded(enemy, time) ||
+        starStompGuarded(enemy, time))
     ) {
       next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
@@ -465,6 +482,9 @@ const BOSS_CYCLE_SECONDS: Partial<Record<Enemy["kind"], number>> = {
   "forge-sentinel": FORGE_SENTINEL_CYCLE,
   "slag-golem": SLAG_GOLEM_CYCLE,
   emberwright: EMBERWRIGHT_CYCLE,
+  "sentinel-drone": SENTINEL_DRONE_CYCLE,
+  "hive-guardian": HIVE_GUARDIAN_CYCLE,
+  broodmind: BROODMIND_CYCLE,
 };
 
 function bossCycleSeconds(enemy: Enemy) {
@@ -478,6 +498,30 @@ function lavaBurns(player: MotionState, level: Level, time: number) {
       player.x < lava.x + lava.w &&
       player.y + PLAYER.height > lavaSurface(lava, time),
   );
+}
+
+function laserBurns(player: MotionState, level: Level, time: number) {
+  return (level.lasers ?? []).some(
+    (laser) =>
+      laserOn(laser, time) &&
+      player.x + PLAYER.width > laser.x &&
+      player.x < laser.x + laser.w &&
+      player.y + PLAYER.height > laser.y &&
+      player.y < laser.y + laser.h,
+  );
+}
+
+function debrisCrushes(player: MotionState, level: Level, time: number) {
+  return (level.debris ?? []).some((zone) => {
+    if (player.x + PLAYER.width < zone.x || player.x > zone.x + zone.w)
+      return false;
+    const top = debrisY(zone, time);
+    return (
+      player.y + PLAYER.height > top &&
+      player.y < top + DEBRIS_SIZE &&
+      player.y + PLAYER.height > zone.y
+    );
+  });
 }
 
 function stableRoll(

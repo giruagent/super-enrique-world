@@ -1102,6 +1102,12 @@ h2 {
     linear-gradient(145deg, #b0803f, #3a2a18 88%);
   border-color: #f3d08aaa;
 }
+.route-map[data-world="starfall-expanse"] {
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #3b2a6e, #0a0718 88%);
+  border-color: #a99cffaa;
+}
 .route-map[data-world="ember-caldera"] {
   background:
     repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),

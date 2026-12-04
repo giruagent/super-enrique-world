@@ -102,6 +102,30 @@ export type Geyser = {
   period: number;
   strength: number;
 };
+/** Low-gravity volume: airborne gravity is multiplied by `scale` inside it. */
+export type Gravity = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  scale: number;
+};
+/** Vertical laser gate: on for the first half of `period`, off for the second half. */
+export type Laser = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  period: number;
+};
+/** One falling rock per column: falls for 70 % of `period`, then respawns at the top. */
+export type Debris = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  period: number;
+};
 
 /** Climbable column: capped fall speed, and Jump climbs instead of jumping. */
 export type Vine = { x: number; y: number; w: number; h: number };
@@ -119,6 +143,9 @@ export type Level = {
   lavas?: Lava[];
   belts?: Belt[];
   geysers?: Geyser[];
+  gravities?: Gravity[];
+  lasers?: Laser[];
+  debris?: Debris[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -165,6 +192,19 @@ export function geyserErupting(geyser: Geyser, time: number) {
   const phase =
     (((time % geyser.period) + geyser.period) % geyser.period) / geyser.period;
   return phase < 0.5;
+}
+
+export function laserOn(laser: Laser, time: number) {
+  return time % laser.period < laser.period / 2;
+}
+
+export const DEBRIS_SIZE = 18;
+
+export function debrisY(zone: Debris, time: number) {
+  const phase = ((time % zone.period) + zone.period) % zone.period;
+  const fall = zone.period * 0.7;
+  if (phase >= fall) return zone.y - DEBRIS_SIZE * 2;
+  return zone.y + ((zone.h - DEBRIS_SIZE) * phase) / fall;
 }
 
 export function validateLevel(level: Level): string[] {
@@ -394,6 +434,48 @@ export function validateLevel(level: Level): string[] {
       geyser.strength > 380
     )
       errors.push("Geyser geometry, period, or strength is invalid.");
+  for (const zone of level.gravities ?? [])
+    if (
+      ![zone.x, zone.y, zone.w, zone.h, zone.scale].every(Number.isFinite) ||
+      zone.x < 0 ||
+      zone.x + zone.w > level.width ||
+      zone.y < 0 ||
+      zone.y + zone.h > 270 ||
+      zone.w < 80 ||
+      zone.h < 60 ||
+      zone.scale < 0.35 ||
+      zone.scale > 0.7
+    )
+      errors.push("Gravity zone geometry or scale is invalid.");
+  for (const laser of level.lasers ?? [])
+    if (
+      ![laser.x, laser.y, laser.w, laser.h, laser.period].every(
+        Number.isFinite,
+      ) ||
+      laser.x < 0 ||
+      laser.x + laser.w > level.width ||
+      laser.y < 0 ||
+      laser.y + laser.h > 270 ||
+      laser.w < 6 ||
+      laser.w > 24 ||
+      laser.h < 80 ||
+      laser.period < 2 ||
+      laser.period > 6
+    )
+      errors.push("Laser gate geometry or period is invalid.");
+  for (const zone of level.debris ?? [])
+    if (
+      ![zone.x, zone.y, zone.w, zone.h, zone.period].every(Number.isFinite) ||
+      zone.x < 0 ||
+      zone.x + zone.w > level.width ||
+      zone.y < 0 ||
+      zone.y + zone.h > 270 ||
+      zone.w < 60 ||
+      zone.h < 100 ||
+      zone.period < 2 ||
+      zone.period > 5
+    )
+      errors.push("Debris field geometry or period is invalid.");
   for (const hazard of level.hazards) {
     if (
       !Number.isFinite(hazard.x) ||

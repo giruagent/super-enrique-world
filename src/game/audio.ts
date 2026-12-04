@@ -1,4 +1,14 @@
-type Cue = "jump" | "stamp" | "relay" | "stomp" | "power" | "hit" | "clear";
+type Cue =
+  | "jump"
+  | "stamp"
+  | "relay"
+  | "stomp"
+  | "power"
+  | "hit"
+  | "clear"
+  | "sentinel-drone"
+  | "hive-guardian"
+  | "broodmind";
 
 const melodies = [
   [
@@ -171,6 +181,31 @@ const melodies = [
     48, 0, 48, 55, 0, 52, 55, 0, 48, 0, 53, 60, 0, 58, 53, 0, 50, 0, 50, 57, 0,
     53, 57, 0, 51, 0, 55, 58, 60, 58, 55, 0,
   ],
+  // Ion Ridge: a weightless theremin arc over a slow ion pulse.
+  [
+    76, 0, 83, 81, 79, 76, 74, 0, 72, 0, 79, 83, 86, 83, 79, 0, 77, 0, 81, 84,
+    88, 84, 81, 0, 79, 81, 83, 79, 76, 74, 72, 0,
+  ],
+  // Asteroid Run: separated synth calls answer the rolling ochre bass.
+  [
+    72, 0, 79, 0, 76, 72, 70, 0, 67, 0, 74, 79, 82, 79, 74, 0, 70, 0, 77, 81,
+    84, 81, 77, 0, 74, 76, 77, 74, 70, 67, 66, 0,
+  ],
+  // Nebula Reef: a suspended bioluminescent melody with a bright tide turn.
+  [
+    74, 0, 81, 78, 76, 74, 72, 0, 69, 0, 76, 81, 85, 81, 76, 0, 73, 0, 80, 83,
+    88, 83, 80, 0, 78, 80, 81, 78, 74, 72, 69, 0,
+  ],
+  // Orbital Wreck: clipped cold-synth fifths drift through the broken ring.
+  [
+    67, 0, 74, 72, 70, 67, 65, 0, 62, 0, 69, 74, 77, 74, 69, 0, 65, 0, 72, 76,
+    79, 76, 72, 0, 70, 72, 74, 70, 67, 65, 62, 0,
+  ],
+  // The Broodmind: a rising semitone motif strains against the hive pulse.
+  [
+    66, 0, 67, 73, 72, 66, 63, 0, 61, 0, 66, 70, 73, 70, 66, 0, 63, 0, 68, 72,
+    75, 72, 68, 0, 67, 68, 70, 66, 63, 61, 60, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -208,6 +243,11 @@ const bass = [
   [41, 44, 46, 39],
   [36, 38, 40, 35],
   [36, 41, 38, 43],
+  [38, 45, 43, 41],
+  [36, 43, 39, 34],
+  [41, 45, 38, 40],
+  [31, 38, 34, 36],
+  [30, 31, 36, 27],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -217,6 +257,9 @@ const cues: Record<Cue, number[]> = {
   power: [65, 69, 72, 81],
   hit: [55, 49, 42],
   clear: [60, 64, 67, 72, 76, 79, 84],
+  "sentinel-drone": [36, 36],
+  "hive-guardian": [61, 49],
+  broodmind: [58, 65, 70],
 };
 
 const storageKey = "super-enrique-world.sound";
@@ -330,10 +373,10 @@ export class GameAudio {
     const tempo = [
       112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114, 122, 94,
       118, 104, 112, 100, 92, 100, 108, 116, 92, 84, 108, 116, 102, 96, 104, 96,
-      104, 116, 122, 108,
+      104, 116, 122, 108, 144, 132, 160, 124, 112,
     ][this.track]!;
-    // Ember arrangements specify literal milliseconds per step; earlier worlds
-    // retain the original tempo conversion unchanged.
+    // Ember and Starfall arrangements specify literal milliseconds per step;
+    // earlier worlds retain the original tempo conversion unchanged.
     const interval = this.track >= 30 ? tempo / 1000 : 30 / tempo;
     if (this.nextNote < now) this.nextNote = now + 0.02;
     while (this.nextNote < now + 0.09) {
@@ -377,14 +420,34 @@ export class GameAudio {
     if (this.muted || !this.effects || this.context?.state !== "running")
       return;
     const now = this.context.currentTime + 0.006;
+    const spacing =
+      cue === "clear"
+        ? 0.085
+        : cue === "broodmind"
+          ? 0.09
+          : cue === "sentinel-drone"
+            ? 0.13
+            : cue === "hive-guardian"
+              ? 0.035
+              : 0.048;
+    const duration =
+      cue === "clear"
+        ? 0.34
+        : cue === "sentinel-drone"
+          ? 0.24
+          : cue === "hive-guardian"
+            ? 0.065
+            : cue === "broodmind"
+              ? 0.17
+              : 0.11;
     cues[cue].forEach((pitch, index) =>
       this.note(
         this.effects!,
         pitch,
-        now + index * (cue === "clear" ? 0.085 : 0.048),
-        cue === "clear" ? 0.34 : 0.11,
+        now + index * spacing,
+        duration,
         0.13,
-        "sine",
+        cue === "hive-guardian" ? "triangle" : "sine",
       ),
     );
   }

@@ -25,6 +25,11 @@ import basaltGalleriesReplay from "./fixtures/basalt-galleries-main.json" with {
 import fumaroleFlatsReplay from "./fixtures/fumarole-flats-main.json" with { type: "json" };
 import slagworksReplay from "./fixtures/slagworks-main.json" with { type: "json" };
 import emberwrightReplay from "./fixtures/the-emberwright-main.json" with { type: "json" };
+import ionRidgeReplay from "./fixtures/ion-ridge-main.json" with { type: "json" };
+import asteroidRunReplay from "./fixtures/asteroid-run-main.json" with { type: "json" };
+import nebulaReefReplay from "./fixtures/nebula-reef-main.json" with { type: "json" };
+import orbitalWreckReplay from "./fixtures/orbital-wreck-main.json" with { type: "json" };
+import broodmindReplay from "./fixtures/the-broodmind-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -78,6 +83,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "fumarole-flats",
       "slagworks",
       "the-emberwright",
+      "ion-ridge",
+      "asteroid-run",
+      "nebula-reef",
+      "orbital-wreck",
+      "the-broodmind",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -101,7 +111,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 35);
+  assert.equal(LEVELS.length, 40);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -196,6 +206,11 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       "fumarole-flats": fumaroleFlatsReplay,
       slagworks: slagworksReplay,
       "the-emberwright": emberwrightReplay,
+      "ion-ridge": ionRidgeReplay,
+      "asteroid-run": asteroidRunReplay,
+      "nebula-reef": nebulaReefReplay,
+      "orbital-wreck": orbitalWreckReplay,
+      "the-broodmind": broodmindReplay,
     };
     const fixture = replayFixtures[level.id];
     if (fixture) {
