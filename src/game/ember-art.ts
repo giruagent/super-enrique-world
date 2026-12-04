@@ -362,9 +362,43 @@ export function drawEmberForge(
     }
   }
 
+  // Gantry, lamps and crucibles give the tall phone viewport structure instead
+  // of a featureless dark band between the anvil and the arena floor.
+  ctx.fillStyle = "#1d1210";
+  ctx.fillRect(0, 148, width, 12);
+  ctx.fillStyle = "#33201b";
+  ctx.fillRect(0, 148, width, 2);
+  ctx.fillStyle = "#2a1a16";
+  for (let x = 30; x < width; x += 96) ctx.fillRect(x, 160, 4, 26);
+  for (let x = 30; x < width; x += 96) {
+    ctx.fillStyle = "#ffb06622";
+    ctx.fillRect(x - 12, 178, 28, 24);
+    ctx.fillStyle = "#ffb06655";
+    ctx.fillRect(x - 5, 184, 14, 12);
+    ctx.fillStyle = "#ffd7a8";
+    ctx.fillRect(x, 188, 4, 4);
+  }
+  for (const side of [0.14, 0.86]) {
+    const cx = width * side - camera * 0.02;
+    ctx.fillStyle = "#20130f";
+    ctx.fillRect(cx - 26, 206, 52, 44);
+    ctx.fillStyle = "#3a1f18";
+    ctx.fillRect(cx - 26, 206, 52, 3);
+    const melt = ctx.createLinearGradient(0, 212, 0, 250);
+    melt.addColorStop(0, "#ff9a3a");
+    melt.addColorStop(1, "#8a2a0c");
+    ctx.fillStyle = melt;
+    ctx.fillRect(cx - 20, 214, 40, 34);
+  }
   drawAnvil(ctx, width * 0.57 - camera * 0.025, 112, 1.9, "#151110");
-  ctx.fillStyle = "#0f0c0b";
-  ctx.fillRect(0, 205, width, Math.max(0, height - 205));
+  // Warm hall floor, not a black slab: a tall phone viewport shows everything
+  // from the anvil down, so the lower band has to stay lit.
+  const hall = ctx.createLinearGradient(0, 200, 0, height);
+  hall.addColorStop(0, "#40201a");
+  hall.addColorStop(0.55, "#2c1613");
+  hall.addColorStop(1, "#1f1110");
+  ctx.fillStyle = hall;
+  ctx.fillRect(0, 200, width, Math.max(0, height - 200));
 
   const floor = Math.min(248, height - 12);
   ctx.strokeStyle = "#e7a77a24";
@@ -389,8 +423,8 @@ export function drawEmberForge(
   ctx.fillStyle = sides;
   ctx.fillRect(0, 0, width, height);
   const bottom = ctx.createLinearGradient(0, 0, 0, height);
-  bottom.addColorStop(0.45, "#05040300");
-  bottom.addColorStop(1, "#050403a8");
+  bottom.addColorStop(0.72, "#05040300");
+  bottom.addColorStop(1, "#05040366");
   ctx.fillStyle = bottom;
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
