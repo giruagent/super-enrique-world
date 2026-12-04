@@ -15,6 +15,12 @@ import {
   drawSlagGolem,
 } from "./ember-enemy-art.ts";
 import {
+  drawBroodmind,
+  drawHiveGuardian,
+  drawSentinelDrone,
+  drawStarEnemy,
+} from "./star-enemy-art.ts";
+import {
   colossusMotion,
   bossGuarded,
   bossHealth,
@@ -26,6 +32,8 @@ import {
   isEmberEnemy,
   isJungleEnemy,
   isSnowEnemy,
+  isStarEnemy,
+  starStompGuarded,
   type Enemy,
   type BossSupply,
   type PowerUp,
@@ -170,6 +178,22 @@ export function drawEnemy(
   }
   if (isEmberEnemy(enemy)) {
     drawEmberEnemy(ctx, enemy, time, reducedMotion);
+    return;
+  }
+  if (enemy.kind === "sentinel-drone") {
+    drawSentinelDrone(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (enemy.kind === "hive-guardian") {
+    drawHiveGuardian(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (enemy.kind === "broodmind") {
+    drawBroodmind(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (isStarEnemy(enemy)) {
+    drawStarEnemy(ctx, enemy, time, starStompGuarded(enemy, time));
     return;
   }
   if (enemy.kind === "strangler") {

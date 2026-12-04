@@ -4,17 +4,14 @@ import type { Level } from "../model.ts";
 export const THE_BROODMIND: Level = {
   id: "the-broodmind",
   title: "The Broodmind",
-  intro: "The relay ends inside a hive. Cross the court, take the lantern before the arena, and land six crown stomps on the Broodmind while the floor turns against you.",
+  intro:
+    "The relay ends inside a hive. Cross the court, take the lantern before the arena, and land six crown stomps on the Broodmind while the floor turns against you.",
   palette: {
     skyTop: "#06030c",
     skyMiddle: "#2c1140",
     skyBottom: "#a35bd6",
     sun: "#ffd9ff",
-    ridges: [
-      "#341a4d",
-      "#241138",
-      "#160a24",
-    ],
+    ridges: ["#341a4d", "#241138", "#160a24"],
     platform: "#2a1836",
     platformTop: "#ffd9ff",
     platformMark: "#e7a6ff",
@@ -187,9 +184,7 @@ export const THE_BROODMIND: Level = {
   ],
   exit: { x: 8604, y: 174, w: 44, h: 74 },
   gravities: [],
-  lasers: [
-    { x: 4220, y: 158, w: 12, h: 90, period: 2.6 },
-  ],
+  lasers: [{ x: 4220, y: 158, w: 12, h: 90, period: 2.6 }],
   debris: [
     { x: 4388, y: 84, w: 70, h: 164, period: 3 },
     { x: 4550, y: 84, w: 70, h: 164, period: 3.3 },

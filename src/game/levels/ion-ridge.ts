@@ -4,17 +4,14 @@ import type { Level } from "../model.ts";
 export const ION_RIDGE: Level = {
   id: "ion-ridge",
   title: "Ion Ridge",
-  intro: "Past the last ridge the air thins out. Hop the void mites, wait out the first laser gate and ride the low-gravity canyon across the dark.",
+  intro:
+    "Past the last ridge the air thins out. Hop the void mites, wait out the first laser gate and ride the low-gravity canyon across the dark.",
   palette: {
     skyTop: "#05030d",
     skyMiddle: "#1b1440",
     skyBottom: "#6f5ec2",
     sun: "#cfe9ff",
-    ridges: [
-      "#241c4d",
-      "#1a1438",
-      "#120e26",
-    ],
+    ridges: ["#241c4d", "#1a1438", "#120e26"],
     platform: "#211a3a",
     platformTop: "#cfe9ff",
     platformMark: "#7ad7ff",

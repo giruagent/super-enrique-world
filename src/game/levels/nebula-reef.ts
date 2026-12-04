@@ -4,17 +4,14 @@ import type { Level } from "../model.ts";
 export const NEBULA_REEF: Level = {
   id: "nebula-reef",
   title: "Nebula Reef",
-  intro: "The reef breathes light. Time the jelly blooms, cross three low-gravity canyons and keep clear of the hive guardian's slam.",
+  intro:
+    "The reef breathes light. Time the jelly blooms, cross three low-gravity canyons and keep clear of the hive guardian's slam.",
   palette: {
     skyTop: "#05030f",
     skyMiddle: "#1d2a4a",
     skyBottom: "#4fa8b8",
     sun: "#e6fff9",
-    ridges: [
-      "#233a55",
-      "#182a42",
-      "#0f1c2e",
-    ],
+    ridges: ["#233a55", "#182a42", "#0f1c2e"],
     platform: "#20303a",
     platformTop: "#e6fff9",
     platformMark: "#7ef0c9",

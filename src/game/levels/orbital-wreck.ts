@@ -4,17 +4,14 @@ import type { Level } from "../model.ts";
 export const ORBITAL_WRECK: Level = {
   id: "orbital-wreck",
   title: "Orbital Wreck",
-  intro: "The ring broke apart centuries ago. Cross the low-gravity hull rooms, slip the drone beams and thread the debris shaft.",
+  intro:
+    "The ring broke apart centuries ago. Cross the low-gravity hull rooms, slip the drone beams and thread the debris shaft.",
   palette: {
     skyTop: "#04040c",
     skyMiddle: "#2a2338",
     skyBottom: "#8e8fa8",
     sun: "#f2f5ff",
-    ridges: [
-      "#2f2a45",
-      "#232036",
-      "#151322",
-    ],
+    ridges: ["#2f2a45", "#232036", "#151322"],
     platform: "#2b2a35",
     platformTop: "#eef2ff",
     platformMark: "#a8b8ff",
@@ -193,9 +190,7 @@ export const ORBITAL_WRECK: Level = {
     { kind: "void-mite", x: 7227, y: 248, range: 52 },
     { kind: "sentinel-drone", x: 9367, y: 248, range: 8 },
   ],
-  powerUps: [
-    { kind: "guard", x: 2548, y: 222 },
-  ],
+  powerUps: [{ kind: "guard", x: 2548, y: 222 }],
   exit: { x: 9474, y: 174, w: 44, h: 74 },
   gravities: [
     { x: 684, y: 120, w: 272, h: 150, scale: 0.46 },

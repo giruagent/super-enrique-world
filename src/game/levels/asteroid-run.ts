@@ -4,17 +4,14 @@ import type { Level } from "../model.ts";
 export const ASTEROID_RUN: Level = {
   id: "asteroid-run",
   title: "Asteroid Run",
-  intro: "Rocks fall in lanes. Read the shadow, run the gap, and keep the laser gates in sight while the belt drifts under your feet.",
+  intro:
+    "Rocks fall in lanes. Read the shadow, run the gap, and keep the laser gates in sight while the belt drifts under your feet.",
   palette: {
     skyTop: "#04030b",
     skyMiddle: "#221640",
     skyBottom: "#8b6bb5",
     sun: "#e7d9ff",
-    ridges: [
-      "#2a1e4e",
-      "#1c1438",
-      "#120d26",
-    ],
+    ridges: ["#2a1e4e", "#1c1438", "#120d26"],
     platform: "#241c38",
     platformTop: "#e7d9ff",
     platformMark: "#c9a6ff",
