@@ -2,13 +2,45 @@ import { WORLDS } from "../src/game/worlds.ts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { LEVELS } from "../src/game/levels/index.ts";
 import { ENEMY_KINDS, POWER_KINDS, bossName } from "../src/game/encounters.ts";
-import { PLAYER, validateLevel, type Level } from "../src/game/model.ts";
+import {
+  DEBRIS_SIZE,
+  PLAYER,
+  debrisY,
+  laserOn,
+  validateLevel,
+  type Level,
+  type MotionState,
+} from "../src/game/model.ts";
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 
 const [command, input, output] = process.argv.slice(2);
 
 function load(file: string): Level {
   return JSON.parse(readFileSync(file, "utf8")) as Level;
+}
+
+function replayUsage(player: MotionState, level: Level, time: number) {
+  const overlaps = (zone: { x: number; y: number; w: number; h: number }) =>
+    player.x + PLAYER.width > zone.x &&
+    player.x < zone.x + zone.w &&
+    player.y + PLAYER.height > zone.y &&
+    player.y < zone.y + zone.h;
+  return {
+    lowGravityFrames: Number(
+      !player.grounded && (level.gravities ?? []).some(overlaps),
+    ),
+    laserOffFrames: Number(
+      (level.lasers ?? []).some(
+        (laser) => !laserOn(laser, time) && overlaps(laser),
+      ),
+    ),
+    debrisOverheadFrames: Number(
+      (level.debris ?? []).some(
+        (zone) =>
+          overlaps(zone) && debrisY(zone, time) + DEBRIS_SIZE <= player.y,
+      ),
+    ),
+  };
 }
 
 try {
@@ -103,6 +135,31 @@ try {
                 minStrength: 300,
                 maxStrength: 380,
               },
+              gravity: {
+                required: ["x", "y", "w", "h", "scale"],
+                effect: "scaled airborne gravity inside the zone",
+                minWidth: 80,
+                minHeight: 60,
+                minScale: 0.35,
+                maxScale: 0.7,
+              },
+              laser: {
+                required: ["x", "y", "w", "h", "period"],
+                effect: "lethal vertical gate during the first half",
+                minWidth: 6,
+                maxWidth: 24,
+                minHeight: 80,
+                minPeriod: 2,
+                maxPeriod: 6,
+              },
+              debris: {
+                required: ["x", "y", "w", "h", "period"],
+                effect: "one falling rock per column with a hidden reset",
+                minWidth: 60,
+                minHeight: 100,
+                minPeriod: 2,
+                maxPeriod: 5,
+              },
             },
             world: { floor: 270, retryBelow: 300, tickHz: 60 },
             enemies: ENEMY_KINDS,
@@ -126,6 +183,9 @@ try {
                 lavas,
                 belts,
                 geysers,
+                gravities,
+                lasers,
+                debris,
                 enemies,
                 powerUps,
               }) => ({
@@ -149,6 +209,12 @@ try {
                   lava: (lavas?.length ?? 0) > 0,
                   belt: (belts?.length ?? 0) > 0,
                   geyser: (geysers?.length ?? 0) > 0,
+                  gravity: (gravities?.length ?? 0) > 0,
+                  laser: (lasers?.length ?? 0) > 0,
+                  debris: (debris?.length ?? 0) > 0,
+                  gravityZones: gravities?.length ?? 0,
+                  laserGates: lasers?.length ?? 0,
+                  debrisFields: debris?.length ?? 0,
                   enemies: [...new Set(enemies.map(({ kind }) => kind))],
                   powerUps: [...new Set(powerUps.map(({ kind }) => kind))],
                 },
@@ -225,6 +291,9 @@ try {
             lavaFields: level.lavas?.length ?? 0,
             beltRuns: level.belts?.length ?? 0,
             geyserVents: level.geysers?.length ?? 0,
+            gravityZones: level.gravities?.length ?? 0,
+            laserGates: level.lasers?.length ?? 0,
+            debrisFields: level.debris?.length ?? 0,
             enemyKinds: [...new Set(level.enemies.map(({ kind }) => kind))],
             powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
             checkpoints: level.checkpoints.length,
@@ -262,6 +331,9 @@ try {
           JSON.stringify(
             {
               id: level.id,
+              gravityZones: level.gravities?.length ?? 0,
+              laserGates: level.lasers?.length ?? 0,
+              debrisFields: level.debris?.length ?? 0,
               terrain: level.platforms.map(({ x, y, w, solid }) => ({
                 from: x,
                 to: x + w,
@@ -366,6 +438,23 @@ try {
                   strength,
                 }),
               ),
+              gravities: (level.gravities ?? []).map(
+                ({ x, y, w, h, scale }) => ({ x, y, w, h, scale }),
+              ),
+              lasers: (level.lasers ?? []).map(({ x, y, w, h, period }) => ({
+                x,
+                y,
+                w,
+                h,
+                period,
+              })),
+              debris: (level.debris ?? []).map(({ x, y, w, h, period }) => ({
+                x,
+                y,
+                w,
+                h,
+                period,
+              })),
               surges: (level.surges ?? []).map(
                 ({ x, y, w, h, strength, period }) => ({
                   x,
@@ -394,6 +483,11 @@ try {
       let attempt = makeAttempt(level);
       let frames = 0;
       let cleared = false;
+      const usage = {
+        lowGravityFrames: 0,
+        laserOffFrames: 0,
+        debrisOverheadFrames: 0,
+      };
       for (const {
         frames: count,
         left = false,
@@ -411,6 +505,10 @@ try {
           frames++;
           const result = stepRun(attempt, level, { left, right, jump }, 1 / 60);
           attempt = result.attempt;
+          const frameUsage = replayUsage(attempt.player, level, attempt.time);
+          usage.lowGravityFrames += frameUsage.lowGravityFrames;
+          usage.laserOffFrames += frameUsage.laserOffFrames;
+          usage.debrisOverheadFrames += frameUsage.debrisOverheadFrames;
           cleared = result.events.some((event) => event.kind === "clear");
           if (cleared) break;
         }
@@ -422,6 +520,7 @@ try {
             cleared,
             frames,
             retries: attempt.run.deaths,
+            ...usage,
             stamps: [...attempt.run.collected],
             defeated: [...attempt.defeated].map(
               (enemy) => bossName(enemy) ?? enemy.kind,

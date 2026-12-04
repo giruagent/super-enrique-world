@@ -230,6 +230,18 @@ export function stepTerrainPlayer(
     );
     if (!solidBlocks(level, clamped, next.y)) next.x = clamped;
   }
+  // Low gravity: the jump impulse is untouched, only the pull is scaled, so a
+  // low-gravity jump rises higher and falls slower.
+  const gravity = (level.gravities ?? []).find(
+    (zone) =>
+      next.x + PLAYER.width > zone.x &&
+      next.x < zone.x + zone.w &&
+      next.y + PLAYER.height > zone.y &&
+      next.y < zone.y + zone.h,
+  );
+  if (gravity && !next.grounded) {
+    next.vy -= (1 - gravity.scale) * PLAYER.gravity * dt;
+  }
   const belt = (level.belts ?? []).find(
     (zone) =>
       riding.grounded &&
