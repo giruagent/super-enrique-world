@@ -1,4 +1,4 @@
-/* global URL, fetch, console, navigator, document */
+/* global URL, fetch, console, navigator, document, getComputedStyle, innerHeight, innerWidth, matchMedia */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -18,6 +18,110 @@ const types = {
   ".png": "image/png",
   ".webp": "image/webp",
 };
+
+async function verifyGalleryPreviews(page) {
+  await page.locator("#gallery-button").click();
+  const result = await page.evaluate(() => {
+    const ids = [];
+    const issues = [];
+    for (let pageNumber = 0; pageNumber < 20; pageNumber++) {
+      for (const card of document.querySelectorAll(".gallery-card")) {
+        ids.push(card.dataset.entryId);
+        const canvas = card.querySelector("canvas");
+        const context = canvas.getContext("2d");
+        if (canvas.width !== 384 || canvas.height !== 288 || !context) {
+          issues.push({
+            id: card.dataset.entryId,
+            reason: "preview canvas size",
+          });
+          continue;
+        }
+        const pixels = context.getImageData(
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        ).data;
+        let minX = canvas.width;
+        let minY = canvas.height;
+        let maxX = -1;
+        let maxY = -1;
+        for (let y = 0; y < canvas.height; y++) {
+          for (let x = 0; x < canvas.width; x++) {
+            if (pixels[(y * canvas.width + x) * 4 + 3] > 8) {
+              minX = Math.min(minX, x);
+              minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x);
+              maxY = Math.max(maxY, y);
+            }
+          }
+        }
+        const margin = 24;
+        if (
+          maxX < 0 ||
+          minX < margin ||
+          minY < margin ||
+          maxX >= canvas.width - margin ||
+          maxY >= canvas.height - margin
+        ) {
+          issues.push({
+            id: card.dataset.entryId,
+            bounds: [minX, minY, maxX, maxY],
+          });
+        }
+      }
+      const next = document.getElementById("gallery-next");
+      if (next.disabled) break;
+      next.click();
+    }
+    return {
+      ids,
+      issues,
+      page: document.getElementById("gallery-page-status").textContent,
+    };
+  });
+  assert.equal(result.ids.length, 65);
+  assert.equal(new Set(result.ids).size, 65);
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.page, "Page 11 of 11");
+  await page.locator("#gallery-close").click();
+}
+
+async function verifyShortLandscapeGallery(page) {
+  const initialViewport = await page.evaluate(() => ({
+    width: innerWidth,
+    height: innerHeight,
+  }));
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator("#gallery-button").click();
+  const layout = await page.evaluate(() => {
+    const grid = document.getElementById("gallery-grid");
+    const targets = Array.from(
+      document.querySelectorAll(
+        ".gallery-filters button, .gallery-paging button, #gallery-close",
+      ),
+      (button) => button.getBoundingClientRect().height,
+    );
+    return {
+      columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/)
+        .length,
+      rows: getComputedStyle(grid).gridTemplateRows.trim().split(/\s+/).length,
+      cards: grid.querySelectorAll(".gallery-card").length,
+      overflow:
+        document.getElementById("screen-gallery").scrollHeight -
+        document.getElementById("screen-gallery").clientHeight,
+      touch: matchMedia("(any-pointer: coarse)").matches,
+      targets,
+    };
+  });
+  assert.equal(layout.columns, 6);
+  assert.equal(layout.rows, 1);
+  assert.equal(layout.cards, 6);
+  assert.equal(layout.overflow, 0);
+  if (layout.touch) assert.ok(layout.targets.every((height) => height >= 44));
+  await page.locator("#gallery-close").click();
+  await page.setViewportSize(initialViewport);
+}
 
 for (const [engine, options] of [
   [chromium, { viewport: { width: 1440, height: 900 } }],
@@ -67,6 +171,8 @@ for (const [engine, options] of [
     const failures = [];
     page.on("requestfailed", (request) => failures.push(request.url()));
     await page.goto(url);
+    await verifyGalleryPreviews(page);
+    await verifyShortLandscapeGallery(page);
     await page.waitForFunction(async () =>
       Boolean((await navigator.serviceWorker.ready).active),
     );

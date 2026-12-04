@@ -138,6 +138,15 @@ import {
   galleryEntriesForProgress,
   type GalleryEntryState,
 } from "./gallery.ts";
+import {
+  fitGalleryPreview,
+  GALLERY_PREVIEW_ART_BLEED,
+  GALLERY_PREVIEW_HEIGHT,
+  GALLERY_PREVIEW_LOGICAL_HEIGHT,
+  GALLERY_PREVIEW_LOGICAL_WIDTH,
+  GALLERY_PREVIEW_SCALE,
+  GALLERY_PREVIEW_WIDTH,
+} from "./gallery-preview.ts";
 import { cameraHeight, getViewport } from "./viewport.ts";
 import {
   checkpointAnnouncement,
@@ -406,7 +415,8 @@ export function startGame() {
     const context = preview.getContext("2d");
     if (!context) return;
     context.clearRect(0, 0, preview.width, preview.height);
-    context.imageSmoothingEnabled = false;
+    context.imageSmoothingEnabled = true;
+    context.scale(GALLERY_PREVIEW_SCALE, GALLERY_PREVIEW_SCALE);
 
     if (entry.category === "enemy") {
       const enemy: Enemy = {
@@ -415,33 +425,51 @@ export function startGame() {
         y: 0,
         range: 0,
       };
-      const bounds = enemyBounds(enemy, 0);
-      const scale = Math.min(96 / bounds.w, 54 / bounds.h);
+      const previewTime = 1.1;
+      const bounds = enemyBounds(enemy, previewTime);
+      const { scale, offsetX, offsetY } = fitGalleryPreview(
+        bounds,
+        GALLERY_PREVIEW_ART_BLEED,
+      );
       context.save();
-      context.translate(preview.width / 2, preview.height / 2);
+      context.translate(offsetX, offsetY);
       context.scale(scale, scale);
-      context.translate(-bounds.x - bounds.w / 2, -bounds.y - bounds.h / 2);
-      drawEnemy(context, enemy, 1.1, 0, true);
+      drawEnemy(context, enemy, previewTime, 0, true);
       context.restore();
       return;
     }
 
     if (entry.category === "power-up") {
+      const { scale, offsetX, offsetY } = fitGalleryPreview({
+        x: -10,
+        y: -10,
+        w: 20,
+        h: 20,
+      });
+      context.save();
+      context.translate(offsetX, offsetY);
+      context.scale(scale, scale);
       drawPowerUp(
         context,
         {
           kind: entry.kind as PowerUp["kind"],
-          x: preview.width / 2,
-          y: preview.height / 2,
+          x: 0,
+          y: 0,
         },
         0,
       );
+      context.restore();
       return;
     }
 
     const idle = spriteAnimations.get("idle")?.frames[0];
     if (atlas && idle) {
-      const scale = Math.min(48 / idle.w, 58 / idle.h);
+      const { scale, offsetX, offsetY } = fitGalleryPreview({
+        x: 0,
+        y: 0,
+        w: idle.w,
+        h: idle.h,
+      });
       const width = idle.w * scale;
       const height = idle.h * scale;
       context.drawImage(
@@ -450,8 +478,8 @@ export function startGame() {
         idle.y,
         idle.w,
         idle.h,
-        (preview.width - width) / 2,
-        (preview.height - height) / 2,
+        offsetX,
+        offsetY,
         width,
         height,
       );
@@ -460,7 +488,11 @@ export function startGame() {
       context.font = "900 40px sans-serif";
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.fillText("E", preview.width / 2, preview.height / 2);
+      context.fillText(
+        "E",
+        GALLERY_PREVIEW_LOGICAL_WIDTH / 2,
+        GALLERY_PREVIEW_LOGICAL_HEIGHT / 2,
+      );
     }
   };
   const renderGallery = () => {
@@ -491,8 +523,8 @@ export function startGame() {
       previewFrame.className = "gallery-preview";
       const preview = document.createElement("canvas");
       preview.className = "gallery-art";
-      preview.width = 128;
-      preview.height = 72;
+      preview.width = GALLERY_PREVIEW_WIDTH;
+      preview.height = GALLERY_PREVIEW_HEIGHT;
       preview.setAttribute("aria-hidden", "true");
       renderGalleryPreview(preview, entry);
       previewFrame.append(preview);

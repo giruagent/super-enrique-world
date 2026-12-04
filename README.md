@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.26.2** sharpens the Field guide previews with a smoothed 3× canvas backing and consistent padded framing for Enrique, enemies, and power-ups. The Back to campaign control now sits in the guide header to make more room for the six-entry pages; all 65 entries and their campaign unlock behavior remain unchanged.
+
 **Version 0.26.0** adds the Field guide: a paginated catalog of Enrique, every enemy, and every power-up, with silhouettes and route-based unlocks that follow campaign progress. Development mode opens all 65 entries and every implemented route for testing without changing the saved clears; production keeps normal progression.
 
 **Version 0.25.1** fixes the Jade Canopy frog-leaper's landing glitch: after its leap, it now walks smoothly back to its takeoff point instead of snapping across the patrol range. A regression test covers the landing and cycle boundaries, and the jungle routes still clear through their deterministic replays.
