@@ -1,5 +1,6 @@
 import {
   PLAYER,
+  geyserErupting,
   gustBlowing,
   stepPlayer,
   type InputState,
@@ -228,6 +229,35 @@ export function stepTerrainPlayer(
       Math.min(level.width - PLAYER.width, candidate),
     );
     if (!solidBlocks(level, clamped, next.y)) next.x = clamped;
+  }
+  const belt = (level.belts ?? []).find(
+    (zone) =>
+      riding.grounded &&
+      riding.x + PLAYER.width > zone.x &&
+      riding.x < zone.x + zone.w &&
+      riding.y + PLAYER.height > zone.y &&
+      riding.y < zone.y + zone.h,
+  );
+  if (belt) {
+    const candidate = Math.max(
+      0,
+      Math.min(
+        level.width - PLAYER.width,
+        next.x + belt.direction * belt.speed * dt,
+      ),
+    );
+    if (!solidBlocks(level, candidate, next.y)) next.x = candidate;
+  }
+  const geyser = (level.geysers ?? []).find(
+    (zone) =>
+      riding.x + PLAYER.width > zone.x &&
+      riding.x < zone.x + zone.w &&
+      riding.y + PLAYER.height > zone.y &&
+      riding.y < zone.y + zone.h,
+  );
+  if (geyser && riding.grounded && geyserErupting(geyser, time)) {
+    next.vy = -geyser.strength;
+    next.grounded = false;
   }
   return next;
 }

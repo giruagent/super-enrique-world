@@ -35,6 +35,13 @@ export const SNOW_ENEMY_KINDS = [
   "rime-ram",
   "blizzard-wisp",
 ] as const;
+export const EMBER_ENEMY_KINDS = [
+  "ember-slug",
+  "cinder-bat",
+  "magma-crab",
+  "ash-wisp",
+  "obsidian-hound",
+] as const;
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
@@ -48,9 +55,13 @@ export const ENEMY_KINDS = [
   ...BEACH_ENEMY_KINDS,
   ...JUNGLE_ENEMY_KINDS,
   ...SNOW_ENEMY_KINDS,
+  ...EMBER_ENEMY_KINDS,
   "frost-sentinel",
   "glacier-golem",
   "rimewarden",
+  "forge-sentinel",
+  "slag-golem",
+  "emberwright",
   "furnace",
   "sentinel",
   "colossus",
@@ -92,6 +103,9 @@ export const BOSS_NAMES = {
   "frost-sentinel": "Frost Sentinel",
   "glacier-golem": "Glacier Golem",
   rimewarden: "The Rimewarden",
+  "forge-sentinel": "Forge Sentinel",
+  "slag-golem": "Slag Golem",
+  emberwright: "The Emberwright",
 } as const;
 
 export function bossName(enemy: Enemy) {
@@ -104,7 +118,10 @@ export function bossName(enemy: Enemy) {
     enemy.kind === "strangler" ||
     enemy.kind === "frost-sentinel" ||
     enemy.kind === "glacier-golem" ||
-    enemy.kind === "rimewarden"
+    enemy.kind === "rimewarden" ||
+    enemy.kind === "forge-sentinel" ||
+    enemy.kind === "slag-golem" ||
+    enemy.kind === "emberwright"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
@@ -115,7 +132,8 @@ export function bossHealth(enemy: Enemy) {
     enemy.kind === "moldmaster" ||
     enemy.kind === "saltwarden" ||
     enemy.kind === "strangler" ||
-    enemy.kind === "rimewarden"
+    enemy.kind === "rimewarden" ||
+    enemy.kind === "emberwright"
     ? 6
     : 3;
 }
@@ -132,6 +150,9 @@ export const STRANGLER_CYCLE = 6;
 export const FROST_SENTINEL_CYCLE = 4.4;
 export const GLACIER_GOLEM_CYCLE = 5.0;
 export const RIMEWARDEN_CYCLE = 6.6;
+export const FORGE_SENTINEL_CYCLE = 4.6;
+export const SLAG_GOLEM_CYCLE = 5.2;
+export const EMBERWRIGHT_CYCLE = 6.8;
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -146,6 +167,41 @@ export function moldmasterStage(hits = 0) {
 }
 
 export function bossPhase(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind === "forge-sentinel") {
+    const phase = time % FORGE_SENTINEL_CYCLE;
+    const chargeEnd = hits >= 2 ? 2.25 : 2.4;
+    const openEnd = chargeEnd + (hits >= 2 ? 1.35 : 1.4);
+    return phase < 0.8
+      ? "warning"
+      : phase < chargeEnd
+        ? "charge"
+        : phase < openEnd
+          ? "open"
+          : "recover";
+  }
+  if (enemy.kind === "slag-golem") {
+    const phase = time % SLAG_GOLEM_CYCLE;
+    const chargeEnd = hits >= 2 ? 2.75 : 2.9;
+    const openEnd = chargeEnd + (hits >= 2 ? 1.35 : 1.4);
+    return phase < 0.9
+      ? "warning"
+      : phase < chargeEnd
+        ? "charge"
+        : phase < openEnd
+          ? "open"
+          : "recover";
+  }
+  if (enemy.kind === "emberwright") {
+    const phase = time % EMBERWRIGHT_CYCLE;
+    const openSeconds = hits < 2 ? 2.2 : hits < 4 ? 2.0 : 1.8;
+    return phase < 1.0
+      ? "warning"
+      : phase < 2.8
+        ? "charge"
+        : phase < 2.8 + openSeconds
+          ? "open"
+          : "recover";
+  }
   if (enemy.kind === "frost-sentinel") {
     const phase = time % FROST_SENTINEL_CYCLE;
     const chargeEnd = hits >= 2 ? 2.05 : 2.2;
@@ -521,6 +577,70 @@ export function rimewardenWaves(enemy: Enemy, time: number, hits = 0) {
   return snowFloorWaves(enemy, rimewardenMotion(enemy, time), windows);
 }
 
+export function emberGuardianMotion(enemy: Enemy, time: number, hits = 0) {
+  return enemy.kind === "slag-golem"
+    ? guardianLunge(enemy, time, SLAG_GOLEM_CYCLE, 0.9, hits >= 2 ? 2.75 : 2.9)
+    : guardianLunge(
+        enemy,
+        time,
+        FORGE_SENTINEL_CYCLE,
+        0.8,
+        hits >= 2 ? 2.25 : 2.4,
+      );
+}
+
+export function emberwrightMotion(enemy: Enemy, time: number) {
+  return guardianLunge(enemy, time, EMBERWRIGHT_CYCLE, 1.0, 2.8);
+}
+
+function emberFloorWaves(
+  enemy: Enemy,
+  motion: { x: number; direction: number; cycle: number; phase: number },
+  windows: { from: number; reverse: boolean }[],
+) {
+  const waves = [];
+  for (const window of windows) {
+    if (motion.phase < window.from || motion.phase >= window.from + 0.7)
+      continue;
+    const travel = ((motion.phase - window.from) / 0.7) * 300;
+    const heading = window.reverse ? -motion.direction : motion.direction;
+    waves.push({
+      x: motion.x + heading * (44 + travel) - 36,
+      y: enemy.y - 12,
+      w: 72,
+      h: 10,
+      direction: heading,
+      cycle: motion.cycle,
+    });
+  }
+  return waves;
+}
+
+export function emberGuardianWaves(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind !== "forge-sentinel" && enemy.kind !== "slag-golem") return [];
+  const motion = emberGuardianMotion(enemy, time, hits);
+  const windows =
+    enemy.kind === "forge-sentinel"
+      ? [
+          { from: 1.0, reverse: true },
+          ...(hits >= 2 ? [{ from: 1.6, reverse: false }] : []),
+        ]
+      : [
+          { from: 1.2, reverse: true },
+          ...(hits >= 2 ? [{ from: 1.9, reverse: false }] : []),
+        ];
+  return emberFloorWaves(enemy, motion, windows);
+}
+
+export function emberwrightWaves(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind !== "emberwright") return [];
+  const windows = [
+    { from: 1.5, reverse: true },
+    ...(hits >= 4 ? [{ from: 2.4, reverse: false }] : []),
+  ];
+  return emberFloorWaves(enemy, emberwrightMotion(enemy, time), windows);
+}
+
 export function saltwardenStageName(hits = 0) {
   return hits < 2 ? 0 : hits < 4 ? 1 : 2;
 }
@@ -765,6 +885,100 @@ export function snowStompGuarded(enemy: Enemy, time: number) {
   return false;
 }
 
+export function emberEnemyPhase(enemy: Enemy, time: number) {
+  if (enemy.kind === "ember-slug") {
+    const phase = cycleTime(time, 3.4);
+    return phase < 2.4 ? "glide" : "pulse";
+  }
+  if (enemy.kind === "cinder-bat") {
+    const phase = cycleTime(time, 3.6);
+    return phase < 1.0
+      ? "hang"
+      : phase < 1.4
+        ? "crack"
+        : phase < 2.6
+          ? "swoop"
+          : "climb";
+  }
+  if (enemy.kind === "magma-crab") {
+    const phase = cycleTime(time, 3.8);
+    return phase < 2.0 ? "closed" : phase < 2.8 ? "vent" : "open";
+  }
+  if (enemy.kind === "ash-wisp") {
+    const phase = cycleTime(time, 2.8);
+    return phase < 1.6 ? "calm" : "flare";
+  }
+  if (enemy.kind === "obsidian-hound") {
+    const phase = cycleTime(time, 4.6);
+    return phase < 0.8
+      ? "crouch"
+      : phase < 2.6
+        ? "leap"
+        : phase < 3.8
+          ? "land"
+          : "recover";
+  }
+  return "patrol";
+}
+
+export function emberEnemyMotion(enemy: Enemy, time: number) {
+  if (enemy.kind === "ember-slug") {
+    const phase = cycleTime(time, 3.4);
+    const glide = Math.max(0, Math.min(1, phase / 2.4));
+    return {
+      offset: -enemy.range + 2 * enemy.range * glide,
+      lift: 0,
+      width: 26,
+    };
+  }
+  if (enemy.kind === "cinder-bat") {
+    const phase = cycleTime(time, 3.6);
+    const swoop = smoothstep((phase - 1.4) / 1.2);
+    const climb = smoothstep((phase - 2.6) / 1.0);
+    const lift =
+      phase < 1.4 ? 24 : phase < 2.6 ? 24 - 18 * swoop : 6 + 18 * climb;
+    const offset =
+      phase >= 1.4 && phase < 2.6
+        ? Math.sin(((phase - 1.4) / 1.2) * Math.PI * 2) * (enemy.range / 2)
+        : 0;
+    return { offset, lift, width: 22 };
+  }
+  if (enemy.kind === "magma-crab") {
+    const phase = cycleTime(time, 3.8);
+    return { offset: 0, lift: phase >= 2.0 && phase < 2.8 ? 2 : 0, width: 28 };
+  }
+  if (enemy.kind === "ash-wisp") {
+    return {
+      offset: Math.sin(time * 0.9) * enemy.range,
+      lift: 16 + Math.sin(time * 1.3) * 3,
+      width: 20,
+    };
+  }
+  if (enemy.kind === "obsidian-hound") {
+    const phase = cycleTime(time, 4.6);
+    const leap = Math.max(0, Math.min(1, (phase - 0.8) / 1.8));
+    const arc = phase >= 0.8 && phase < 2.6 ? Math.sin(leap * Math.PI) : 0;
+    return {
+      offset: -enemy.range + 2 * enemy.range * leap,
+      lift: 26 * arc,
+      width: 30,
+    };
+  }
+  return { offset: 0, lift: 0, width: 20 };
+}
+
+export function isEmberEnemy(enemy: Enemy) {
+  return (EMBER_ENEMY_KINDS as readonly string[]).includes(enemy.kind);
+}
+
+export function emberStompGuarded(enemy: Enemy, time: number) {
+  const phase = emberEnemyPhase(enemy, time);
+  if (enemy.kind === "cinder-bat") return phase !== "hang" && phase !== "climb";
+  if (enemy.kind === "magma-crab") return phase !== "open";
+  if (enemy.kind === "ash-wisp") return phase === "flare";
+  return false;
+}
+
 /** Beach patrol phases: shape and posture carry the state, colour only supports it. */
 export function beachEnemyPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "sand-crab") {
@@ -920,7 +1134,9 @@ export function isFlyingEnemy(enemy: Enemy) {
     enemy.kind === "jelly-drifter" ||
     enemy.kind === "spore-moth" ||
     enemy.kind === "icicle-bat" ||
-    enemy.kind === "blizzard-wisp"
+    enemy.kind === "blizzard-wisp" ||
+    enemy.kind === "cinder-bat" ||
+    enemy.kind === "ash-wisp"
   );
 }
 
@@ -1161,6 +1377,9 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const snowMotion = isSnowEnemy(enemy)
     ? snowEnemyMotion(enemy, time)
     : undefined;
+  const emberMotion = isEmberEnemy(enemy)
+    ? emberEnemyMotion(enemy, time)
+    : undefined;
   const moldMotion =
     enemy.kind === "moldmaster"
       ? moldmasterMotion(enemy, time, hits)
@@ -1168,23 +1387,30 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const w =
     enemy.kind === "colossus"
       ? 76
-      : enemy.kind === "tidekeeper" ||
-          enemy.kind === "moldmaster" ||
-          enemy.kind === "saltwarden" ||
-          enemy.kind === "strangler" ||
-          enemy.kind === "rimewarden"
-        ? 88
-        : enemy.kind === "frost-sentinel"
-          ? 40
-          : enemy.kind === "glacier-golem"
-            ? 46
-            : boss
-              ? 36
-              : (candyMotion?.width ??
-                beachMotion?.width ??
-                jungleMotion?.width ??
-                snowMotion?.width ??
-                20);
+      : enemy.kind === "emberwright"
+        ? 92
+        : enemy.kind === "tidekeeper" ||
+            enemy.kind === "moldmaster" ||
+            enemy.kind === "saltwarden" ||
+            enemy.kind === "strangler" ||
+            enemy.kind === "rimewarden"
+          ? 88
+          : enemy.kind === "frost-sentinel"
+            ? 40
+            : enemy.kind === "glacier-golem"
+              ? 46
+              : enemy.kind === "forge-sentinel"
+                ? 44
+                : enemy.kind === "slag-golem"
+                  ? 48
+                  : boss
+                    ? 36
+                    : (candyMotion?.width ??
+                      beachMotion?.width ??
+                      jungleMotion?.width ??
+                      snowMotion?.width ??
+                      emberMotion?.width ??
+                      20);
   const h =
     enemy.kind === "colossus"
       ? 46
@@ -1198,9 +1424,15 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
               ? 34
               : enemy.kind === "glacier-golem"
                 ? 36
-                : boss
-                  ? 26
-                  : 14;
+                : enemy.kind === "forge-sentinel"
+                  ? 38
+                  : enemy.kind === "slag-golem"
+                    ? 40
+                    : enemy.kind === "emberwright"
+                      ? 44
+                      : boss
+                        ? 26
+                        : 14;
   const speed =
     enemy.kind === "skitter" ? 3.6 : drone ? 2.15 : boss ? 1.25 : 1.75;
   const phase = time * speed;
@@ -1210,6 +1442,7 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
     beachMotion?.lift ??
     jungleMotion?.lift ??
     snowMotion?.lift ??
+    emberMotion?.lift ??
     (enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
       : drone || enemy.kind === "moth"
@@ -1235,26 +1468,36 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
                   : enemy.kind === "frost-sentinel" ||
                       enemy.kind === "glacier-golem"
                     ? snowGuardianMotion(enemy, time).x - w / 2
-                    : enemy.kind === "moldmaster"
-                      ? moldMotion!.x - w / 2
-                      : candyMotion
-                        ? enemy.x + candyMotion.offset - w / 2
-                        : beachMotion
-                          ? enemy.x + beachMotion.offset - w / 2
-                          : jungleMotion
-                            ? enemy.x + jungleMotion.offset - w / 2
-                            : snowMotion
-                              ? enemy.x + snowMotion.offset - w / 2
-                              : enemy.x +
-                                (enemy.kind === "reedling" ||
-                                enemy.kind === "moth"
-                                  ? Math.max(
-                                      -1,
-                                      Math.min(1, Math.sin(time * 1.05) * 1.3),
-                                    )
-                                  : Math.sin(phase)) *
-                                  enemy.range -
-                                w / 2,
+                    : enemy.kind === "emberwright"
+                      ? emberwrightMotion(enemy, time).x - w / 2
+                      : enemy.kind === "forge-sentinel" ||
+                          enemy.kind === "slag-golem"
+                        ? emberGuardianMotion(enemy, time, hits).x - w / 2
+                        : enemy.kind === "moldmaster"
+                          ? moldMotion!.x - w / 2
+                          : candyMotion
+                            ? enemy.x + candyMotion.offset - w / 2
+                            : beachMotion
+                              ? enemy.x + beachMotion.offset - w / 2
+                              : jungleMotion
+                                ? enemy.x + jungleMotion.offset - w / 2
+                                : snowMotion
+                                  ? enemy.x + snowMotion.offset - w / 2
+                                  : emberMotion
+                                    ? enemy.x + emberMotion.offset - w / 2
+                                    : enemy.x +
+                                      (enemy.kind === "reedling" ||
+                                      enemy.kind === "moth"
+                                        ? Math.max(
+                                            -1,
+                                            Math.min(
+                                              1,
+                                              Math.sin(time * 1.05) * 1.3,
+                                            ),
+                                          )
+                                        : Math.sin(phase)) *
+                                        enemy.range -
+                                      w / 2,
     y: enemy.y - h - lift - (moldMotion?.lift ?? 0),
     w,
     h,

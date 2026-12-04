@@ -146,6 +146,31 @@ const melodies = [
     72, 0, 75, 79, 84, 79, 75, 0, 80, 0, 72, 75, 80, 75, 72, 0, 82, 0, 74, 77,
     82, 77, 74, 0, 79, 0, 83, 86, 83, 79, 75, 0,
   ],
+  // Cinder Slope: a low-brass call answered by two anvil strikes.
+  [
+    48, 0, 55, 60, 0, 58, 55, 0, 52, 0, 58, 63, 60, 58, 55, 0, 48, 55, 0, 60,
+    63, 0, 62, 60, 58, 0, 55, 52, 0, 50, 48, 0,
+  ],
+  // Basalt Galleries: column-like fifths with a rising harmonic answer.
+  [
+    50, 0, 57, 62, 0, 60, 57, 0, 53, 0, 60, 65, 62, 60, 57, 0, 55, 57, 0, 62,
+    65, 0, 64, 62, 60, 0, 57, 53, 0, 52, 50, 0,
+  ],
+  // Fumarole Flats: separated brass breaths and bright steam-like anvils.
+  [
+    53, 0, 60, 65, 0, 63, 60, 0, 56, 0, 63, 68, 65, 63, 60, 0, 58, 60, 0, 65,
+    68, 0, 67, 65, 63, 0, 60, 56, 0, 55, 53, 0,
+  ],
+  // Slagworks: a clipped low-brass figure over the beltworks.
+  [
+    48, 0, 52, 57, 0, 55, 52, 0, 50, 0, 55, 59, 57, 55, 52, 0, 52, 55, 0, 59,
+    62, 0, 60, 59, 57, 0, 55, 50, 0, 52, 48, 0,
+  ],
+  // The Emberwright: a unison forge call, iron answer and heavier final turn.
+  [
+    48, 0, 48, 55, 0, 52, 55, 0, 48, 0, 53, 60, 0, 58, 53, 0, 50, 0, 50, 57, 0,
+    53, 57, 0, 51, 0, 55, 58, 60, 58, 55, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -178,6 +203,11 @@ const bass = [
   [45, 41, 43, 40],
   [43, 40, 41, 38],
   [36, 32, 35, 31],
+  [36, 40, 43, 38],
+  [38, 41, 43, 36],
+  [41, 44, 46, 39],
+  [36, 38, 40, 35],
+  [36, 41, 38, 43],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -297,12 +327,14 @@ export class GameAudio {
     const now = this.context.currentTime;
     const melody = melodies[this.track] ?? melodies[0];
     const roots = bass[this.track] ?? bass[0]!;
-    const interval =
-      30 /
-      [
-        112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114, 122, 94,
-        118, 104, 112, 100, 92, 100, 108, 116, 92, 84, 108, 116, 102, 96, 104,
-      ][this.track]!;
+    const tempo = [
+      112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114, 122, 94,
+      118, 104, 112, 100, 92, 100, 108, 116, 92, 84, 108, 116, 102, 96, 104, 96,
+      104, 116, 122, 108,
+    ][this.track]!;
+    // Ember arrangements specify literal milliseconds per step; earlier worlds
+    // retain the original tempo conversion unchanged.
+    const interval = this.track >= 30 ? tempo / 1000 : 30 / tempo;
     if (this.nextNote < now) this.nextNote = now + 0.02;
     while (this.nextNote < now + 0.09) {
       const pitch = melody[this.step]!;

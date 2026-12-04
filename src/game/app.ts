@@ -50,6 +50,17 @@ import {
   drawSnowFloat,
   drawSnowPit,
 } from "./snow-art.ts";
+import {
+  drawBasaltDeck,
+  drawBasaltFloat,
+  drawBeltRun,
+  drawEmberCaldera,
+  drawEmberForge,
+  drawEmberPit,
+  drawGeyserVent,
+  drawLavaField,
+  drawShockwave,
+} from "./ember-art.ts";
 import { drawPowerEquipment } from "./power-art.ts";
 import { drawEffect, EFFECT_SECONDS, type Effect } from "./effects.ts";
 import {
@@ -62,6 +73,8 @@ import {
   bossHealth,
   bossName,
   bossPhase,
+  emberGuardianWaves,
+  emberwrightWaves,
   moldmasterWaves,
   saltwardenWaves,
   snowGuardianWaves,
@@ -171,7 +184,9 @@ export function startGame() {
               ? "World 5 · Jade Canopy · Mud drags, vines climb. The Strangler holds the last relay."
               : id === "frostfall-range"
                 ? "World 6 · Frostfall Range · Ice carries, powder lifts, the blizzard only lets you jump in the lull. The Rimewarden holds the summit bell."
-                : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+                : id === "ember-caldera"
+                  ? "World 7 · Ember Caldera · Lava rises on a timer, belts push the floor, geysers launch you. The Emberwright holds the anvil."
+                  : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -1062,9 +1077,10 @@ export function startGame() {
     const beach = world === "sunspray-coast";
     const jungle = world === "jade-canopy";
     const snow = world === "frostfall-range";
+    const ember = world === "ember-caldera";
     for (
       let layer = 0;
-      !garden && !candy && !beach && !jungle && !snow && layer < 3;
+      !garden && !candy && !beach && !jungle && !snow && !ember && layer < 3;
       layer++
     ) {
       const offset = (decorCamera * (0.1 + layer * 0.13)) % 170;
@@ -1110,6 +1126,19 @@ export function startGame() {
           level.id,
           time,
         );
+    } else if (ember) {
+      const time = prefersReducedMotion.matches ? 0 : elapsed;
+      if (level.id === "the-emberwright")
+        drawEmberForge(context, decorCamera, viewWidth, viewHeight, time);
+      else
+        drawEmberCaldera(
+          context,
+          decorCamera,
+          viewWidth,
+          viewHeight,
+          level.id,
+          time,
+        );
     } else if (level.id === "cookie-ovens")
       drawCookieOvens(context, decorCamera, viewWidth, viewHeight);
     else if (level.id === "syrup-canals")
@@ -1123,7 +1152,7 @@ export function startGame() {
     else
       drawWorkshopSkyline(context, level, decorCamera, viewWidth, viewHeight);
     for (const shape of level.scenery) {
-      if (shape.kind === "circle" || garden || candy || jungle || snow)
+      if (shape.kind === "circle" || garden || candy || jungle || snow || ember)
         continue;
       const x =
         shape.x -
@@ -1153,6 +1182,7 @@ export function startGame() {
       else if (beach) drawBeachSurf(context, gap.x, gap.w, level.id);
       else if (jungle) drawJunglePit(context, gap.x, gap.w, level.id);
       else if (snow) drawSnowPit(context, gap.x, gap.w, level.id);
+      else if (ember) drawEmberPit(context, gap.x, gap.w, level.id);
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
       else if (level.id === "syrup-canals")
         drawSyrupCanalPit(context, gap.x, gap.w);
@@ -1178,6 +1208,10 @@ export function startGame() {
       }
       if (snow) {
         drawSnowDeck(context, platform, level.id);
+        continue;
+      }
+      if (ember) {
+        drawBasaltDeck(context, platform, level.id);
         continue;
       }
       context.fillStyle = level.palette.platform;
@@ -1257,11 +1291,13 @@ export function startGame() {
       if (beach) drawBeachRaft(context, bounds, level.id);
       else if (jungle) drawJungleFloat(context, bounds, level.id);
       else if (snow) drawSnowFloat(context, bounds, level.id);
+      else if (ember) drawBasaltFloat(context, bounds, level.id);
       else drawGlassDeck(context, bounds, true);
     }
     for (const lift of level.lifts ?? []) {
       const p = liftBounds(lift, encounterTime);
       if (beach) drawBeachRaft(context, p, level.id);
+      else if (ember) drawBasaltFloat(context, p, level.id);
       else drawGlassDeck(context, p, true);
       context.strokeStyle = beach ? "#f2dfb477" : "#d7cfa077";
       context.lineWidth = 2;
@@ -1284,6 +1320,21 @@ export function startGame() {
     for (const zone of level.powders ?? []) drawPowderZone(context, zone);
     for (const zone of level.gusts ?? [])
       drawGustChannel(context, zone, elapsed, prefersReducedMotion.matches);
+    for (const lava of level.lavas ?? [])
+      drawLavaField(context, lava, encounterTime);
+    for (const belt of level.belts ?? [])
+      drawBeltRun(
+        context,
+        belt,
+        prefersReducedMotion.matches ? 0 : encounterTime,
+      );
+    for (const geyser of level.geysers ?? [])
+      drawGeyserVent(
+        context,
+        geyser,
+        encounterTime,
+        prefersReducedMotion.matches,
+      );
     for (const stamp of level.stamps)
       if (!run.collected.has(stamp.id)) {
         context.save();
@@ -1357,6 +1408,16 @@ export function startGame() {
           attempt.time,
           attempt.bossHits.get(enemy) ?? 0,
         ),
+        ...emberGuardianWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
+        ...emberwrightWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
       ];
       for (const wave of waves) {
         if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
@@ -1369,6 +1430,12 @@ export function startGame() {
           enemy.kind === "glacier-golem"
         )
           drawRimeSheet(context, wave);
+        else if (
+          enemy.kind === "emberwright" ||
+          enemy.kind === "forge-sentinel" ||
+          enemy.kind === "slag-golem"
+        )
+          drawShockwave(context, wave);
         else drawTidekeeperWave(context, wave);
       }
     }

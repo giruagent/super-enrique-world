@@ -9,6 +9,12 @@ import {
   drawSnowSentinel,
 } from "./snow-enemy-art.ts";
 import {
+  drawEmberEnemy,
+  drawEmberwright,
+  drawForgeSentinel,
+  drawSlagGolem,
+} from "./ember-enemy-art.ts";
+import {
   colossusMotion,
   bossGuarded,
   bossHealth,
@@ -17,6 +23,7 @@ import {
   enemyBounds,
   isBeachEnemy,
   isCandyEnemy,
+  isEmberEnemy,
   isJungleEnemy,
   isSnowEnemy,
   type Enemy,
@@ -147,6 +154,22 @@ export function drawEnemy(
   }
   if (isSnowEnemy(enemy)) {
     drawSnowEnemy(ctx, enemy, time, reducedMotion);
+    return;
+  }
+  if (enemy.kind === "forge-sentinel") {
+    drawForgeSentinel(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (enemy.kind === "slag-golem") {
+    drawSlagGolem(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (enemy.kind === "emberwright") {
+    drawEmberwright(ctx, enemy, time, hits, reducedMotion, hitAge);
+    return;
+  }
+  if (isEmberEnemy(enemy)) {
+    drawEmberEnemy(ctx, enemy, time, reducedMotion);
     return;
   }
   if (enemy.kind === "strangler") {
