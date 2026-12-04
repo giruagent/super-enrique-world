@@ -159,3 +159,7 @@ The frog-leaper now returns to its takeoff point through a continuous, animated 
 ## 0.26.0 · Field guide
 
 The new Field guide catalogs Enrique, every enemy kind, and every power-up with small in-game previews, category filters, and six-entry pages. Names and descriptions stay concealed behind silhouettes until the entry's first campaign route becomes available; route progression continues to use the existing local save. Vite development mode opens every implemented route and all 65 guide entries for testing without modifying saved clears. The guide uses keyboard-accessible controls and follows the campaign's existing unlock rules in production.
+
+## 0.26.2 · Field guide preview fidelity
+
+Keep the complete 65-entry catalog, six entries per page, and existing progression behavior while replacing pixelated, cropped thumbnails with smoothed previews rendered from a 128×96 logical frame into a 384×288 backing canvas. A shared padded fit helper frames enemy hitboxes, atlas art, and power-up art consistently, using the same preview time for enemy bounds and drawing. Move Back to campaign into the dialog header to give the previews more vertical room while retaining keyboard close, Escape, and focus return.

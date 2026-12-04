@@ -467,11 +467,12 @@ h2 {
   background: radial-gradient(ellipse at 50% 85%, #5c486e88, #201a3029 70%);
 }
 .gallery-art {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   object-fit: contain;
-  image-rendering: pixelated;
 }
 .gallery-card[data-unlocked="false"] .gallery-art {
   filter: grayscale(1) brightness(0.3);
@@ -724,6 +725,25 @@ h2 {
   .gallery-panel {
     gap: 5px;
     padding-block: 6px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) and (min-width: 600px) {
+  .gallery-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .gallery-card {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 2px;
+    padding: 4px;
+  }
+  .gallery-card h3 {
+    font-size: 0.68rem;
+  }
+  .gallery-origin {
+    font-size: 0.48rem;
+    white-space: nowrap;
   }
 }
 @media (max-width: 680px) and (orientation: portrait) {
