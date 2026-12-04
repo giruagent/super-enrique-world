@@ -93,6 +93,8 @@ import {
   starGuardianWaves,
   stranglerWaves,
   tidekeeperWave,
+  type Enemy,
+  type PowerUp,
 } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
 import { GameAudio } from "./audio.ts";
@@ -132,6 +134,10 @@ import {
 } from "./fullscreen.ts";
 import { preventWebKitPinchZoom } from "./gesture-zoom.ts";
 import { readProgress, recordClear } from "./progress.ts";
+import {
+  galleryEntriesForProgress,
+  type GalleryEntryState,
+} from "./gallery.ts";
 import { cameraHeight, getViewport } from "./viewport.ts";
 import {
   checkpointAnnouncement,
@@ -145,7 +151,7 @@ import {
 const BASE = import.meta.env.BASE_URL;
 const $ = <T extends HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
-type Mode = "menu" | "playing" | "paused" | "clear";
+type Mode = "menu" | "gallery" | "playing" | "paused" | "clear";
 
 export function startGame() {
   const canvas = $("#game-canvas") as HTMLCanvasElement;
@@ -153,6 +159,7 @@ export function startGame() {
   const context = canvas.getContext("2d")!;
   const screens = {
     menu: $("#screen-menu"),
+    gallery: $("#screen-gallery"),
     pause: $("#screen-pause"),
     clear: $("#screen-clear"),
   };
@@ -165,6 +172,17 @@ export function startGame() {
   const fullscreenLabel = $("#fullscreen-label");
   const fullscreenIcon = $(".fullscreen-icon");
   const startButton = $("#start-button") as HTMLButtonElement;
+  const galleryButton = $("#gallery-button") as HTMLButtonElement;
+  const galleryUnlockedCount = $("#gallery-unlocked-count");
+  const galleryCloseButton = $("#gallery-close") as HTMLButtonElement;
+  const galleryGrid = $("#gallery-grid");
+  const galleryProgressLabel = $("#gallery-progress");
+  const galleryPageLabel = $("#gallery-page-status");
+  const galleryPreviousButton = $("#gallery-previous") as HTMLButtonElement;
+  const galleryNextButton = $("#gallery-next") as HTMLButtonElement;
+  const galleryFilterButtons = $(
+    "#gallery-filters",
+  ).querySelectorAll<HTMLButtonElement>("[data-gallery-filter]");
   const routeMap = $("#route-map");
   const worldNav = document.createElement("div");
   worldNav.className = "world-nav";
@@ -231,6 +249,9 @@ export function startGame() {
       return { version: 1 as const, cleared: [], bankedStamps: [] };
     }
   })();
+  let galleryCategory: "all" | GalleryEntryState["category"] = "all";
+  let galleryPage = 0;
+  const galleryPageSize = 6;
   const canStartRoute = (route: Level) =>
     import.meta.env.DEV || isLevelUnlocked(route.id, progress.cleared);
   const status = $("#hud-status");
@@ -303,6 +324,14 @@ export function startGame() {
   const controls = new InputController();
   const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const coarsePointer = matchMedia("(any-pointer: coarse)");
+  const syncGalleryCount = () => {
+    const entries = galleryEntriesForProgress(
+      progress.cleared,
+      import.meta.env.DEV,
+    );
+    const unlockedCount = entries.filter((entry) => entry.unlocked).length;
+    galleryUnlockedCount.textContent = `${unlockedCount}/${entries.length}`;
+  };
   const updateRouteMenu = () => {
     for (const button of routeMap.querySelectorAll<HTMLButtonElement>(
       "button",
@@ -339,6 +368,7 @@ export function startGame() {
         prerequisite?.title ?? world?.titles[slot - 1] ?? "the previous route";
       button.title = unlocked ? "" : `Clear ${lockTitle} first`;
     }
+    syncGalleryCount();
   };
   const selectRoute = (levelId: string) => {
     const selected = LEVELS.find((item) => item.id === levelId);
@@ -369,6 +399,162 @@ export function startGame() {
     if (errors.length > 0)
       live.textContent = `This route cannot start: ${errors.join(" ")}`;
   };
+  const renderGalleryPreview = (
+    preview: HTMLCanvasElement,
+    entry: GalleryEntryState,
+  ) => {
+    const context = preview.getContext("2d");
+    if (!context) return;
+    context.clearRect(0, 0, preview.width, preview.height);
+    context.imageSmoothingEnabled = false;
+
+    if (entry.category === "enemy") {
+      const enemy: Enemy = {
+        kind: entry.kind as Enemy["kind"],
+        x: 0,
+        y: 0,
+        range: 0,
+      };
+      const bounds = enemyBounds(enemy, 0);
+      const scale = Math.min(96 / bounds.w, 54 / bounds.h);
+      context.save();
+      context.translate(preview.width / 2, preview.height / 2);
+      context.scale(scale, scale);
+      context.translate(-bounds.x - bounds.w / 2, -bounds.y - bounds.h / 2);
+      drawEnemy(context, enemy, 1.1, 0, true);
+      context.restore();
+      return;
+    }
+
+    if (entry.category === "power-up") {
+      drawPowerUp(
+        context,
+        {
+          kind: entry.kind as PowerUp["kind"],
+          x: preview.width / 2,
+          y: preview.height / 2,
+        },
+        0,
+      );
+      return;
+    }
+
+    const idle = spriteAnimations.get("idle")?.frames[0];
+    if (atlas && idle) {
+      const scale = Math.min(48 / idle.w, 58 / idle.h);
+      const width = idle.w * scale;
+      const height = idle.h * scale;
+      context.drawImage(
+        atlas,
+        idle.x,
+        idle.y,
+        idle.w,
+        idle.h,
+        (preview.width - width) / 2,
+        (preview.height - height) / 2,
+        width,
+        height,
+      );
+    } else {
+      context.fillStyle = "#f2cf8a";
+      context.font = "900 40px sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("E", preview.width / 2, preview.height / 2);
+    }
+  };
+  const renderGallery = () => {
+    const entries = galleryEntriesForProgress(
+      progress.cleared,
+      import.meta.env.DEV,
+    );
+    const unlockedCount = entries.filter((entry) => entry.unlocked).length;
+    galleryUnlockedCount.textContent = `${unlockedCount}/${entries.length}`;
+    galleryProgressLabel.textContent = `${unlockedCount} of ${entries.length} found`;
+    const filtered = entries.filter(
+      (entry) =>
+        galleryCategory === "all" || entry.category === galleryCategory,
+    );
+    const pageCount = Math.max(1, Math.ceil(filtered.length / galleryPageSize));
+    galleryPage = Math.min(galleryPage, pageCount - 1);
+    const first = galleryPage * galleryPageSize;
+    galleryGrid.replaceChildren();
+
+    for (const entry of filtered.slice(first, first + galleryPageSize)) {
+      const card = document.createElement("article");
+      card.className = "gallery-card";
+      card.dataset.entryId = entry.id;
+      card.dataset.unlocked = String(entry.unlocked);
+      card.setAttribute("role", "listitem");
+
+      const previewFrame = document.createElement("div");
+      previewFrame.className = "gallery-preview";
+      const preview = document.createElement("canvas");
+      preview.className = "gallery-art";
+      preview.width = 128;
+      preview.height = 72;
+      preview.setAttribute("aria-hidden", "true");
+      renderGalleryPreview(preview, entry);
+      previewFrame.append(preview);
+      if (!entry.unlocked) {
+        const lock = document.createElement("span");
+        lock.className = "gallery-lock";
+        lock.setAttribute("aria-hidden", "true");
+        lock.textContent = "?";
+        previewFrame.append(lock);
+      }
+
+      const title = document.createElement("h3");
+      title.textContent = entry.unlocked ? entry.title : "Undiscovered";
+      const categoryLabel =
+        entry.category === "character"
+          ? "Hero"
+          : entry.category === "enemy"
+            ? entry.description === "Campaign guardian."
+              ? "Guardian"
+              : "Enemy"
+            : "Power-up";
+      const origin = document.createElement("p");
+      origin.className = "gallery-origin";
+      origin.textContent = entry.unlocked
+        ? `${categoryLabel} · ${entry.unlockRouteTitle}`
+        : `Unlocks with ${entry.unlockRouteTitle}`;
+      const description = document.createElement("p");
+      description.className = "gallery-description";
+      description.textContent = entry.unlocked
+        ? entry.description
+        : "Keep clearing routes to complete the field guide.";
+
+      card.append(previewFrame, title, origin, description);
+      galleryGrid.append(card);
+    }
+
+    galleryPageLabel.textContent = `Page ${galleryPage + 1} of ${pageCount}`;
+    galleryPreviousButton.disabled = galleryPage === 0;
+    galleryNextButton.disabled = galleryPage + 1 >= pageCount;
+    for (const button of galleryFilterButtons)
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.galleryFilter === galleryCategory),
+      );
+  };
+  for (const button of galleryFilterButtons) {
+    button.addEventListener("click", () => {
+      galleryCategory = button.dataset.galleryFilter as
+        "all" | GalleryEntryState["category"];
+      galleryPage = 0;
+      renderGallery();
+    });
+  }
+  galleryPreviousButton.addEventListener("click", () => {
+    galleryPage = Math.max(0, galleryPage - 1);
+    renderGallery();
+  });
+  galleryNextButton.addEventListener("click", () => {
+    galleryPage += 1;
+    renderGallery();
+  });
+
   for (const world of WORLDS) {
     world.routes.forEach((routeId, slot) => {
       const button = document.createElement("button");
@@ -396,6 +582,7 @@ export function startGame() {
       (route) => !progress.cleared.includes(route.id) && canStartRoute(route),
     )?.id ?? level.id,
   );
+  renderGallery();
   touchControls.inert = true;
   gameColumn.dataset.mode = "menu";
 
@@ -412,8 +599,11 @@ export function startGame() {
       attempt.player = { ...attempt.player, vx: 0, vy: 0 };
     }
     screens.menu.hidden = next !== "menu";
+    screens.gallery.hidden = next !== "gallery";
     screens.pause.hidden = next !== "paused";
     screens.clear.hidden = next !== "clear";
+    $(".game-heading").inert = next === "gallery";
+    galleryButton.setAttribute("aria-expanded", String(next === "gallery"));
     hud.hidden = next !== "playing";
     touchControls.inert = next !== "playing" || Boolean(death) || pendingClear;
     gameColumn.dataset.mode = next;
@@ -422,6 +612,7 @@ export function startGame() {
     if (next === "playing") audio.unlock();
     if (next !== "playing") clearInputs();
     if (next === "playing") playfield.focus({ preventScroll: true });
+    if (next === "gallery") galleryCloseButton.focus({ preventScroll: true });
     if (next === "paused") $("#resume-button").focus({ preventScroll: true });
     if (next === "menu") $("#start-button").focus({ preventScroll: true });
     if (next === "clear") {
@@ -435,6 +626,12 @@ export function startGame() {
     } else if (next === "playing" && previous === "paused") {
       live.textContent = "Game resumed.";
     }
+  };
+  const closeGallery = () => {
+    setMode("menu");
+    document.title = `Super Enrique World — ${level.title}`;
+    galleryButton.focus({ preventScroll: true });
+    live.textContent = "Returned to the campaign map.";
   };
   const resetRoute = () => {
     resetDefeats();
@@ -556,6 +753,16 @@ export function startGame() {
   updateFullscreenButton();
 
   startButton.addEventListener("click", resetRoute);
+  galleryButton.addEventListener("click", () => {
+    galleryCategory = "all";
+    galleryPage = 0;
+    renderGallery();
+    document.title = "Super Enrique World — Field guide";
+    live.textContent =
+      "Field guide. Browse discovered characters, enemies, and power-ups.";
+    setMode("gallery");
+  });
+  galleryCloseButton.addEventListener("click", closeGallery);
   $("#resume-button").addEventListener("click", () => setMode("playing"));
   $("#restart-button").addEventListener("click", resetRoute);
   $("#again-button").addEventListener("click", resetRoute);
@@ -622,6 +829,11 @@ export function startGame() {
       event.preventDefault();
       setExpandedView(false);
       live.textContent = "Returned to the full page.";
+      return;
+    }
+    if (key === "escape" && mode === "gallery" && !event.repeat) {
+      event.preventDefault();
+      closeGallery();
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -1764,6 +1976,7 @@ export function startGame() {
         const animation = getAnimation(map, size, name);
         if (animation) spriteAnimations.set(name, animation);
       }
+      renderGallery();
     })
     .catch(() => {
       live.textContent =

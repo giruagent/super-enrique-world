@@ -155,3 +155,7 @@ World 8 receives five full-height procedural backdrops with distinct celestial b
 ## 0.25.1 · Jade Canopy frog animation fix
 
 The frog-leaper now returns to its takeoff point through a continuous, animated retreat after each leap rather than snapping across the patrol range. A regression test checks position continuity at landing, retreat, and cycle boundaries; all deterministic jungle route replays continue to clear.
+
+## 0.26.0 · Field guide
+
+The new Field guide catalogs Enrique, every enemy kind, and every power-up with small in-game previews, category filters, and six-entry pages. Names and descriptions stay concealed behind silhouettes until the entry's first campaign route becomes available; route progression continues to use the existing local save. Vite development mode opens every implemented route and all 65 guide entries for testing without modifying saved clears. The guide uses keyboard-accessible controls and follows the campaign's existing unlock rules in production.
