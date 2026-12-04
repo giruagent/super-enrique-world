@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.25.1** fixes the Jade Canopy frog-leaper's landing glitch: after its leap, it now walks smoothly back to its takeoff point instead of snapping across the patrol range. A regression test covers the landing and cycle boundaries, and the jungle routes still clear through their deterministic replays.
+
 **Version 0.25.0** gives Starfall Expanse its original procedural presentation: five full-height route backdrops and material palettes, continuous pale deck edges, open-space pits, gravity haze, readable laser gates and meteor shadows, five aliens, two semi-bosses and the exposed-crown Broodmind. Five theremin-and-synth arrangements and three guardian cues join the new map gradient, while focused recording-context tests cover every route, enemy phase, boss window and debris position without changing geometry, replay data or engine rules.
 
 **Version 0.24.0** adds the Starfall Expanse engine without publishing new routes: validated low-gravity volumes, timed laser gates and falling debris, five deterministic aliens, two three-hit semi-bosses, and the six-hit Broodmind encounter. The level tool reports the new zones and replay usage, while all 35 existing routes and their replay behavior remain unchanged.

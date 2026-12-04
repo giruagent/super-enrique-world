@@ -151,3 +151,7 @@ Every route validates clean and clears through the repository replay tool with z
 ## 0.25.0 · Starfall Expanse art and audio
 
 World 8 receives five full-height procedural backdrops with distinct celestial bodies and horizon silhouettes, route-specific deck seams, glowing floats and feathered space pits, plus low-gravity motes, mechanically readable laser gates and meteor trails with growing deck shadows. Five original aliens, the Sentinel Drone, Hive Guardian and Broodmind use posture and exposed-crown silhouettes for guarded windows; five local theremin-and-synth scores, three boss cues and the campaign-map gradient complete the presentation. `tests/star-art.test.ts` records palette coverage, portrait-height fills, all route and enemy phases, boss open/guarded differences and exact debris placement, with level geometry, replays and engine contracts unchanged.
+
+## 0.25.1 · Jade Canopy frog animation fix
+
+The frog-leaper now returns to its takeoff point through a continuous, animated retreat after each leap rather than snapping across the patrol range. A regression test checks position continuity at landing, retreat, and cycle boundaries; all deterministic jungle route replays continue to clear.

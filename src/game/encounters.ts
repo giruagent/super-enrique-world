@@ -819,7 +819,7 @@ export function jungleEnemyPhase(enemy: Enemy, time: number) {
   }
   if (enemy.kind === "frog-leaper") {
     const phase = cycleTime(time, 2.8);
-    return phase < 0.5 ? "squat" : phase < 1.9 ? "leap" : "land";
+    return phase < 0.5 ? "squat" : phase < 1.9 ? "leap" : "retreat";
   }
   if (enemy.kind === "vine-lash") {
     const phase = cycleTime(time, 3.4);
@@ -864,11 +864,17 @@ export function jungleEnemyMotion(enemy: Enemy, time: number) {
     };
   }
   if (enemy.kind === "frog-leaper") {
-    const phase = cycleTime(time, 2.8);
+    const period = 2.8;
+    const boundedTime = Math.max(0, time);
+    const phase = cycleTime(boundedTime, period);
     const leap = phase >= 0.5 && phase < 1.9 ? (phase - 0.5) / 1.4 : 0;
     const arc = phase >= 0.5 && phase < 1.9 ? Math.sin(leap * Math.PI) : 0;
+    const retreat = phase >= 1.9 ? (phase - 1.9) / 0.9 : 0;
     return {
-      offset: -enemy.range + 2 * enemy.range * leap,
+      offset:
+        phase < 1.9
+          ? -enemy.range + 2 * enemy.range * leap
+          : enemy.range - 2 * enemy.range * retreat,
       lift: 26 * arc,
       width: 24,
     };
