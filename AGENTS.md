@@ -16,3 +16,4 @@
 - For new routes, enemies, power-ups, or art, start with [the level creator guide](docs/level-creator.md). Use its catalog, validation, and deterministic replay commands before registering a route on the campaign map.
 
 - Follow [game quality standards](docs/quality-standards.md) for all gameplay and content changes; record milestone evidence and open gates.
+- Follow the canonical [Field guide authoring checklist](docs/field-guide.md) whenever adding or changing guide characters, enemies, guardians, power-ups, stories, illustrations, unlocks, or tests.

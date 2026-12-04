@@ -34,6 +34,15 @@ test("gallery catalog includes Enrique and every enemy and power-up kind", () =>
   assert.ok(GALLERY_CATALOG.every((entry) => entry.unlockRouteId));
 });
 
+test("every gallery entry has its own concise story for the detail view", () => {
+  const stories = GALLERY_CATALOG.map((entry) => entry.story);
+  assert.ok(
+    stories.every((story) => typeof story === "string" && story.length > 20),
+  );
+  assert.ok(stories.every((story) => story.length <= 260));
+  assert.equal(new Set(stories).size, GALLERY_CATALOG.length);
+});
+
 test("gallery entries unlock as their first route becomes available", () => {
   const newSave = galleryEntriesForProgress([]);
   const openIds = new Set(

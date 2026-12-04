@@ -163,3 +163,9 @@ The new Field guide catalogs Enrique, every enemy kind, and every power-up with 
 ## 0.26.2 · Field guide preview fidelity
 
 Keep the complete 65-entry catalog, six entries per page, and existing progression behavior while replacing pixelated, cropped thumbnails with smoothed previews rendered from a 128×96 logical frame into a 384×288 backing canvas. A shared padded fit helper frames enemy hitboxes, atlas art, and power-up art consistently, using the same preview time for enemy bounds and drawing. Move Back to campaign into the dialog header to give the previews more vertical room while retaining keyboard close, Escape, and focus return.
+
+## 0.26.3 · Field guide stories and detail view
+
+Every existing catalog entry opens a detail view inside the Field guide with its own short story and a larger 768×576 backing canvas rendered from the shared 128×96 logical frame. Bounded 1×–2.5× zoom uses native overflow scrolling for panning; Back and Escape restore focus to the opening card, and Escape from the list still closes the guide. Locked entries remain inspectable silhouettes with no title, description, or story leak. Preserve the existing entry IDs, six-entry list, route unlocks, save format, and production worker. The canonical [Field guide authoring checklist](field-guide.md) records the required catalog, story, art/preview, unlock, provenance, and test work for future entries.
+
+**Verification gate.** Run focused story/catalog tests and browser coverage for zoom, privacy, focus, Escape, and compact landscape. Keep the existing production preview-resolution and worker-controlled offline checks green. Physical-device testing remains a release gate.
