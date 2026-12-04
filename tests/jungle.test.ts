@@ -64,7 +64,7 @@ test("Jade Canopy keeps five stable slots after the Saltwarden", () => {
     "Sunken Shrine",
     "The Strangler",
   ]);
-  assert.equal(LEVELS.at(-1)?.id, "the-rimewarden");
+  assert.equal(LEVELS.at(-1)?.id, "the-emberwright");
   for (const id of routeIds) assert.equal(worldForRoute(id)?.id, "jade-canopy");
   assert.equal(getNextLevel("the-saltwarden")?.id, "rootfall-trail");
   assert.equal(getUnlockPrerequisite("rootfall-trail")?.id, "the-saltwarden");

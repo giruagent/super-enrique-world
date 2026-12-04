@@ -20,6 +20,11 @@ import icicleHollowReplay from "./fixtures/icicle-hollow-main.json" with { type:
 import whiteoutBasinReplay from "./fixtures/whiteout-basin-main.json" with { type: "json" };
 import glacierVaultReplay from "./fixtures/glacier-vault-main.json" with { type: "json" };
 import rimewardenReplay from "./fixtures/the-rimewarden-main.json" with { type: "json" };
+import cinderSlopeReplay from "./fixtures/cinder-slope-main.json" with { type: "json" };
+import basaltGalleriesReplay from "./fixtures/basalt-galleries-main.json" with { type: "json" };
+import fumaroleFlatsReplay from "./fixtures/fumarole-flats-main.json" with { type: "json" };
+import slagworksReplay from "./fixtures/slagworks-main.json" with { type: "json" };
+import emberwrightReplay from "./fixtures/the-emberwright-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -68,6 +73,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "whiteout-basin",
       "glacier-vault",
       "the-rimewarden",
+      "cinder-slope",
+      "basalt-galleries",
+      "fumarole-flats",
+      "slagworks",
+      "the-emberwright",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -91,7 +101,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 30);
+  assert.equal(LEVELS.length, 35);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -181,6 +191,11 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       "whiteout-basin": whiteoutBasinReplay,
       "glacier-vault": glacierVaultReplay,
       "the-rimewarden": rimewardenReplay,
+      "cinder-slope": cinderSlopeReplay,
+      "basalt-galleries": basaltGalleriesReplay,
+      "fumarole-flats": fumaroleFlatsReplay,
+      slagworks: slagworksReplay,
+      "the-emberwright": emberwrightReplay,
     };
     const fixture = replayFixtures[level.id];
     if (fixture) {

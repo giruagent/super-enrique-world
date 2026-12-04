@@ -75,6 +75,34 @@ export type Gust = {
   period: number;
 };
 
+/** Molten field whose surface rises and falls on a fixed period. */
+export type Lava = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rise: number;
+  period: number;
+};
+/** Moving floor: shifts a grounded player along `direction` at `speed` px/s. */
+export type Belt = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  direction: 1 | -1;
+  speed: number;
+};
+/** Timed steam vent that launches a grounded player while erupting. */
+export type Geyser = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  period: number;
+  strength: number;
+};
+
 /** Climbable column: capped fall speed, and Jump climbs instead of jumping. */
 export type Vine = { x: number; y: number; w: number; h: number };
 
@@ -88,6 +116,9 @@ export type Level = {
   ice?: Ice[];
   powders?: Powder[];
   gusts?: Gust[];
+  lavas?: Lava[];
+  belts?: Belt[];
+  geysers?: Geyser[];
   completion?: "exit" | "guardians";
   id: string;
   title: string;
@@ -119,6 +150,20 @@ export function rectanglesOverlap(first: Rectangle, second: Rectangle) {
 export function gustBlowing(gust: Gust, time: number) {
   const phase =
     (((time % gust.period) + gust.period) % gust.period) / gust.period;
+  return phase < 0.5;
+}
+
+export function lavaSurface(lava: Lava, time: number) {
+  const phase =
+    (((time % lava.period) + lava.period) % lava.period) / lava.period;
+  return (
+    lava.y + lava.h - (lava.rise * (1 - Math.cos(phase * Math.PI * 2))) / 2
+  );
+}
+
+export function geyserErupting(geyser: Geyser, time: number) {
+  const phase =
+    (((time % geyser.period) + geyser.period) % geyser.period) / geyser.period;
   return phase < 0.5;
 }
 
@@ -295,6 +340,60 @@ export function validateLevel(level: Level): string[] {
       errors.push(
         "Gust channel geometry, direction, strength, or period is invalid.",
       );
+  for (const lava of level.lavas ?? [])
+    if (
+      ![lava.x, lava.y, lava.w, lava.h, lava.rise, lava.period].every(
+        Number.isFinite,
+      ) ||
+      lava.x < 0 ||
+      lava.x + lava.w > level.width ||
+      lava.y < 0 ||
+      lava.y + lava.h > 300 ||
+      lava.w < 120 ||
+      lava.h < 30 ||
+      lava.rise < 20 ||
+      lava.rise > 80 ||
+      lava.period < 4
+    )
+      errors.push("Lava field geometry, rise, or period is invalid.");
+  for (const belt of level.belts ?? [])
+    if (
+      ![belt.x, belt.y, belt.w, belt.h, belt.direction, belt.speed].every(
+        Number.isFinite,
+      ) ||
+      belt.x < 0 ||
+      belt.x + belt.w > level.width ||
+      belt.y < 0 ||
+      belt.y + belt.h > 300 ||
+      belt.w < 80 ||
+      belt.h <= 0 ||
+      (belt.direction !== 1 && belt.direction !== -1) ||
+      belt.speed < 30 ||
+      belt.speed > 90
+    )
+      errors.push("Belt geometry, direction, or speed is invalid.");
+  for (const geyser of level.geysers ?? [])
+    if (
+      ![
+        geyser.x,
+        geyser.y,
+        geyser.w,
+        geyser.h,
+        geyser.period,
+        geyser.strength,
+      ].every(Number.isFinite) ||
+      geyser.x < 0 ||
+      geyser.x + geyser.w > level.width ||
+      geyser.y < 0 ||
+      geyser.y + geyser.h > 300 ||
+      geyser.w < 60 ||
+      geyser.h < 40 ||
+      geyser.period < 3 ||
+      geyser.period > 6 ||
+      geyser.strength < 300 ||
+      geyser.strength > 380
+    )
+      errors.push("Geyser geometry, period, or strength is invalid.");
   for (const hazard of level.hazards) {
     if (
       !Number.isFinite(hazard.x) ||

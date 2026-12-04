@@ -29,6 +29,11 @@ import { ICICLE_HOLLOW } from "./icicle-hollow.ts";
 import { WHITEOUT_BASIN } from "./whiteout-basin.ts";
 import { GLACIER_VAULT } from "./glacier-vault.ts";
 import { THE_RIMEWARDEN } from "./the-rimewarden.ts";
+import { CINDER_SLOPE } from "./cinder-slope.ts";
+import { BASALT_GALLERIES } from "./basalt-galleries.ts";
+import { FUMAROLE_FLATS } from "./fumarole-flats.ts";
+import { SLAGWORKS } from "./slagworks.ts";
+import { THE_EMBERWRIGHT } from "./the-emberwright.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -276,6 +281,11 @@ export const LEVELS: readonly Level[] = [
   WHITEOUT_BASIN,
   GLACIER_VAULT,
   THE_RIMEWARDEN,
+  CINDER_SLOPE,
+  BASALT_GALLERIES,
+  FUMAROLE_FLATS,
+  SLAGWORKS,
+  THE_EMBERWRIGHT,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

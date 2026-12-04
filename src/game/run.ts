@@ -23,9 +23,15 @@ import {
   FROST_SENTINEL_CYCLE,
   GLACIER_GOLEM_CYCLE,
   RIMEWARDEN_CYCLE,
+  FORGE_SENTINEL_CYCLE,
+  SLAG_GOLEM_CYCLE,
+  EMBERWRIGHT_CYCLE,
   shellbudOpen,
   snowGuardianWaves,
   snowStompGuarded,
+  emberGuardianWaves,
+  emberStompGuarded,
+  emberwrightWaves,
   rimewardenWaves,
   stompBounce,
   tidekeeperWave,
@@ -37,6 +43,7 @@ import {
   PLAYER,
   activateCheckpoint,
   collectStamp,
+  lavaSurface,
   makeRun,
   playerTouchesExit,
   respawn,
@@ -181,6 +188,7 @@ export function stepRun(
     console.error("DEBUG_FALL", time, player.x, player.y);
     return retry();
   }
+  if (lavaBurns(player, level, time)) return retry();
   if (player.reboundPhase === "launch") events.push({ kind: "bounce" });
   else if (player.vy < attempt.player.vy - 150) events.push({ kind: "jump" });
 
@@ -319,6 +327,8 @@ export function stepRun(
       ...stranglerWaves(enemy, time, bossHits),
       ...snowGuardianWaves(enemy, time, bossHits),
       ...rimewardenWaves(enemy, time, bossHits),
+      ...emberGuardianWaves(enemy, time, bossHits),
+      ...emberwrightWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -362,7 +372,8 @@ export function stepRun(
         candyStompGuarded(enemy, time) ||
         beachStompGuarded(enemy, time) ||
         jungleStompGuarded(enemy, time) ||
-        snowStompGuarded(enemy, time))
+        snowStompGuarded(enemy, time) ||
+        emberStompGuarded(enemy, time))
     ) {
       next.player = stompBounce(player, enemy, time, bossHits);
       next.hitGraceUntil = time + 0.3;
@@ -451,10 +462,22 @@ const BOSS_CYCLE_SECONDS: Partial<Record<Enemy["kind"], number>> = {
   "frost-sentinel": FROST_SENTINEL_CYCLE,
   "glacier-golem": GLACIER_GOLEM_CYCLE,
   rimewarden: RIMEWARDEN_CYCLE,
+  "forge-sentinel": FORGE_SENTINEL_CYCLE,
+  "slag-golem": SLAG_GOLEM_CYCLE,
+  emberwright: EMBERWRIGHT_CYCLE,
 };
 
 function bossCycleSeconds(enemy: Enemy) {
   return BOSS_CYCLE_SECONDS[enemy.kind] ?? COLOSSUS_CYCLE;
+}
+
+function lavaBurns(player: MotionState, level: Level, time: number) {
+  return (level.lavas ?? []).some(
+    (lava) =>
+      player.x + PLAYER.width > lava.x &&
+      player.x < lava.x + lava.w &&
+      player.y + PLAYER.height > lavaSurface(lava, time),
+  );
 }
 
 function stableRoll(

@@ -107,6 +107,24 @@ export const WORLDS = [
       "The Rimewarden",
     ],
   },
+  {
+    id: "ember-caldera",
+    title: "Ember Caldera",
+    routes: [
+      "cinder-slope",
+      "basalt-galleries",
+      "fumarole-flats",
+      "slagworks",
+      "the-emberwright",
+    ],
+    titles: [
+      "Cinder Slope",
+      "Basalt Galleries",
+      "Fumarole Flats",
+      "Slagworks",
+      "The Emberwright",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>

@@ -2,6 +2,8 @@
 
 Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
 
+**Version 0.23.0** opens Ember Caldera: five lava routes that are each at least 27.5% longer than their Frostfall Range counterpart, three new traversal mechanics (lava fields whose surface rises on a timer, iron belts that push the floor, and geyser vents that launch you during their eruption half), five original enemies (ember slug, cinder bat, magma crab, ash wisp, obsidian hound), two three-hit semi-bosses (Forge Sentinel, Slag Golem) and The Emberwright, a six-hit forge finale whose arena heats up as it takes hits. Every route has a deterministic zero-retry replay that banks no stamps, `tests/ember.test.ts` proves each mechanic is required, and the world ships with its own procedural art (`ember-art.ts`, `ember-enemy-art.ts`) and five low-brass/anvil scores. See the [World 7 plan](docs/world-7-plan.md), [progress record](docs/world-7-progress.md), and [ember enemy catalog](docs/ember-enemy-catalog.md).
+
 **Version 0.22.4** makes the Candy timing-tolerance gate deterministic: it drew jitter from `Math.random()`, so the same commit could score 44% or 56% against a 45% floor and turn `main` red on CI. It now uses a seeded PRNG (300 rounds: 0.563 / 0.500 / 0.817), which unblocks the Pages deployment.
 
 **Version 0.22.3** makes each world's map unmistakable: the route panel now uses a full-panel gradient in the world's own hue with a diagonal weave, and the route cards are translucent so the tint shows through instead of covering almost all of it. Jade Canopy reads forest green and Frostfall Range ice blue at a glance.
@@ -93,6 +95,20 @@ Every route is at least 28% wider than its Jade Canopy counterpart and adds a se
 rather than stretching existing geometry. See [the World 6 plan](docs/world-6-plan.md),
 [progress record](docs/world-6-progress.md), and [snow enemy catalog](docs/snow-enemy-catalog.md).
 
+## World 7 · Ember Caldera
+
+| Slot | Route            | Focus                                                     |
+| ---- | ---------------- | --------------------------------------------------------- |
+| 7-1  | Cinder Slope     | Lava swell timing, first belt, ember slugs                |
+| 7-2  | Basalt Galleries | Belts over channels, cinder bats, magma crabs             |
+| 7-3  | Fumarole Flats   | Geyser launches over lava, hounds, the Forge Sentinel     |
+| 7-4  | Slagworks        | All three surfaces in halls, the Slag Golem               |
+| 7-5  | The Emberwright  | Six-hit forge guardian; crown open between hammer strikes |
+
+Every route is at least 27.5% wider than its Frostfall Range counterpart and adds a section rather
+than stretching existing geometry. See [the World 7 plan](docs/world-7-plan.md),
+[progress record](docs/world-7-progress.md), and [ember enemy catalog](docs/ember-enemy-catalog.md).
+
 ## Project
 
 | Path                          | Purpose                                                                    |
@@ -107,6 +123,8 @@ rather than stretching existing geometry. See [the World 6 plan](docs/world-6-pl
 | `src/game/glasswater-art.ts`  | Glasswater scenery, moving surfaces, enemies, and Tidekeeper artwork.      |
 | `src/game/snow-art.ts`        | Frostfall Range backdrops, decks, crevasses, ice, powder, gusts and waves. |
 | `src/game/snow-enemy-art.ts`  | Snow enemy, semi-boss and Rimewarden artwork.                              |
+| `src/game/ember-art.ts`       | Ember Caldera backdrops, lava, belts, geysers, crevasses and shockwaves.   |
+| `src/game/ember-enemy-art.ts` | Ember enemy, semi-boss and Emberwright artwork.                            |
 | `src/game/progress.ts`        | Versioned local progress storage with graceful failure.                    |
 | `public/character/`           | User-created atlas and map, preserved byte-for-byte.                       |
 | `public/icons/`               | Install icons composed from the supplied character atlas.                  |
