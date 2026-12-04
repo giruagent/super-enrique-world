@@ -73,12 +73,17 @@ test("start, fullscreen, and pause controls meet touch target sizing", () => {
     styles.matchAll(/\.pause-button\s*\{([^}]*)\}/gs),
   );
   const pauseButton = pauseButtonRules[pauseButtonRules.length - 1]?.[1] ?? "";
+  const galleryTouchTargets =
+    styles.match(
+      /\.gallery-heading-button,\s*\.gallery-close-button,\s*\.gallery-filters button,\s*\.gallery-paging button\s*\{[^}]*\}/s,
+    )?.[0] ?? "";
 
   assert.match(primaryButtons, /min-height:\s*44px/);
   assert.match(fullscreenButton, /min-width:\s*44px/);
   assert.match(fullscreenButton, /min-height:\s*44px/);
   assert.match(pauseButton, /width:\s*44px/);
   assert.match(pauseButton, /min-height:\s*44px/);
+  assert.match(galleryTouchTargets, /min-height:\s*44px/);
 });
 
 test("native multi-touch zoom suppression is scoped to the game column", () => {

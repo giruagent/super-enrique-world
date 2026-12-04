@@ -46,6 +46,20 @@
               Sound <span id="sound-state" aria-hidden="true">on</span>
             </button>
             <button
+              id="gallery-button"
+              class="gallery-heading-button"
+              type="button"
+              aria-label="Open field guide"
+              aria-haspopup="dialog"
+              aria-controls="screen-gallery"
+              aria-expanded="false"
+              title="Open field guide"
+            >
+              <span aria-hidden="true">▤</span>
+              <span>Guide</span>
+              <span id="gallery-unlocked-count" class="gallery-count"></span>
+            </button>
+            <button
               id="fullscreen-button"
               class="fullscreen-button"
               type="button"
@@ -96,6 +110,91 @@
                     <span>P Pause</span>
                   </p>
                 </div>
+              </div>
+            </section>
+            <section
+              id="screen-gallery"
+              class="screen gallery-screen"
+              hidden
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="gallery-title"
+            >
+              <div class="panel gallery-panel">
+                <header class="gallery-header">
+                  <div>
+                    <p class="eyebrow">Trail notes</p>
+                    <h2 id="gallery-title">Field guide</h2>
+                  </div>
+                  <p
+                    id="gallery-progress"
+                    class="gallery-progress"
+                    aria-live="polite"
+                  >
+                    0 of 65 found
+                  </p>
+                </header>
+                <div
+                  id="gallery-filters"
+                  class="gallery-filters"
+                  role="group"
+                  aria-label="Field guide categories"
+                >
+                  <button
+                    type="button"
+                    data-gallery-filter="all"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    data-gallery-filter="character"
+                    aria-pressed="false"
+                  >
+                    Hero
+                  </button>
+                  <button
+                    type="button"
+                    data-gallery-filter="enemy"
+                    aria-pressed="false"
+                  >
+                    Enemies
+                  </button>
+                  <button
+                    type="button"
+                    data-gallery-filter="power-up"
+                    aria-pressed="false"
+                  >
+                    Power-ups
+                  </button>
+                </div>
+                <div
+                  id="gallery-grid"
+                  class="gallery-grid"
+                  role="list"
+                  aria-label="Characters, enemies, and power-ups"
+                ></div>
+                <nav class="gallery-paging" aria-label="Field guide pages">
+                  <button
+                    id="gallery-previous"
+                    type="button"
+                    class="quiet-button"
+                  >
+                    Previous
+                  </button>
+                  <span id="gallery-page-status" aria-live="polite">1 / 1</span>
+                  <button id="gallery-next" type="button" class="quiet-button">
+                    Next
+                  </button>
+                </nav>
+                <button
+                  id="gallery-close"
+                  type="button"
+                  class="quiet-button gallery-close-button"
+                >
+                  Back to campaign
+                </button>
               </div>
             </section>
             <section
