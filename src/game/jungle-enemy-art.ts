@@ -88,7 +88,7 @@ export function drawJungleEnemy(
       drawBeetle(ctx, phase, reducedMotion);
       break;
     case "frog-leaper":
-      drawFrog(ctx, phase);
+      drawFrog(ctx, phase, time);
       break;
     case "vine-lash":
       drawVineLash(ctx, phase);
@@ -176,10 +176,11 @@ function drawBeetle(ctx: Ctx, phase: JunglePhase, reducedMotion: boolean) {
   );
 }
 
-function drawFrog(ctx: Ctx, phase: JunglePhase) {
+function drawFrog(ctx: Ctx, phase: JunglePhase, time: number) {
   const squat = phase === "squat";
   const leap = phase === "leap";
-  const bodyY = leap ? 6 : squat ? 9 : 10;
+  const retreat = phase === "retreat";
+  const bodyY = leap ? 6 : squat || retreat ? 9 : 10;
   if (leap) {
     ctx.strokeStyle = "#405c35";
     ctx.lineWidth = 3.5;
@@ -194,6 +195,22 @@ function drawFrog(ctx: Ctx, phase: JunglePhase) {
       ctx.stroke();
     }
     polygon(ctx, [16, 8, 21, 11, 23, 13, 19, 12], "#66834b", "#263d29");
+  } else if (retreat) {
+    const step = Math.sin(time * 18) * 2;
+    ctx.strokeStyle = "#405c35";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    for (const [x, kneeX, footX, direction] of [
+      [5, 3, 0, 1],
+      [19, 21, 24, -1],
+    ] as const) {
+      const stride = step * direction;
+      ctx.beginPath();
+      ctx.moveTo(x, 8.5);
+      ctx.lineTo(kneeX + stride * 0.35, 11);
+      ctx.lineTo(footX + stride, 14);
+      ctx.stroke();
+    }
   } else if (squat) {
     oval(ctx, 5, 11, 5, 2.5, "#587342", "#263d29", -0.2);
     oval(ctx, 19, 11, 5, 2.5, "#587342", "#263d29", 0.2);
@@ -205,8 +222,8 @@ function drawFrog(ctx: Ctx, phase: JunglePhase) {
     ctx,
     12,
     bodyY,
-    leap ? 8.5 : squat ? 10 : 11,
-    leap ? 5 : squat ? 4 : 3.5,
+    leap ? 8.5 : squat || retreat ? 10 : 11,
+    leap ? 5 : squat || retreat ? 4 : 3.5,
     "#6f8b50",
     "#263d29",
     leap ? -0.12 : 0,

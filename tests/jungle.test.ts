@@ -25,6 +25,7 @@ import {
   bossHealth,
   bossPhase,
   jungleEnemyPhase,
+  jungleEnemyMotion,
   jungleStompGuarded,
   saltwardenMotion,
   stranglerMotion,
@@ -202,6 +203,36 @@ test("mud shortens the jump impulse and vines turn held Jump into a climb", () =
   };
   assert.equal(climb(true), -90);
   assert.ok(climb(false) <= 55.001);
+});
+
+test("frog retreats to the takeoff point without teleporting across its patrol range", () => {
+  const frog = FERN_GULLY.enemies.find(
+    (enemy) => enemy.kind === "frog-leaper",
+  )!;
+  const near = (time: number) => jungleEnemyMotion(frog, time).offset;
+  const assertContinuous = (time: number) => {
+    const before = near(time - 1 / 60);
+    const after = near(time);
+    assert.ok(
+      Math.abs(after - before) < 2,
+      `frog moved ${Math.abs(after - before).toFixed(1)}px across ${time}s`,
+    );
+  };
+
+  assert.equal(near(0), -frog.range);
+  assert.equal(jungleEnemyPhase(frog, 0.3), "squat");
+  assertContinuous(0.5);
+  assert.equal(jungleEnemyPhase(frog, 1.2), "leap");
+  assertContinuous(1.9 + 1 / 60);
+  assert.ok(Math.abs(near(1.9 + 1 / 60) - frog.range) < 2);
+  assert.equal(jungleEnemyPhase(frog, 2.2), "retreat");
+  assertContinuous(2.8);
+  assert.ok(Math.abs(near(2.8) + frog.range) < 0.001);
+  assertContinuous(3.3);
+  assertContinuous(4.7 + 1 / 60);
+  assert.ok(Math.abs(near(4.7 + 1 / 60) - frog.range) < 2);
+  assertContinuous(5.6);
+  assert.ok(Math.abs(near(5.6) + frog.range) < 0.001);
 });
 
 test("jungle guards open only while retracted or blooming", () => {
