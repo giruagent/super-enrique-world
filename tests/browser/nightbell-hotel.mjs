@@ -76,7 +76,104 @@ try {
       }
       await page.keyboard.press("e");
     } else {
+      const primaryTargets = await page
+        .locator(
+          '[data-action="left"], [data-action="right"], [data-action="jump"]',
+        )
+        .evaluateAll((buttons) =>
+          buttons.map((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              action: button.dataset.action,
+              width: rect.width,
+              height: rect.height,
+            };
+          }),
+        );
+      assert.ok(
+        primaryTargets.every(
+          ({ width, height }) => width >= 64 && height >= 64,
+        ),
+        `primary touch targets should be at least 64×64 CSS pixels: ${JSON.stringify(primaryTargets)}`,
+      );
+      const left = page.locator('[data-action="left"]');
       const right = page.locator('[data-action="right"]');
+      const jump = page.locator('[data-action="jump"]');
+      const [leftBounds, rightBounds, jumpBounds] = await Promise.all([
+        left.boundingBox(),
+        right.boundingBox(),
+        jump.boundingBox(),
+      ]);
+      assert.ok(leftBounds, "the mobile left control is visible");
+      assert.ok(rightBounds, "the mobile right control is visible");
+      assert.ok(jumpBounds, "the mobile jump control is visible");
+      const multiTouch = await context.newCDPSession(page);
+      const touchPoint = (bounds, id) => ({
+        x: bounds.x + bounds.width / 2,
+        y: bounds.y + bounds.height / 2,
+        radiusX: 3,
+        radiusY: 3,
+        force: 1,
+        id,
+      });
+      try {
+        await multiTouch.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [
+            touchPoint(rightBounds, 41),
+            touchPoint(jumpBounds, 42),
+          ],
+        });
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector('[data-action="right"]')
+              .classList.contains("held") &&
+            document
+              .querySelector('[data-action="jump"]')
+              .classList.contains("held"),
+          null,
+          { timeout: 5000 },
+        );
+        await multiTouch.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [touchPoint(leftBounds, 41), touchPoint(jumpBounds, 42)],
+        });
+        await page.waitForFunction(
+          () =>
+            document
+              .querySelector('[data-action="left"]')
+              .classList.contains("held") &&
+            !document
+              .querySelector('[data-action="right"]')
+              .classList.contains("held") &&
+            document
+              .querySelector('[data-action="jump"]')
+              .classList.contains("held"),
+          null,
+          { timeout: 5000 },
+        );
+      } finally {
+        await multiTouch.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
+      await page.waitForFunction(
+        () =>
+          !document
+            .querySelector('[data-action="left"]')
+            .classList.contains("held") &&
+          !document
+            .querySelector('[data-action="right"]')
+            .classList.contains("held") &&
+          !document
+            .querySelector('[data-action="jump"]')
+            .classList.contains("held"),
+        null,
+        { timeout: 5000 },
+      );
+
       const bounds = await right.boundingBox();
       assert.ok(bounds, "the mobile right control is visible");
       const cdp = await context.newCDPSession(page);
@@ -112,7 +209,7 @@ try {
         return [rect.width, rect.height];
       });
       assert.ok(
-        size.every((value) => value >= 44),
+        size.every((value) => value >= 64),
         `${name} Talk target ${size}`,
       );
       await talk.tap();
@@ -177,9 +274,28 @@ try {
           viewport: document.documentElement.clientWidth,
           visibleTalk: !document.querySelector('[data-action="talk"]').hidden,
           touch: matchMedia("(any-pointer: coarse)").matches,
-          talkHeight: document
-            .querySelector('[data-action="talk"]')
-            .getBoundingClientRect().height,
+          primaryTargets: Array.from(
+            document.querySelectorAll(
+              '[data-action="left"], [data-action="right"], [data-action="jump"]',
+            ),
+          ).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              action: button.dataset.action,
+              width: rect.width,
+              height: rect.height,
+              left: rect.left,
+              top: rect.top,
+              right: rect.right,
+              bottom: rect.bottom,
+            };
+          }),
+          talkSize: (() => {
+            const rect = document
+              .querySelector('[data-action="talk"]')
+              .getBoundingClientRect();
+            return [rect.width, rect.height];
+          })(),
           dialogClosed: !document.querySelector("#hotel-dialog").open,
         }));
         assert.ok(
@@ -187,8 +303,37 @@ try {
           `${viewport.width}×${viewport.height} horizontal overflow`,
         );
         assert.equal(layout.dialogClosed, true);
-        if (layout.visibleTalk && layout.touch)
-          assert.ok(layout.talkHeight >= 44);
+        if (layout.touch) {
+          const left = layout.primaryTargets.find(
+            (target) => target.action === "left",
+          );
+          const right = layout.primaryTargets.find(
+            (target) => target.action === "right",
+          );
+          assert.ok(left && right);
+          assert.ok(
+            right.left - left.right >= 8,
+            `${viewport.width}×${viewport.height} direction targets need 8px spacing`,
+          );
+          for (const target of layout.primaryTargets) {
+            assert.ok(
+              target.width >= 64 && target.height >= 64,
+              `${viewport.width}×${viewport.height} ${target.action} target is too small: ${target.width}×${target.height}`,
+            );
+            assert.ok(
+              target.left >= 0 &&
+                target.top >= 0 &&
+                target.right <= layout.viewport &&
+                target.bottom <= viewport.height,
+              `${viewport.width}×${viewport.height} ${target.action} target is clipped`,
+            );
+          }
+          if (layout.visibleTalk)
+            assert.ok(
+              layout.talkSize.every((value) => value >= 64),
+              `${viewport.width}×${viewport.height} Talk target ${layout.talkSize}`,
+            );
+        }
       }
     }
     console.log(`Nightbell clue regression passed: ${name}`);
