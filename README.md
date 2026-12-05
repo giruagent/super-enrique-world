@@ -4,6 +4,8 @@ Super Enrique World is an original browser platformer starring Enrique, a relay 
 
 See the [Field guide authoring checklist](docs/field-guide.md) when adding catalog entries, stories, illustrations, unlock mappings, or regression coverage.
 
+**Version 0.27.1** fixes the Frostfall Range Frost Hare's patrol reset: after its two-hop bound, it turns and returns continuously to its takeoff point rather than snapping across the patrol range. Its original Canvas silhouette now reads more clearly as a long-eared hare with a heavy haunch, pale chest, visible paws, and a homeward-facing retreat. Decorative stride and snow puffs respect reduced motion; the original crouch/bound timings, collision width, stomp rule, IDs, and saves are preserved. See [the Frost Hare follow-up](docs/world-6-progress.md).
+
 **Version 0.27.0** opens World 9, The Nightbell Hotel, with five routes following The Broodmind. Eleven clue conversations reveal each route's hidden staff exit; the new native dialog pauses play and supports keyboard and touch. Five original hotel scores, procedural Canvas scenery and encounters, and replay fixtures extend the campaign to 45 routes and 73 Field guide entries. See the [World 9 plan](docs/world-9-plan.md) and [progress evidence](docs/world-9-progress.md).
 
 **Version 0.26.3** adds an in-guide detail view for each of the 65 entries, with original stories, larger illustrations, bounded zoom and native scroll panning. Locked silhouettes keep their identifying text and story private, while card focus returns predictably from Back and Escape.

@@ -92,6 +92,31 @@ record:
 The ice glaze was also re-cut: it overpaints the deck cap with an opaque cold-blue slab, specular
 line and travelling reflections, so the slick surface reads at 1× instead of blending into the snow.
 
+## Frost Hare follow-up · 0.27.1
+
+The hare previously moved from `-range` to `+range` during its two-hop bound, stayed at `+range` for
+the rest of the 2.9 s cycle, then wrapped to `-range` in one simulation step. The regression in
+`tests/snow.test.ts` checks the rendered/collision bounds on adjacent 60 Hz frames at the crouch,
+bound, retreat, and cycle boundaries. The hare now preserves the authored outbound timing and uses
+the final second of its existing cycle to return continuously to takeoff; the collision width,
+patrol envelope, stomp rule, route IDs, and saved progress do not change.
+
+The original Canvas sprite was redrawn with long ears, a continuous body silhouette, visible haunch
+and paws, a pale chest and face, and posture-specific crouch, two-hop, and left-facing retreat poses.
+The decorative stride and snow puffs stop under reduced motion, while the gameplay retreat and its
+direction cue remain. `tests/snow-art.test.ts` asserts distinct bound/retreat phases and retreat
+facing. A browser-rendered three-pose contact sheet was visually inspected.
+
+All five Frostfall routes still pass `validate`, `audit`, and their mandatory zero-stamp replays with
+zero retries; the existing route fixtures did not need retiming.
+
+For this 0.27.1 change, `npm run check` passes all 361 tests (including typecheck, lint, and
+formatting); `npm run build` passes; and `npm run test:pwa` passes offline reload and route controls
+in Chromium and WebKit. A clean `npm ci` and `npm audit --audit-level=low` report zero vulnerabilities
+after the inherited dev-tool `minimatch` lock entry advanced to 11.0.10. The Nightbell desktop/touch
+browser regression also passes. The production subpath walk remains open until the Frost Hare fix is
+merged and deployed.
+
 ## Open gates
 
 - A production-subpath walk of each route on the deployed build (the art review ran against the dev

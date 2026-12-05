@@ -98,8 +98,9 @@ lull with no push.
 
 Deterministic phases, original silhouettes, colour only supports shape.
 
-- **Frost hare** (`frost-hare`): low hare with long hind legs. Cycle 2.9 s — crouch 0.5, double
-  bound 1.4 (two arcs, 22 px and 14 px), settle 1.0. Stompable in every phase; contact damages.
+- **Frost hare** (`frost-hare`): long-eared hare with heavy hindquarters and a pale chest. Cycle
+  2.9 s — crouch 0.5, double bound 1.4 (two arcs, 22 px and 14 px), retreat 1.0 back to takeoff.
+  Stompable in every phase; contact damages.
 - **Icicle bat** (`icicle-bat`): a bat with a spiked ice crown hanging from a crevice. Cycle 3.8 s —
   hang 1.2, crack 0.4 (warning), drop 0.7, climb 1.5. Guarded while the crown is spiked (drop);
   stompable while hanging or climbing.
