@@ -114,13 +114,14 @@ For this 0.27.1 change, `npm run check` passes all 361 tests (including typechec
 formatting); `npm run build` passes; and `npm run test:pwa` passes offline reload and route controls
 in Chromium and WebKit. A clean `npm ci` and `npm audit --audit-level=low` report zero vulnerabilities
 after the inherited dev-tool `minimatch` lock entry advanced to 11.0.10. The Nightbell desktop/touch
-browser regression also passes. The production subpath walk remains open until the Frost Hare fix is
-merged and deployed.
+browser regression also passes. Live production smoke on `/super-enrique-world/` verified version
+0.27.1, World 6 → Powder Pass, and the Frost Hare's retreat pose. The service worker reports cache
+`0.27.1`; all eight precache assets return HTTP 200; and an offline reload renders the release.
 
 ## Open gates
 
-- A production-subpath walk of each route on the deployed build (the art review ran against the dev
-  server at 1280×800 and 393×852).
+- Production-subpath walks for the remaining four Frostfall routes; Powder Pass was verified live on
+  0.27.1 (the art review also ran against the dev server at 1280×800 and 393×852).
 - An all-three-stamp replay fixture per route; the world ships with the mandatory fixtures only, the
   same gate world 5 carried.
 - Physical-device playtest for touch comfort and frame pacing on the iPad.
