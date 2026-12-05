@@ -30,6 +30,11 @@ import asteroidRunReplay from "./fixtures/asteroid-run-main.json" with { type: "
 import nebulaReefReplay from "./fixtures/nebula-reef-main.json" with { type: "json" };
 import orbitalWreckReplay from "./fixtures/orbital-wreck-main.json" with { type: "json" };
 import broodmindReplay from "./fixtures/the-broodmind-main.json" with { type: "json" };
+import grandLobbyReplay from "./fixtures/nightbell-grand-lobby-main.json" with { type: "json" };
+import serviceStairwellReplay from "./fixtures/nightbell-service-stairwell-main.json" with { type: "json" };
+import gildedBallroomReplay from "./fixtures/nightbell-gilded-ballroom-main.json" with { type: "json" };
+import quietWingReplay from "./fixtures/nightbell-quiet-wing-main.json" with { type: "json" };
+import thirteenthFloorReplay from "./fixtures/nightbell-thirteenth-floor-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -88,6 +93,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "nebula-reef",
       "orbital-wreck",
       "the-broodmind",
+      "nightbell-grand-lobby",
+      "nightbell-service-stairwell",
+      "nightbell-gilded-ballroom",
+      "nightbell-quiet-wing",
+      "nightbell-thirteenth-floor",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -101,6 +111,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
   assert.equal(getNextLevel("dye-steps")?.id, "counterweight-yard");
   assert.equal(getNextLevel("counterweight-yard")?.id, "roofline-exchange");
   assert.equal(getNextLevel("storm-crown")?.id, "lantern-landing");
+  assert.equal(getNextLevel("the-broodmind")?.id, "nightbell-grand-lobby");
+  assert.equal(
+    isLevelUnlocked("nightbell-grand-lobby", ["the-broodmind"]),
+    true,
+  );
   assert.equal(getUnlockPrerequisite("dye-steps"), undefined);
   assert.equal(getUnlockPrerequisite("counterweight-yard")?.id, "dye-steps");
   assert.equal(
@@ -111,7 +126,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 40);
+  assert.equal(LEVELS.length, 45);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -180,6 +195,7 @@ test("every route has a deterministic no-stamp path to its exit", () => {
         left?: boolean;
         right?: boolean;
         jump?: boolean;
+        talk?: boolean;
       }[]
     > = {
       "candy-market": candyMainReplay,
@@ -211,6 +227,11 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       "nebula-reef": nebulaReefReplay,
       "orbital-wreck": orbitalWreckReplay,
       "the-broodmind": broodmindReplay,
+      "nightbell-grand-lobby": grandLobbyReplay,
+      "nightbell-service-stairwell": serviceStairwellReplay,
+      "nightbell-gilded-ballroom": gildedBallroomReplay,
+      "nightbell-quiet-wing": quietWingReplay,
+      "nightbell-thirteenth-floor": thirteenthFloorReplay,
     };
     const fixture = replayFixtures[level.id];
     if (fixture) {
@@ -227,6 +248,7 @@ test("every route has a deterministic no-stamp path to its exit", () => {
               ...idle,
               right: segment.right ?? false,
               jump: segment.jump ?? false,
+              talkPressed: segment.talk ?? false,
             },
             1 / 60,
           );
@@ -240,6 +262,10 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       );
       assert.equal(attempt.run.deaths, 0);
       assert.equal(attempt.run.collected.size, 0);
+      if (level.hotel) {
+        assert.equal(attempt.foundClues.size, level.hotel.clues.length);
+        assert.equal(attempt.taken.size, 0);
+      }
       continue;
     }
     const mainPlatforms = level.platforms.filter(

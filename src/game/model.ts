@@ -131,6 +131,7 @@ export type Debris = {
 export type Vine = { x: number; y: number; w: number; h: number };
 
 export type Level = {
+  hotel?: { clues: HotelClue[] };
   ferries?: Ferry[];
   lifts?: (Platform & { travelY: number; period: number })[];
   updrafts?: { x: number; y: number; w: number; h: number; strength: number }[];
@@ -162,6 +163,33 @@ export type Level = {
   enemies: Enemy[];
   powerUps: PowerUp[];
 };
+
+export type HotelClue = {
+  id: string;
+  name: string;
+  text: string;
+  x: number;
+  y: number;
+  kind: "staff" | "guest";
+};
+
+export function hotelClueInRange(clue: HotelClue, player: MotionState) {
+  return (
+    Math.hypot(
+      player.x + PLAYER.width / 2 - clue.x,
+      player.y + PLAYER.height / 2 - clue.y,
+    ) <= 48
+  );
+}
+
+export function hotelExitRevealed(
+  level: Level,
+  foundClues: ReadonlySet<string>,
+) {
+  return Boolean(
+    level.hotel && level.hotel.clues.every((clue) => foundClues.has(clue.id)),
+  );
+}
 
 export type Rectangle = { x: number; y: number; w: number; h: number };
 
@@ -230,6 +258,39 @@ export function validateLevel(level: Level): string[] {
     errors.push("Pickup and checkpoint ids must be unique.");
   if (level.stamps.length !== 3)
     errors.push("A route must define exactly three copper stamps.");
+  if (level.hotel) {
+    const clueIds = level.hotel.clues.map(({ id }) => id);
+    if (
+      (clueIds.length !== 2 && clueIds.length !== 3) ||
+      new Set(clueIds).size !== clueIds.length ||
+      level.hotel.clues.some(
+        (clue) =>
+          !clue.id.startsWith(`${level.id}-`) ||
+          !clue.name.trim() ||
+          !clue.text.trim() ||
+          !Number.isFinite(clue.x) ||
+          !Number.isFinite(clue.y),
+      )
+    )
+      errors.push(
+        "Hotel routes need two or three unique, route-prefixed clues.",
+      );
+    if (
+      level.hotel.clues.some(
+        (clue) =>
+          clue.x < 0 ||
+          clue.x > level.width ||
+          !level.platforms.some(
+            (platform) =>
+              platform.solid &&
+              platform.x <= clue.x &&
+              clue.x <= platform.x + platform.w &&
+              platform.y === clue.y,
+          ),
+      )
+    )
+      errors.push("Hotel clues must stand on reachable permanent route decks.");
+  }
   for (const platform of level.platforms) {
     if (
       ![platform.x, platform.y, platform.w, platform.h].every(
@@ -590,6 +651,7 @@ export type InputState = {
   jump: boolean;
   jumpPressed?: boolean;
   attackPressed?: boolean;
+  talkPressed?: boolean;
 };
 export type MotionState = {
   x: number;

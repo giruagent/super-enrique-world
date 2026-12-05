@@ -188,6 +188,7 @@ try {
                 debris,
                 enemies,
                 powerUps,
+                hotel,
               }) => ({
                 id,
                 title,
@@ -217,6 +218,9 @@ try {
                   debrisFields: debris?.length ?? 0,
                   enemies: [...new Set(enemies.map(({ kind }) => kind))],
                   powerUps: [...new Set(powerUps.map(({ kind }) => kind))],
+                  hotelClues: hotel?.clues.length ?? 0,
+                  clueNames: hotel?.clues.map(({ name }) => name) ?? [],
+                  exitGated: Boolean(hotel),
                 },
               }),
             ),
@@ -298,6 +302,9 @@ try {
             powerKinds: [...new Set(level.powerUps.map(({ kind }) => kind))],
             checkpoints: level.checkpoints.length,
             stamps: level.stamps.length,
+            hotelClues: level.hotel?.clues.length ?? 0,
+            clueNames: level.hotel?.clues.map(({ name }) => name) ?? [],
+            exitGated: Boolean(level.hotel),
             assessment:
               "Composition evidence only; inspect decisions, rewards, recovery and playability through replays and playtesting.",
           },
@@ -334,6 +341,9 @@ try {
               gravityZones: level.gravities?.length ?? 0,
               laserGates: level.lasers?.length ?? 0,
               debrisFields: level.debris?.length ?? 0,
+              hotelClues: level.hotel?.clues.length ?? 0,
+              exitGatedByAllClues: Boolean(level.hotel),
+              requiredClueCount: level.hotel?.clues.length ?? 0,
               terrain: level.platforms.map(({ x, y, w, solid }) => ({
                 from: x,
                 to: x + w,
@@ -493,17 +503,25 @@ try {
         left = false,
         right = false,
         jump = false,
+        talk = false,
       } of segments) {
         if (
           !Number.isInteger(count) ||
           count < 1 ||
           frames + count > 36000 ||
-          ![left, right, jump].every((value) => typeof value === "boolean")
+          ![left, right, jump, talk].every(
+            (value) => typeof value === "boolean",
+          )
         )
           throw new Error("Invalid replay input or frame budget exceeded.");
         for (let frame = 0; frame < count; frame++) {
           frames++;
-          const result = stepRun(attempt, level, { left, right, jump }, 1 / 60);
+          const result = stepRun(
+            attempt,
+            level,
+            { left, right, jump, talkPressed: talk },
+            1 / 60,
+          );
           attempt = result.attempt;
           const frameUsage = replayUsage(attempt.player, level, attempt.time);
           usage.lowGravityFrames += frameUsage.lowGravityFrames;
@@ -522,6 +540,7 @@ try {
             retries: attempt.run.deaths,
             ...usage,
             stamps: [...attempt.run.collected],
+            clues: [...attempt.foundClues],
             defeated: [...attempt.defeated].map(
               (enemy) => bossName(enemy) ?? enemy.kind,
             ),

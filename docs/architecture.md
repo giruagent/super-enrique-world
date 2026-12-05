@@ -9,7 +9,7 @@ The app is a static TypeScript/Vite PWA. A custom Canvas 2D renderer draws the 4
 | src/main.ts                  | App startup and production worker registration.                                                                         |
 | src/game/app.ts              | Data-driven Canvas renderer, responsive camera, keyboard and multi-pointer adapters, campaign scenes, and DOM feedback. |
 | src/game/model.ts            | Shared level types, bounds validation, movement, and progress rules.                                                    |
-| src/game/levels/index.ts     | Ten-route campaign catalog and sequential unlock rules.                                                                 |
+| src/game/levels/index.ts     | 45-route campaign catalog and sequential unlock rules.                                                                  |
 | src/game/assets/enrique.ts   | Validates atlas rectangles and reads named animations from the unmodified map.                                          |
 | src/game/levels/dye-steps.ts | Authored Dye Steps geometry, patrols, props, and pickups.                                                               |
 | src/game/run.ts              | Fixed-step attempt state, retries, and events consumed by the browser UI.                                               |
@@ -46,3 +46,7 @@ Presentation effects are bounded by lifetime. The renderer discards expired effe
 World IDs and five-slot route groups live in worlds.ts. Only published routes enter LEVELS, so unfinished routes cannot be played or written into a save. Existing version-1 progress is unchanged. The world map can preview each region, and selecting a playable route selects its world.
 
 terrain.ts evaluates deterministic ferry and lift positions and carries grounded riders before normal movement. They are one-way platforms with eased travel and endpoint rests. Airborne updrafts use route-authored bounds and lift strength, and remain subject to normal jump and sail input. The fixed-step run clock drives their position; pause and retry require no independent timer. Checkpoints remain on permanent terrain. Glasswater artwork and route-specific backdrops live in glasswater-art.ts. Route-specific local motifs are sequenced in audio.ts. The Tidekeeper's attack and crown vulnerability are simulation states in encounters.ts and run.ts; the browser adapter renders the wave and accessible boss meter.
+
+## Nightbell Hotel (0.27.0)
+
+`Level.hotel.clues` stores authored speaker names, text, locations, and staff/guest kind. `hotelClueInRange` and `hotelExitRevealed` are pure model helpers shared by simulation, rendering, and validation. `Attempt.foundClues` is route-attempt state: it survives retry reconstruction but is absent from the version-1 save and clears on a fresh attempt. `talkPressed` enters through the existing input adapter; the app presents clue events through a native dialog and pauses simulation/audio until dismissal. `hotel-art.ts` and `hotel-enemy-art.ts` draw all new scenes and encounters from Canvas primitives. Route-track indices append after the existing 40 tracks so previously authored routes keep their music.

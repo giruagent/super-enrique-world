@@ -93,11 +93,22 @@ import {
   starGuardianWaves,
   stranglerWaves,
   tidekeeperWave,
+  hotelBossWaves,
+  isHotelEnemy,
   type Enemy,
   type PowerUp,
 } from "./encounters.ts";
 import { DYE_STEPS } from "./levels/dye-steps.ts";
 import { GameAudio } from "./audio.ts";
+import {
+  drawHotelBackdrop,
+  drawHotelBelt,
+  drawHotelDeck,
+  drawHotelExit,
+  drawHotelLift,
+  drawHotelNpc,
+} from "./hotel-art.ts";
+import { drawHotelEnemy, drawHotelWave } from "./hotel-enemy-art.ts";
 import { drawDyeDeck, drawDyeLoom } from "./dye-art.ts";
 import { makeAttempt, stepRun } from "./run.ts";
 import {
@@ -118,7 +129,14 @@ import {
   ATLAS_FILE,
   SPRITE_MAP_FILE,
 } from "./assets/enrique.ts";
-import { PLAYER, stepPlayer, validateLevel, type Level } from "./model.ts";
+import {
+  PLAYER,
+  hotelClueInRange,
+  hotelExitRevealed,
+  stepPlayer,
+  validateLevel,
+  type Level,
+} from "./model.ts";
 import {
   LEVELS,
   getNextLevel,
@@ -242,7 +260,9 @@ export function startGame() {
                   ? "World 7 · Ember Caldera · Lava rises on a timer, belts push the floor, geysers launch you. The Emberwright holds the anvil."
                   : id === "starfall-expanse"
                     ? "World 8 · Starfall Expanse · Low gravity bends jumps, lasers cycle and meteor shadows warn of impact. The Broodmind holds the signal."
-                    : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+                    : id === "nightbell-hotel"
+                      ? "World 9 · The Nightbell Hotel · Speak with staff and guests to reveal each unmarked exit. The Night Manager keeps the thirteenth floor."
+                      : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -250,7 +270,7 @@ export function startGame() {
     const button = document.createElement("button");
     button.type = "button";
     button.value = world.id;
-    // Six worlds no longer fit as text tabs on a phone: the chip carries the
+    // The world selector uses compact numbered chips: the chip carries the
     // number and the active world's title sits in the map header.
     button.textContent = String(index + 1);
     button.setAttribute("aria-label", `World ${index + 1} · ${world.title}`);
@@ -300,6 +320,13 @@ export function startGame() {
   )!;
   const actionButtons =
     touchControls.querySelectorAll<HTMLButtonElement>("[data-action]");
+  const talkButton = touchControls.querySelector<HTMLButtonElement>(
+    '[data-action="talk"]',
+  )!;
+  const hotelDialog = $("#hotel-dialog") as HTMLDialogElement;
+  const hotelSpeaker = $("#hotel-speaker");
+  const hotelClueText = $("#hotel-clue-text");
+  const hotelContinue = $("#hotel-continue") as HTMLButtonElement;
   const audio = new GameAudio();
   const soundButton = $("#sound-button");
   const soundState = $("#sound-state");
@@ -771,6 +798,34 @@ export function startGame() {
       live.textContent = "Game resumed.";
     }
   };
+  let hotelFocusReturn: HTMLElement | null = null;
+  const openHotelConversation = (
+    clue: NonNullable<Level["hotel"]>["clues"][number],
+  ) => {
+    hotelFocusReturn =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : playfield;
+    hotelSpeaker.textContent = clue.name;
+    hotelClueText.textContent = clue.text;
+    setMode("paused");
+    screens.pause.hidden = true;
+    hotelDialog.showModal();
+    hotelContinue.focus({ preventScroll: true });
+  };
+  hotelContinue.addEventListener("click", () => hotelDialog.close());
+  hotelDialog.addEventListener("close", () => {
+    setMode("playing");
+    const target = hotelFocusReturn;
+    hotelFocusReturn = null;
+    if (
+      target?.isConnected &&
+      !target.closest("[hidden]") &&
+      !target.closest("[inert]")
+    )
+      target.focus({ preventScroll: true });
+    else playfield.focus({ preventScroll: true });
+  });
   const closeGallery = () => {
     closeGalleryDetail(false);
     setMode("menu");
@@ -968,6 +1023,7 @@ export function startGame() {
   );
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
+    if (hotelDialog.open) return;
     if (key === "tab" && mode === "gallery") {
       const focusable = Array.from(
         screens.gallery.querySelectorAll<HTMLButtonElement>(
@@ -1038,6 +1094,7 @@ export function startGame() {
         "a",
         "d",
         "x",
+        "e",
         "escape",
         "p",
       ].includes(key)
@@ -1050,6 +1107,7 @@ export function startGame() {
       controls.setKeyboard("right", true, key);
     if (key === " " || key === "z") controls.setKeyboard("jump", true, key);
     if (key === "x") controls.setKeyboard("attack", true, key);
+    if (key === "e" && level.hotel) controls.setKeyboard("talk", true, key);
   });
   window.addEventListener("keyup", (event) => {
     const key = event.key.toLowerCase();
@@ -1059,6 +1117,7 @@ export function startGame() {
       controls.setKeyboard("right", false, key);
     if (key === " " || key === "z") controls.setKeyboard("jump", false, key);
     if (key === "x") controls.setKeyboard("attack", false, key);
+    if (key === "e") controls.setKeyboard("talk", false, key);
   });
   window.addEventListener("blur", () => {
     clearInputs();
@@ -1179,13 +1238,15 @@ export function startGame() {
       const action = button.dataset.action;
       button.classList.toggle(
         "held",
-        action === "attack"
-          ? input.attackPressed
-          : action === "jump"
-            ? input.jump
-            : action === "left"
-              ? input.left
-              : input.right,
+        action === "talk"
+          ? input.talkPressed
+          : action === "attack"
+            ? input.attackPressed
+            : action === "jump"
+              ? input.jump
+              : action === "left"
+                ? input.left
+                : input.right,
       );
     }
     const previous = attempt;
@@ -1211,6 +1272,11 @@ export function startGame() {
       }
     }
     attempt = result.attempt;
+    const conversation = result.events.find(
+      (event) => event.kind === "clue" || event.kind === "conversation",
+    );
+    if (conversation?.kind === "clue" || conversation?.kind === "conversation")
+      openHotelConversation(conversation.clue);
     if (
       !previous.player.grounded &&
       attempt.player.grounded &&
@@ -1265,13 +1331,19 @@ export function startGame() {
             attempt.player.y + PLAYER.height,
           );
           const starCue =
-            event.name === "Sentinel Drone"
-              ? "sentinel-drone"
-              : event.name === "Hive Guardian"
-                ? "hive-guardian"
-                : event.name === "The Broodmind"
-                  ? "broodmind"
-                  : "stomp";
+            event.name === "The Bell Captain"
+              ? "bell-captain"
+              : event.name === "The Night Porter"
+                ? "night-porter"
+                : event.name === "The Night Manager"
+                  ? "night-manager"
+                  : event.name === "Sentinel Drone"
+                    ? "sentinel-drone"
+                    : event.name === "Hive Guardian"
+                      ? "hive-guardian"
+                      : event.name === "The Broodmind"
+                        ? "broodmind"
+                        : "stomp";
           audio.play(event.remaining ? starCue : "relay");
           showBanner(
             event.remaining
@@ -1368,6 +1440,23 @@ export function startGame() {
         attempt.player.x > level.exit.x - 100
       );
     });
+    const nearbyHotelClue = level.hotel?.clues
+      .filter((clue) => hotelClueInRange(clue, attempt.player))
+      .sort(
+        (first, second) =>
+          Math.hypot(
+            attempt.player.x + PLAYER.width / 2 - first.x,
+            attempt.player.y + PLAYER.height / 2 - first.y,
+          ) -
+          Math.hypot(
+            attempt.player.x + PLAYER.width / 2 - second.x,
+            attempt.player.y + PLAYER.height / 2 - second.y,
+          ),
+      )[0];
+    talkButton.hidden =
+      !nearbyHotelClue || mode !== "playing" || Boolean(death);
+    if (nearbyHotelClue)
+      talkButton.setAttribute("aria-label", `Talk to ${nearbyHotelClue.name}`);
     const bossWasHidden = bossStatus.hidden;
     const powerWasHidden = powerStatus.hidden;
     bossStatus.hidden = !guardian || Boolean(death);
@@ -1497,6 +1586,7 @@ export function startGame() {
     const snow = world === "frostfall-range";
     const ember = world === "ember-caldera";
     const star = world === "starfall-expanse";
+    const hotel = world === "nightbell-hotel";
     for (
       let layer = 0;
       !garden &&
@@ -1506,6 +1596,7 @@ export function startGame() {
       !snow &&
       !ember &&
       !star &&
+      !hotel &&
       layer < 3;
       layer++
     ) {
@@ -1521,7 +1612,17 @@ export function startGame() {
         context.fill();
       }
     }
-    if (garden)
+    if (hotel)
+      drawHotelBackdrop(
+        context,
+        decorCamera,
+        viewWidth,
+        viewHeight,
+        level.id,
+        prefersReducedMotion.matches ? 0 : elapsed,
+        prefersReducedMotion.matches,
+      );
+    else if (garden)
       drawConservatory(context, decorCamera, viewWidth, viewHeight, level.id);
     else if (beach) {
       if (level.id === "the-saltwarden")
@@ -1594,7 +1695,8 @@ export function startGame() {
         jungle ||
         snow ||
         ember ||
-        star
+        star ||
+        hotel
       )
         continue;
       const x =
@@ -1627,6 +1729,7 @@ export function startGame() {
       else if (snow) drawSnowPit(context, gap.x, gap.w, level.id);
       else if (ember) drawEmberPit(context, gap.x, gap.w, level.id);
       else if (star) drawStarPit(context, gap.x, gap.w, level.id);
+      else if (hotel) drawShaft(context, gap.x, gap.w, "#472b35");
       else if (level.id === "cookie-ovens") drawOvenPit(context, gap.x, gap.w);
       else if (level.id === "syrup-canals")
         drawSyrupCanalPit(context, gap.x, gap.w);
@@ -1660,6 +1763,10 @@ export function startGame() {
       }
       if (star) {
         drawStarDeck(context, platform, level.id);
+        continue;
+      }
+      if (hotel) {
+        drawHotelDeck(context, platform);
         continue;
       }
       context.fillStyle = level.palette.platform;
@@ -1734,6 +1841,22 @@ export function startGame() {
         prefersReducedMotion.matches ? 0 : encounterTime,
       );
     }
+    for (const clue of level.hotel?.clues ?? []) {
+      if (clue.x + 24 < cameraX || clue.x - 24 > cameraX + viewWidth) continue;
+      const recorded = attempt.foundClues.has(clue.id);
+      const pose = prefersReducedMotion.matches
+        ? 0
+        : Math.floor(elapsed * 1.2) % 3;
+      drawHotelNpc(
+        context,
+        clue,
+        clue.x,
+        clue.y,
+        recorded,
+        pose,
+        prefersReducedMotion.matches,
+      );
+    }
     for (const ferry of level.ferries ?? []) {
       const bounds = ferryBounds(ferry, encounterTime);
       if (beach) drawBeachRaft(context, bounds, level.id);
@@ -1745,7 +1868,8 @@ export function startGame() {
     }
     for (const lift of level.lifts ?? []) {
       const p = liftBounds(lift, encounterTime);
-      if (beach) drawBeachRaft(context, p, level.id);
+      if (hotel) drawHotelLift(context, p);
+      else if (beach) drawBeachRaft(context, p, level.id);
       else if (ember) drawBasaltFloat(context, p, level.id);
       else if (star) drawStarFloat(context, p);
       else drawGlassDeck(context, p, true);
@@ -1772,12 +1896,21 @@ export function startGame() {
       drawGustChannel(context, zone, elapsed, prefersReducedMotion.matches);
     for (const lava of level.lavas ?? [])
       drawLavaField(context, lava, encounterTime);
-    for (const belt of level.belts ?? [])
-      drawBeltRun(
-        context,
-        belt,
-        prefersReducedMotion.matches ? 0 : encounterTime,
-      );
+    for (const belt of level.belts ?? []) {
+      if (hotel)
+        drawHotelBelt(
+          context,
+          belt,
+          encounterTime,
+          prefersReducedMotion.matches,
+        );
+      else
+        drawBeltRun(
+          context,
+          belt,
+          prefersReducedMotion.matches ? 0 : encounterTime,
+        );
+    }
     for (const geyser of level.geysers ?? [])
       drawGeyserVent(
         context,
@@ -1819,15 +1952,25 @@ export function startGame() {
         context.restore();
       }
     if (
+      (!hotel || hotelExitRevealed(level, attempt.foundClues)) &&
       level.exit.x + level.exit.w > cameraX &&
       level.exit.x < cameraX + viewWidth
     ) {
-      drawExchange(
-        context,
-        level,
-        mode === "clear" || launchAt !== undefined,
-        prefersReducedMotion.matches ? 1 : elapsed - (launchAt ?? clearAt),
-      );
+      if (hotel)
+        drawHotelExit(
+          context,
+          level.exit,
+          level.palette,
+          elapsed,
+          prefersReducedMotion.matches,
+        );
+      else
+        drawExchange(
+          context,
+          level,
+          mode === "clear" || launchAt !== undefined,
+          prefersReducedMotion.matches ? 1 : elapsed - (launchAt ?? clearAt),
+        );
     }
     for (const enemy of level.enemies) {
       if (
@@ -1835,14 +1978,24 @@ export function startGame() {
         enemy.x + enemy.range + 54 > cameraX &&
         enemy.x - enemy.range - 54 < cameraX + viewWidth
       )
-        drawEnemy(
-          context,
-          enemy,
-          encounterTime,
-          attempt.bossHits.get(enemy) ?? 0,
-          prefersReducedMotion.matches,
-          elapsed - bossHitAt,
-        );
+        if (hotel && isHotelEnemy(enemy))
+          drawHotelEnemy(
+            context,
+            enemy,
+            enemyBounds(enemy, encounterTime, attempt.bossHits.get(enemy) ?? 0),
+            encounterTime,
+            attempt.bossHits.get(enemy) ?? 0,
+            prefersReducedMotion.matches,
+          );
+        else
+          drawEnemy(
+            context,
+            enemy,
+            encounterTime,
+            attempt.bossHits.get(enemy) ?? 0,
+            prefersReducedMotion.matches,
+            elapsed - bossHitAt,
+          );
       const waves = [
         ...(tidekeeperWave(enemy, attempt.time)
           ? [tidekeeperWave(enemy, attempt.time)!]
@@ -1892,6 +2045,11 @@ export function startGame() {
           attempt.time,
           attempt.bossHits.get(enemy) ?? 0,
         ),
+        ...hotelBossWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
       ];
       for (const wave of waves) {
         if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
@@ -1913,6 +2071,8 @@ export function startGame() {
           enemy.kind === "hive-guardian"
         )
           drawShockwave(context, wave);
+        else if (hotel && enemy.kind === "night-manager")
+          drawHotelWave(context, wave);
         else drawTidekeeperWave(context, wave);
       }
     }
@@ -1932,7 +2092,17 @@ export function startGame() {
       context.translate(centerX, centerY + pose.rise);
       context.rotate(pose.rotation);
       context.translate(-centerX, -centerY);
-      drawEnemy(context, effect.enemy, effect.time, bossHealth(effect.enemy));
+      if (hotel && isHotelEnemy(effect.enemy))
+        drawHotelEnemy(
+          context,
+          effect.enemy,
+          body,
+          effect.time,
+          bossHealth(effect.enemy),
+          prefersReducedMotion.matches,
+        );
+      else
+        drawEnemy(context, effect.enemy, effect.time, bossHealth(effect.enemy));
       context.restore();
       context.save();
       context.globalAlpha = pose.opacity;
@@ -1962,6 +2132,7 @@ export function startGame() {
           context,
           power,
           prefersReducedMotion.matches ? 0 : encounterTime,
+          hotel,
         );
     }
     if (

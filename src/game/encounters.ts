@@ -49,6 +49,13 @@ export const STAR_ENEMY_KINDS = [
   "gravity-jelly",
   "alien-stalker",
 ] as const;
+export const HOTEL_ENEMY_KINDS = [
+  "lost-luggage",
+  "linen-wisp",
+  "bell-cart",
+  "keyhole-mimic",
+  "sleepwalker-guest",
+] as const;
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
@@ -64,6 +71,7 @@ export const ENEMY_KINDS = [
   ...SNOW_ENEMY_KINDS,
   ...EMBER_ENEMY_KINDS,
   ...STAR_ENEMY_KINDS,
+  ...HOTEL_ENEMY_KINDS,
   "frost-sentinel",
   "glacier-golem",
   "rimewarden",
@@ -73,6 +81,9 @@ export const ENEMY_KINDS = [
   "sentinel-drone",
   "hive-guardian",
   "broodmind",
+  "bell-captain",
+  "night-porter",
+  "night-manager",
   "furnace",
   "sentinel",
   "colossus",
@@ -120,6 +131,9 @@ export const BOSS_NAMES = {
   "sentinel-drone": "Sentinel Drone",
   "hive-guardian": "Hive Guardian",
   broodmind: "The Broodmind",
+  "bell-captain": "The Bell Captain",
+  "night-porter": "The Night Porter",
+  "night-manager": "The Night Manager",
 } as const;
 
 export function bossName(enemy: Enemy) {
@@ -138,7 +152,10 @@ export function bossName(enemy: Enemy) {
     enemy.kind === "emberwright" ||
     enemy.kind === "sentinel-drone" ||
     enemy.kind === "hive-guardian" ||
-    enemy.kind === "broodmind"
+    enemy.kind === "broodmind" ||
+    enemy.kind === "bell-captain" ||
+    enemy.kind === "night-porter" ||
+    enemy.kind === "night-manager"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
@@ -151,7 +168,8 @@ export function bossHealth(enemy: Enemy) {
     enemy.kind === "strangler" ||
     enemy.kind === "rimewarden" ||
     enemy.kind === "emberwright" ||
-    enemy.kind === "broodmind"
+    enemy.kind === "broodmind" ||
+    enemy.kind === "night-manager"
     ? 6
     : 3;
 }
@@ -174,6 +192,71 @@ export const EMBERWRIGHT_CYCLE = 6.8;
 export const SENTINEL_DRONE_CYCLE = 4.8;
 export const HIVE_GUARDIAN_CYCLE = 5.4;
 export const BROODMIND_CYCLE = 7.0;
+export const HOTEL_BOSS_CYCLE = 6.8;
+export const HOTEL_GUARDIAN_CYCLE = 4.8;
+export function hotelBossStage(hits = 0) {
+  return hits < 2 ? 0 : hits < 4 ? 1 : 2;
+}
+
+export function hotelEnemyPhase(enemy: Enemy, time: number) {
+  const phase = cycleTime(time, 4.2);
+  if (enemy.kind === "lost-luggage") return phase < 2.7 ? "roll" : "latch";
+  if (enemy.kind === "linen-wisp") return phase < 2.4 ? "folded" : "billow";
+  if (enemy.kind === "bell-cart")
+    return phase < 0.8 ? "brake-warning" : phase < 2.3 ? "push" : "braked";
+  if (enemy.kind === "keyhole-mimic")
+    return phase < 1.0 ? "key-turn" : phase < 2.7 ? "guarded" : "latch-open";
+  if (enemy.kind === "sleepwalker-guest")
+    return phase < 2.1 ? "stroll" : "drowse";
+  return "still";
+}
+
+export function hotelEnemyMotion(enemy: Enemy, time: number) {
+  const phase = cycleTime(time, 4.2);
+  const direction = Math.floor(time / 4.2) % 2 === 0 ? 1 : -1;
+  if (enemy.kind === "linen-wisp")
+    return {
+      offset: Math.sin(time * 1.1) * enemy.range,
+      lift: 17 + Math.sin(time * 0.8) * 4,
+      width: 24,
+    };
+  if (enemy.kind === "sleepwalker-guest")
+    return { offset: Math.sin(time * 0.55) * enemy.range, lift: 0, width: 24 };
+  if (enemy.kind === "bell-cart")
+    return {
+      offset:
+        direction *
+        (-enemy.range + 2 * enemy.range * smoothstep((phase - 0.8) / 1.5)),
+      lift: 0,
+      width: 30,
+    };
+  if (enemy.kind === "keyhole-mimic")
+    return { offset: 0, lift: phase < 1 ? 2 : 0, width: 24 };
+  return {
+    offset:
+      direction * (-enemy.range + 2 * enemy.range * Math.min(1, phase / 2.7)),
+    lift: 0,
+    width: 27,
+  };
+}
+
+export function hotelEnemyStompGuarded(enemy: Enemy, time: number) {
+  if (enemy.kind === "linen-wisp")
+    return hotelEnemyPhase(enemy, time) !== "billow";
+  if (enemy.kind === "bell-cart")
+    return hotelEnemyPhase(enemy, time) !== "braked";
+  if (enemy.kind === "keyhole-mimic")
+    return hotelEnemyPhase(enemy, time) !== "latch-open";
+  return false;
+}
+
+export function isHotelGuardian(enemy: Enemy) {
+  return (
+    enemy.kind === "bell-captain" ||
+    enemy.kind === "night-porter" ||
+    enemy.kind === "night-manager"
+  );
+}
 export function colossusMotion(time: number) {
   const cycle = Math.floor(time / COLOSSUS_CYCLE);
   const elapsed = time - cycle * COLOSSUS_CYCLE;
@@ -188,6 +271,26 @@ export function moldmasterStage(hits = 0) {
 }
 
 export function bossPhase(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind === "bell-captain" || enemy.kind === "night-porter") {
+    const phase = time % HOTEL_GUARDIAN_CYCLE;
+    return phase < 0.9
+      ? "warning"
+      : phase < 2.7
+        ? "charge"
+        : phase < 4.2
+          ? "open"
+          : "recover";
+  }
+  if (enemy.kind === "night-manager") {
+    const phase = time % HOTEL_BOSS_CYCLE;
+    return phase < 1
+      ? "warning"
+      : phase < 3.2
+        ? "charge"
+        : phase < 5.0
+          ? "open"
+          : "recover";
+  }
   if (enemy.kind === "forge-sentinel") {
     const phase = time % FORGE_SENTINEL_CYCLE;
     const chargeEnd = hits >= 2 ? 2.25 : 2.4;
@@ -360,6 +463,47 @@ export function bossPhase(enemy: Enemy, time: number, hits = 0) {
       : elapsed < 3.25
         ? "open"
         : "recover";
+}
+
+export function hotelBossWaves(enemy: Enemy, time: number, hits = 0) {
+  if (enemy.kind === "bell-captain" || enemy.kind === "night-porter") {
+    const period = HOTEL_GUARDIAN_CYCLE;
+    const phase = cycleTime(time, period);
+    if (phase < 2.25 || phase >= 2.87) return [];
+    const cycle = Math.floor(time / period);
+    const direction = cycle % 2 === 0 ? 1 : -1;
+    const travel = ((phase - 2.25) / 0.62) * 210;
+    return [
+      {
+        x: enemy.x + direction * (34 + travel) - 18,
+        y: enemy.y - 10,
+        w: 36,
+        h: 8,
+        direction,
+        cycle,
+      },
+    ];
+  }
+  if (enemy.kind !== "night-manager") return [];
+  const cycle = Math.floor(time / HOTEL_BOSS_CYCLE);
+  const phase = time - cycle * HOTEL_BOSS_CYCLE;
+  const stage = hotelBossStage(hits);
+  const starts = stage < 2 ? [3.05] : [3.0, 4.0];
+  return starts.flatMap((start, index) => {
+    if (phase < start || phase >= start + 0.62) return [];
+    const direction = (cycle + stage + index) % 2 === 0 ? 1 : -1;
+    const travel = ((phase - start) / 0.62) * (stage === 2 ? 190 : 250);
+    return [
+      {
+        x: enemy.x + direction * (44 + travel) - 24,
+        y: enemy.y - 10,
+        w: 48,
+        h: 9,
+        direction,
+        cycle,
+      },
+    ];
+  });
 }
 
 export function tidekeeperMotion(enemy: Enemy, time: number) {
@@ -1188,6 +1332,10 @@ export function starStompGuarded(enemy: Enemy, time: number): boolean {
   return false;
 }
 
+export function isHotelEnemy(enemy: Enemy) {
+  return (HOTEL_ENEMY_KINDS as readonly string[]).includes(enemy.kind);
+}
+
 /** Beach patrol phases: shape and posture carry the state, colour only supports it. */
 export function beachEnemyPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "sand-crab") {
@@ -1347,7 +1495,8 @@ export function isFlyingEnemy(enemy: Enemy) {
     enemy.kind === "cinder-bat" ||
     enemy.kind === "ash-wisp" ||
     enemy.kind === "prism-ray" ||
-    enemy.kind === "gravity-jelly"
+    enemy.kind === "gravity-jelly" ||
+    enemy.kind === "linen-wisp"
   );
 }
 
@@ -1594,6 +1743,9 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const starMotion = isStarEnemy(enemy)
     ? starEnemyMotion(enemy, time)
     : undefined;
+  const hotelMotion = isHotelEnemy(enemy)
+    ? hotelEnemyMotion(enemy, time)
+    : undefined;
   const moldMotion =
     enemy.kind === "moldmaster"
       ? moldmasterMotion(enemy, time, hits)
@@ -1601,36 +1753,44 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
   const w =
     enemy.kind === "colossus"
       ? 76
-      : enemy.kind === "emberwright" || enemy.kind === "broodmind"
+      : enemy.kind === "emberwright" ||
+          enemy.kind === "broodmind" ||
+          enemy.kind === "night-manager"
         ? 92
-        : enemy.kind === "tidekeeper" ||
-            enemy.kind === "moldmaster" ||
-            enemy.kind === "saltwarden" ||
-            enemy.kind === "strangler" ||
-            enemy.kind === "rimewarden"
-          ? 88
-          : enemy.kind === "frost-sentinel"
-            ? 40
-            : enemy.kind === "glacier-golem"
-              ? 46
-              : enemy.kind === "forge-sentinel" ||
-                  enemy.kind === "sentinel-drone"
-                ? 44
-                : enemy.kind === "slag-golem" || enemy.kind === "hive-guardian"
-                  ? 48
-                  : boss
-                    ? 36
-                    : (candyMotion?.width ??
-                      beachMotion?.width ??
-                      jungleMotion?.width ??
-                      snowMotion?.width ??
-                      emberMotion?.width ??
-                      starMotion?.width ??
-                      20);
+        : enemy.kind === "bell-captain" || enemy.kind === "night-porter"
+          ? 52
+          : enemy.kind === "tidekeeper" ||
+              enemy.kind === "moldmaster" ||
+              enemy.kind === "saltwarden" ||
+              enemy.kind === "strangler" ||
+              enemy.kind === "rimewarden"
+            ? 88
+            : enemy.kind === "frost-sentinel"
+              ? 40
+              : enemy.kind === "glacier-golem"
+                ? 46
+                : enemy.kind === "forge-sentinel" ||
+                    enemy.kind === "sentinel-drone"
+                  ? 44
+                  : enemy.kind === "slag-golem" ||
+                      enemy.kind === "hive-guardian"
+                    ? 48
+                    : boss
+                      ? 36
+                      : (candyMotion?.width ??
+                        beachMotion?.width ??
+                        jungleMotion?.width ??
+                        snowMotion?.width ??
+                        emberMotion?.width ??
+                        starMotion?.width ??
+                        hotelMotion?.width ??
+                        20);
   const h =
     enemy.kind === "colossus"
       ? 46
-      : enemy.kind === "tidekeeper" || enemy.kind === "moldmaster"
+      : enemy.kind === "night-manager" ||
+          enemy.kind === "tidekeeper" ||
+          enemy.kind === "moldmaster"
         ? 52
         : enemy.kind === "saltwarden" || enemy.kind === "strangler"
           ? 56
@@ -1662,6 +1822,7 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
     snowMotion?.lift ??
     emberMotion?.lift ??
     starMotion?.lift ??
+    hotelMotion?.lift ??
     (enemy.kind === "hopper"
       ? 21 * Math.max(0, Math.sin(phase * 2))
       : drone || enemy.kind === "moth"
@@ -1709,21 +1870,26 @@ export function enemyBounds(enemy: Enemy, time: number, hits = 0) {
                                       ? enemy.x + snowMotion.offset - w / 2
                                       : emberMotion
                                         ? enemy.x + emberMotion.offset - w / 2
-                                        : starMotion
-                                          ? enemy.x + starMotion.offset - w / 2
-                                          : enemy.x +
-                                            (enemy.kind === "reedling" ||
-                                            enemy.kind === "moth"
-                                              ? Math.max(
-                                                  -1,
-                                                  Math.min(
-                                                    1,
-                                                    Math.sin(time * 1.05) * 1.3,
-                                                  ),
-                                                )
-                                              : Math.sin(phase)) *
-                                              enemy.range -
-                                            w / 2,
+                                        : hotelMotion
+                                          ? enemy.x + hotelMotion.offset - w / 2
+                                          : starMotion
+                                            ? enemy.x +
+                                              starMotion.offset -
+                                              w / 2
+                                            : enemy.x +
+                                              (enemy.kind === "reedling" ||
+                                              enemy.kind === "moth"
+                                                ? Math.max(
+                                                    -1,
+                                                    Math.min(
+                                                      1,
+                                                      Math.sin(time * 1.05) *
+                                                        1.3,
+                                                    ),
+                                                  )
+                                                : Math.sin(phase)) *
+                                                enemy.range -
+                                              w / 2,
     y: enemy.y - h - lift - (moldMotion?.lift ?? 0),
     w,
     h,

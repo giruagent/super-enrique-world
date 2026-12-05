@@ -735,6 +735,44 @@ h2 {
   color: #281a28;
   font-size: 0.8rem;
 }
+.touch-controls .talk-button {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  width: 68px;
+  min-width: 68px;
+  min-height: 56px;
+  aspect-ratio: auto;
+  border-radius: 16px;
+  transform: translateX(-50%);
+  background: #f3d996;
+  color: #261c2d;
+  font-size: 0.78rem;
+}
+.hotel-dialog {
+  width: min(34rem, calc(100vw - 32px));
+  border: 2px solid #c7a85e;
+  border-radius: 18px;
+  padding: 24px;
+  background: #142b35;
+  color: #fff4df;
+  box-shadow: 0 18px 60px #050b16a8;
+}
+.hotel-dialog::backdrop {
+  background: #061019c9;
+}
+.hotel-dialog h2 {
+  margin: 0 0 12px;
+  color: #f4d890;
+}
+.hotel-dialog p {
+  margin: 0 0 22px;
+  line-height: 1.55;
+}
+.hotel-dialog button {
+  min-width: 44px;
+  min-height: 44px;
+}
 .touch-controls .weapon-button {
   /* Stacked above Jump instead of joining the row: adding it must never shift
      the Jump button, which players hold by muscle memory. */
@@ -1481,6 +1519,12 @@ h2 {
     repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
     linear-gradient(145deg, #3b2a6e, #0a0718 88%);
   border-color: #a99cffaa;
+}
+.route-map[data-world="nightbell-hotel"] {
+  background:
+    repeating-linear-gradient(135deg, #ffffff0a 0 2px, transparent 2px 10px),
+    linear-gradient(145deg, #356c70, #10232d 88%);
+  border-color: #d2b66faa;
 }
 .route-map[data-world="ember-caldera"] {
   background:

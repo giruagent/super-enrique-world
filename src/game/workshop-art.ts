@@ -579,6 +579,7 @@ export function drawPowerUp(
   ctx: CanvasRenderingContext2D,
   power: PowerUp,
   time: number,
+  hotelTheme = false,
 ) {
   const guard = power.kind === "guard";
   ctx.save();
@@ -587,16 +588,65 @@ export function drawPowerUp(
   ctx.beginPath();
   ctx.arc(0, 0, 8, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = {
-    guard: "#8af3eb",
-    spring: "#f7dd85",
-    sail: "#f7a9da",
-    overdrive: "#ffe5a6",
-  }[power.kind];
+  ctx.strokeStyle = hotelTheme
+    ? "#e1c77b"
+    : {
+        guard: "#8af3eb",
+        spring: "#f7dd85",
+        sail: "#f7a9da",
+        overdrive: "#ffe5a6",
+      }[power.kind];
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
-  if (guard) {
+  if (hotelTheme && guard) {
+    ctx.moveTo(0, -5);
+    ctx.lineTo(5, -2);
+    ctx.lineTo(4, 3);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-4, 3);
+    ctx.lineTo(-5, -2);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = "#f3e4b7";
+    ctx.fillRect(-1, -3, 2, 6);
+    ctx.fillRect(-3, -1, 6, 2);
+    ctx.restore();
+    return;
+  }
+  if (hotelTheme && power.kind === "spring") {
+    ctx.moveTo(-5, -3);
+    ctx.lineTo(-1, -3);
+    ctx.lineTo(-1, 1);
+    ctx.lineTo(4, 1);
+    ctx.lineTo(5, 4);
+    ctx.lineTo(-5, 4);
+    ctx.closePath();
+    ctx.moveTo(-5, 1);
+    ctx.lineTo(1, 1);
+    ctx.moveTo(-4, -5);
+    ctx.lineTo(4, -5);
+  } else if (hotelTheme && power.kind === "sail") {
+    ctx.moveTo(-5, 4);
+    ctx.lineTo(-4, -4);
+    ctx.lineTo(4, -5);
+    ctx.lineTo(5, 4);
+    ctx.closePath();
+    ctx.moveTo(-3, 1);
+    ctx.lineTo(3, -2);
+  } else if (hotelTheme && power.kind === "overdrive") {
+    ctx.moveTo(-3, -5);
+    ctx.lineTo(3, -5);
+    ctx.lineTo(4, 4);
+    ctx.lineTo(-4, 4);
+    ctx.closePath();
+    ctx.moveTo(3, -2);
+    ctx.lineTo(6, -2);
+    ctx.lineTo(6, 1);
+    ctx.lineTo(4, 1);
+    ctx.moveTo(-2, -7);
+    ctx.lineTo(2, -7);
+  } else if (guard) {
     ctx.moveTo(-4, -3);
     ctx.lineTo(4, -3);
     ctx.lineTo(3, 2);

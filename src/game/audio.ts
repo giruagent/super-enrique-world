@@ -8,7 +8,10 @@ type Cue =
   | "clear"
   | "sentinel-drone"
   | "hive-guardian"
-  | "broodmind";
+  | "broodmind"
+  | "bell-captain"
+  | "night-porter"
+  | "night-manager";
 
 const melodies = [
   [
@@ -206,6 +209,31 @@ const melodies = [
     66, 0, 67, 73, 72, 66, 63, 0, 61, 0, 66, 70, 73, 70, 66, 0, 63, 0, 68, 72,
     75, 72, 68, 0, 67, 68, 70, 66, 63, 61, 60, 0,
   ],
+  // Grand Lobby: a warm, measured midnight waltz.
+  [
+    72, 0, 76, 79, 0, 76, 74, 0, 69, 0, 74, 77, 0, 76, 74, 0, 72, 0, 77, 81, 0,
+    79, 77, 0, 76, 0, 79, 84, 0, 79, 76, 0,
+  ],
+  // Service Stairwell: descending brass steps under a soft laundry pulse.
+  [
+    76, 0, 74, 72, 0, 69, 72, 0, 71, 0, 74, 77, 0, 74, 71, 0, 69, 0, 72, 76, 0,
+    74, 72, 0, 67, 0, 71, 74, 0, 72, 69, 0,
+  ],
+  // Gilded Ballroom: a second offbeat pulse joins the hotel waltz.
+  [
+    79, 0, 84, 0, 83, 79, 76, 0, 74, 0, 79, 83, 0, 81, 79, 0, 77, 0, 81, 86, 0,
+    84, 81, 0, 76, 0, 81, 84, 0, 83, 79, 0,
+  ],
+  // Quiet Wing: muted mirrored notes leave room between each phrase.
+  [
+    69, 0, 72, 0, 76, 0, 74, 0, 67, 0, 71, 0, 74, 0, 72, 0, 69, 0, 74, 0, 77, 0,
+    76, 0, 65, 0, 69, 0, 72, 0, 69, 0,
+  ],
+  // Thirteenth Floor: the waltz resolves upward before the final bell.
+  [
+    60, 0, 67, 72, 0, 76, 79, 0, 77, 0, 81, 84, 0, 81, 79, 0, 76, 0, 79, 84, 0,
+    88, 86, 0, 84, 0, 81, 79, 0, 76, 72, 0,
+  ],
 ] as const;
 const bass = [
   [48, 45, 53, 55, 45, 53, 52, 55, 48, 53, 52, 55, 48, 45, 53, 48],
@@ -248,6 +276,11 @@ const bass = [
   [41, 45, 38, 40],
   [31, 38, 34, 36],
   [30, 31, 36, 27],
+  [41, 48, 45, 43],
+  [38, 45, 41, 36],
+  [43, 50, 47, 43],
+  [36, 43, 40, 38],
+  [29, 36, 31, 36],
 ];
 const cues: Record<Cue, number[]> = {
   jump: [64, 71],
@@ -260,6 +293,9 @@ const cues: Record<Cue, number[]> = {
   "sentinel-drone": [36, 36],
   "hive-guardian": [61, 49],
   broodmind: [58, 65, 70],
+  "bell-captain": [72, 79, 84],
+  "night-porter": [55, 62, 67],
+  "night-manager": [48, 60, 72, 67],
 };
 
 const storageKey = "super-enrique-world.sound";
@@ -373,7 +409,7 @@ export class GameAudio {
     const tempo = [
       112, 126, 136, 102, 118, 96, 116, 104, 98, 108, 110, 120, 114, 122, 94,
       118, 104, 112, 100, 92, 100, 108, 116, 92, 84, 108, 116, 102, 96, 104, 96,
-      104, 116, 122, 108, 144, 132, 160, 124, 112,
+      104, 116, 122, 108, 144, 132, 160, 124, 112, 104, 96, 112, 88, 80,
     ][this.track]!;
     // Ember and Starfall arrangements specify literal milliseconds per step;
     // earlier worlds retain the original tempo conversion unchanged.

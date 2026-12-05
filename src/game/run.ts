@@ -29,6 +29,12 @@ import {
   SENTINEL_DRONE_CYCLE,
   HIVE_GUARDIAN_CYCLE,
   BROODMIND_CYCLE,
+  HOTEL_BOSS_CYCLE,
+  HOTEL_GUARDIAN_CYCLE,
+  hotelBossWaves,
+  hotelEnemyStompGuarded,
+  isHotelEnemy,
+  isHotelGuardian,
   shellbudOpen,
   snowGuardianWaves,
   snowStompGuarded,
@@ -57,6 +63,8 @@ import {
   playerTouchesExit,
   respawn,
   touchedCheckpoint,
+  hotelClueInRange,
+  hotelExitRevealed,
   type Checkpoint,
   type InputState,
   type Level,
@@ -81,6 +89,7 @@ export type Attempt = {
   hitGraceUntil: number;
   defeated: ReadonlySet<Enemy>;
   taken: ReadonlySet<PowerUp>;
+  foundClues: ReadonlySet<string>;
 };
 
 export type RunEvent =
@@ -106,7 +115,11 @@ export type RunEvent =
       toX: number;
       toY: number;
     }
-  | { kind: "relay"; checkpoint: Checkpoint };
+  | { kind: "relay"; checkpoint: Checkpoint }
+  | {
+      kind: "clue" | "conversation";
+      clue: NonNullable<Level["hotel"]>["clues"][number];
+    };
 
 export function makeAttempt(level: Level, run = makeRun(level)): Attempt {
   const player = {
@@ -137,6 +150,7 @@ export function makeAttempt(level: Level, run = makeRun(level)): Attempt {
     hitGraceUntil: 0,
     defeated: new Set(),
     taken: new Set(),
+    foundClues: new Set(),
   };
 }
 
@@ -161,7 +175,7 @@ export function stepRun(
   const damageBoss = (enemy: Enemy, source: "stomp" | "pulse") => {
     const name = bossName(enemy);
     if (!name) return;
-    if (isSixHitBoss(enemy))
+    if (isSixHitBoss(enemy) || isHotelGuardian(enemy))
       next.bossAttackCycles = new Map([
         ...next.bossAttackCycles,
         [enemy, Math.floor(time / bossCycleSeconds(enemy))],
@@ -190,13 +204,11 @@ export function stepRun(
         [...attempt.defeated].filter((enemy) => bossName(enemy)),
       ),
       bossHits: attempt.bossHits,
+      foundClues: attempt.foundClues,
     },
     events: [{ kind: "retry" }] satisfies RunEvent[],
   });
-  if (player.y > 300) {
-    console.error("DEBUG_FALL", time, player.x, player.y);
-    return retry();
-  }
+  if (player.y > 300) return retry();
   if (
     lavaBurns(player, level, time) ||
     laserBurns(player, level, time) ||
@@ -205,6 +217,28 @@ export function stepRun(
     return retry();
   if (player.reboundPhase === "launch") events.push({ kind: "bounce" });
   else if (player.vy < attempt.player.vy - 150) events.push({ kind: "jump" });
+
+  if (input.talkPressed && level.hotel) {
+    const clue = level.hotel.clues
+      .filter((candidate) => hotelClueInRange(candidate, next.player))
+      .sort(
+        (first, second) =>
+          Math.hypot(
+            next.player.x + PLAYER.width / 2 - first.x,
+            next.player.y + PLAYER.height / 2 - first.y,
+          ) -
+          Math.hypot(
+            next.player.x + PLAYER.width / 2 - second.x,
+            next.player.y + PLAYER.height / 2 - second.y,
+          ),
+      )[0];
+    if (clue) {
+      if (!next.foundClues.has(clue.id)) {
+        next.foundClues = new Set([...next.foundClues, clue.id]);
+        events.push({ kind: "clue", clue });
+      } else events.push({ kind: "conversation", clue });
+    }
+  }
 
   const livingBosses = level.enemies.filter(
     (enemy) => bossName(enemy) && !next.defeated.has(enemy),
@@ -312,7 +346,7 @@ export function stepRun(
       target &&
       !bossGuarded(target.enemy, time, next.bossHits.get(target.enemy) ?? 0) &&
       !(
-        isSixHitBoss(target.enemy) &&
+        (isSixHitBoss(target.enemy) || isHotelGuardian(target.enemy)) &&
         next.bossAttackCycles.get(target.enemy) ===
           Math.floor(time / bossCycleSeconds(target.enemy))
       )
@@ -345,6 +379,7 @@ export function stepRun(
       ...emberwrightWaves(enemy, time, bossHits),
       ...starGuardianWaves(enemy, time, bossHits),
       ...broodmindWaves(enemy, time, bossHits),
+      ...hotelBossWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -354,17 +389,7 @@ export function stepRun(
         player.y + PLAYER.height > wave.y &&
         Math.max(next.hitGraceUntil, next.overdriveUntil) <= time
       ) {
-        if (!next.guard) {
-          console.error(
-            "DEBUG_WAVE",
-            enemy.kind,
-            time,
-            player.x,
-            player.y,
-            wave,
-          );
-          return retry();
-        }
+        if (!next.guard) return retry();
         next.guard = false;
         next.hitGraceUntil = time + 1.2;
         events.push({ kind: "shield-hit" });
@@ -385,6 +410,7 @@ export function stepRun(
     if (
       contact === "stomp" &&
       ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
+        (isHotelEnemy(enemy) && hotelEnemyStompGuarded(enemy, time)) ||
         candyStompGuarded(enemy, time) ||
         beachStompGuarded(enemy, time) ||
         jungleStompGuarded(enemy, time) ||
@@ -400,7 +426,7 @@ export function stepRun(
     if (
       contact === "stomp" &&
       (bossGuarded(enemy, time, bossHits) ||
-        (isSixHitBoss(enemy) &&
+        ((isSixHitBoss(enemy) || isHotelGuardian(enemy)) &&
           next.bossAttackCycles.get(enemy) ===
             Math.floor(time / bossCycleSeconds(enemy))))
     ) {
@@ -419,15 +445,26 @@ export function stepRun(
       next.player = stompBounce(player, enemy, time, bossHits);
       break;
     }
+    if (contact === "hit" && isHotelGuardian(enemy)) {
+      const bounds = enemyBounds(enemy, time, bossHits);
+      const movingLeft = player.x + PLAYER.width / 2 < bounds.x + bounds.w / 2;
+      next.player = {
+        ...player,
+        x: player.x + (movingLeft ? -3 : 3),
+        vx: movingLeft ? -110 : 110,
+        vy: -105,
+        grounded: false,
+        jumpHeld: false,
+      };
+      next.hitGraceUntil = time + 0.45;
+      break;
+    }
     if (
       contact === null ||
       Math.max(next.hitGraceUntil, next.overdriveUntil) > time
     )
       continue;
-    if (!next.guard) {
-      console.error("DEBUG_CONTACT", enemy.kind, time, player.x, player.y);
-      return retry();
-    }
+    if (!next.guard) return retry();
     next.guard = false;
     next.hitGraceUntil = time + 1.2;
     events.push({ kind: "shield-hit" });
@@ -457,7 +494,10 @@ export function stepRun(
     guardians.every((enemy) => next.defeated.has(enemy));
   if (level.completion === "guardians" && guardiansCleared) {
     events.push({ kind: "clear" });
-  } else if (playerTouchesExit(next.player, level)) {
+  } else if (
+    (!level.hotel || hotelExitRevealed(level, next.foundClues)) &&
+    playerTouchesExit(next.player, level)
+  ) {
     if (
       level.enemies.some(
         (enemy) => bossName(enemy) && !next.defeated.has(enemy),
@@ -485,6 +525,9 @@ const BOSS_CYCLE_SECONDS: Partial<Record<Enemy["kind"], number>> = {
   "sentinel-drone": SENTINEL_DRONE_CYCLE,
   "hive-guardian": HIVE_GUARDIAN_CYCLE,
   broodmind: BROODMIND_CYCLE,
+  "night-manager": HOTEL_BOSS_CYCLE,
+  "bell-captain": HOTEL_GUARDIAN_CYCLE,
+  "night-porter": HOTEL_GUARDIAN_CYCLE,
 };
 
 function bossCycleSeconds(enemy: Enemy) {

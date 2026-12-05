@@ -1,6 +1,6 @@
 # Game design
 
-Enrique carries the night delivery signal through five hillside workshop districts and into the Glasswater Conservatory. Every world contains five route slots, ending in a boss finale. World 2 progresses from Lantern Landing through lift gardens, a rainbell canopy, and the moonlit reservoir before its boss finale. The workshop uses indigo textiles, copper machinery, and warm light; Glasswater shifts to glazed roofs, pale stone, aquatic plants, and turquoise water.
+Enrique carries the night delivery signal through nine distinct worlds, each with five route slots. World 9, The Nightbell Hotel, follows The Broodmind and uses midnight teal, oxblood carpet, aged brass, warm ivory lamps, and dark walnut. Its welcoming but uncanny corridors, guest rooms, service lifts, ballroom and clockwork roof carry an original synthesized night-waltz motif.
 
 ## Campaign
 
@@ -16,11 +16,13 @@ World 2's route order is Lantern Landing, Turning Gardens, Rainbell Canopy, Rese
 
 World 3 is Candy World. Candy Market opens with gummy rebound pads and licorice-roller and sugar-hopper patrols along a market street. Cookie Ovens reuses the gummy launch as an oven-rack rhythm: each launch is followed by one gap, patrol, or optional climb, and the high cooling racks carry the stamps, overdrive, and spring while always returning to the low floor. Syrup Canals adds quay-edge timing: taffy pullers stretch, caramel drips become puddles, licorice eels arc over the water, marshmallow bobbers hover in the lock, and gumdrop sentries expose a brief stomp window. Spun Sugar Tower uses the remaining catalog enemies across a vertical climb. The Moldmaster closes the world with a six-hit gelatin guardian. It alternates high leaps, steam flight, and a faster press stage; each 6-second cycle ends in one open-crown stomp window, with landing spills and a harmless airborne body.
 
+World 9 follows Starfall Expanse. The Nightbell Hotel teaches clue conversations, then combines deterministic luggage belts and service lifts with five original hotel enemies, two three-hit guardians, and the six-hit Night Manager. Each route has two clues except the finale's three. E or the accessible Talk touch button opens a native dialog that pauses simulation and audio. Clues are attempt-local: retries preserve them, while restart or route change clears them. The hidden staff exit is neither drawn nor collidable until all route clues are recorded; guardian defeat remains an independent exit requirement.
+
 The map unlocks routes in order after each stored clear and supports replay. Stamps are optional and never gate completion. Each route has two lantern checkpoints. Touching a later lantern prevents earlier ones replacing it. A retry resets loose stamps, ordinary enemies, and power-ups. Guardian damage survives retries within the current run. Restarting or leaving the route resets the encounter.
 
 ## Movement and input
 
-Arrows or A/D move, Space or Z jumps, and P pauses. Touch supports simultaneous direction and jump, including sliding a direction thumb between buttons. Hold Jump for a higher jump. Ledge grace lasts 100 ms, and jump buffering lasts 120 ms. Solid decks block horizontal entry. Upper walkways can be crossed from below.
+Arrows or A/D move, Space or Z jumps, E talks to a nearby hotel guest or staff member, and P pauses. Touch supports simultaneous direction and jump, including sliding a direction thumb between buttons; Talk appears when a hotel NPC is in range. Hold Jump for a higher jump. Ledge grace lasts 100 ms, and jump buffering lasts 120 ms. Solid decks block horizontal entry. Upper walkways can be crossed from below.
 
 Blur, pause, restart, and route exit clear input. Defeat and clear sequences discard input until play resumes. The camera follows high jumps on short landscape screens and returns to the floor when the player lands. Touch landscape leaves a control row below the canvas.
 

@@ -107,3 +107,13 @@ The caldera ridges, ash dunes, basalt columns, fumaroles, slagworks, forge arena
 | `src/game/star-enemy-art.ts` | Original procedural Canvas artwork created for this project: five aliens, the Sentinel Drone, Hive Guardian and Broodmind, including their deterministic posture and crown-window drawings. No third-party character art is used.     |
 
 The five Starfall route melodies, bass progressions and tempi, plus the three guardian cues in `src/game/audio.ts`, are original arrangements synthesized locally with existing Web Audio oscillators. The map treatment uses original CSS gradients. No raster, vector, font, sampled-audio or third-party runtime asset was added, and the supplied character atlas and map remain byte-for-byte unchanged.
+
+## The Nightbell Hotel (world 9)
+
+| Module                        | Provenance                                                                                                              |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/game/hotel-art.ts`       | Original procedural Canvas scenery, decks, belts, lifts, hotel NPCs, clue marks and hidden exit.                        |
+| `src/game/hotel-enemy-art.ts` | Original procedural Canvas poses for five hotel enemies and three guardians, driven by deterministic simulation phases. |
+| `src/game/audio.ts`           | Five original local Web Audio night-waltz arrangements and three guardian cues, synthesized from browser oscillators.   |
+
+All artwork and arrangements are authored in this repository. No external images, audio, fonts, runtime assets or dependencies were added. Supplied character assets are preserved byte-for-byte.

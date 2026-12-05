@@ -143,6 +143,24 @@ export const WORLDS = [
       "The Broodmind",
     ],
   },
+  {
+    id: "nightbell-hotel",
+    title: "The Nightbell Hotel",
+    routes: [
+      "nightbell-grand-lobby",
+      "nightbell-service-stairwell",
+      "nightbell-gilded-ballroom",
+      "nightbell-quiet-wing",
+      "nightbell-thirteenth-floor",
+    ],
+    titles: [
+      "The Grand Lobby",
+      "Service Stairwell",
+      "The Gilded Ballroom",
+      "The Quiet Wing",
+      "The Unlisted Thirteenth Floor",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>
