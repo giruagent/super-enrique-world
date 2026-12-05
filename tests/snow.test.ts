@@ -14,6 +14,7 @@ import {
   rimewardenMotion,
   rimewardenWaves,
   snowEnemyPhase,
+  snowEnemyMotion,
   snowGuardianMotion,
   snowGuardianWaves,
   snowStompGuarded,
@@ -275,6 +276,28 @@ test("snow enemies keep their patrol envelopes, periods, widths, and stomp guard
       );
     }
   }
+});
+
+test("frost hare returns to its takeoff point without snapping across the patrol range", () => {
+  const hare: Enemy = { kind: "frost-hare", x: 400, y: 248, range: 40 };
+  const motion = (time: number) => snowEnemyMotion(hare, time);
+  const left = (time: number) => enemyBounds(hare, time).x;
+  const assertContinuous = (time: number) => {
+    const before = left(time - 1 / 60);
+    const after = left(time);
+    assert.ok(
+      Math.abs(after - before) < 2,
+      `frost hare moved ${Math.abs(after - before).toFixed(1)}px at ${time}s`,
+    );
+  };
+
+  assert.equal(motion(0).offset, -hare.range);
+  assertContinuous(0.5);
+  assertContinuous(1.9);
+  assertContinuous(2.9);
+  assert.ok(Math.abs(motion(2.9 - 1 / 60).offset + hare.range) < 2);
+  assert.equal(motion(2.9).offset, -hare.range);
+  assert.equal(left(2.9), left(0));
 });
 
 test("snow guardians expose exact health, openings, and jumpable sheet windows", () => {

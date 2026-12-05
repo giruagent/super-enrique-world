@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   SNOW_ENEMY_KINDS,
   bossPhase,
+  snowEnemyPhase,
   type Enemy,
 } from "../src/game/encounters.ts";
 import {
@@ -32,11 +33,14 @@ class RecordingContext {
   globalAlpha = 1;
   shadowBlur = 0;
   shadowColor = "transparent";
+  scales: [number, number][] = [];
 
   save() {}
   restore() {}
   translate() {}
-  scale() {}
+  scale(x: number, y: number) {
+    this.scales.push([x, y]);
+  }
   rotate() {}
   beginPath() {}
   closePath() {}
@@ -137,6 +141,27 @@ for (const kind of SNOW_ENEMY_KINDS) {
     });
   }
 }
+
+test("Frost Hare has distinct bound and homeward-facing retreat poses", () => {
+  const hare: Enemy = { kind: "frost-hare", x: 200, y: 248, range: 30 };
+  assert.equal(snowEnemyPhase(hare, 1.2), "bound");
+  assert.equal(snowEnemyPhase(hare, 2.4), "retreat");
+
+  const bound = new RecordingContext();
+  const retreat = new RecordingContext();
+  drawSnowEnemy(bound as unknown as CanvasRenderingContext2D, hare, 1.2, false);
+  drawSnowEnemy(
+    retreat as unknown as CanvasRenderingContext2D,
+    hare,
+    2.4,
+    false,
+  );
+
+  assert.deepEqual(bound.scales, []);
+  assert.deepEqual(retreat.scales, [[-1, 1]]);
+  assert.ok(bound.paints > 0);
+  assert.ok(retreat.paints > 0);
+});
 
 const guardians = [
   {

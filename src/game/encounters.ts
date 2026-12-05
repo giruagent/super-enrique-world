@@ -1049,7 +1049,7 @@ export function jungleStompGuarded(enemy: Enemy, time: number) {
 export function snowEnemyPhase(enemy: Enemy, time: number) {
   if (enemy.kind === "frost-hare") {
     const phase = cycleTime(time, 2.9);
-    return phase < 0.5 ? "crouch" : phase < 1.9 ? "bound" : "settle";
+    return phase < 0.5 ? "crouch" : phase < 1.9 ? "bound" : "retreat";
   }
   if (enemy.kind === "icicle-bat") {
     const phase = cycleTime(time, 3.8);
@@ -1084,8 +1084,13 @@ export function snowEnemyPhase(enemy: Enemy, time: number) {
 
 export function snowEnemyMotion(enemy: Enemy, time: number) {
   if (enemy.kind === "frost-hare") {
-    const phase = cycleTime(time, 2.9);
-    const bound = Math.max(0, Math.min(1, (phase - 0.5) / 1.4));
+    const period = 2.9;
+    const phase = cycleTime(time, period);
+    const boundProgress = Math.max(0, Math.min(1, (phase - 0.5) / 1.4));
+    const retreatProgress = Math.max(
+      0,
+      Math.min(1, (phase - 1.9) / (period - 1.9)),
+    );
     const bounding = phase >= 0.5 && phase < 1.9;
     const arc = bounding ? (phase - 0.5) / 0.7 : 0;
     const lift = bounding
@@ -1093,8 +1098,14 @@ export function snowEnemyMotion(enemy: Enemy, time: number) {
         ? 22 * Math.sin(arc * Math.PI)
         : 14 * Math.sin((arc - 1) * Math.PI)
       : 0;
+    const offset =
+      phase < 0.5
+        ? -enemy.range
+        : phase < 1.9
+          ? -enemy.range + 2 * enemy.range * boundProgress
+          : enemy.range - 2 * enemy.range * retreatProgress;
     return {
-      offset: -enemy.range + 2 * enemy.range * bound,
+      offset,
       lift,
       width: 24,
     };

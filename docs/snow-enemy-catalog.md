@@ -7,13 +7,13 @@ procedural.
 
 ## Ordinary kinds
 
-| Kind            | Silhouette                             | Cycle | Phases (s)                                   | Stomp window                   | Contact | Width |
-| --------------- | -------------------------------------- | ----- | -------------------------------------------- | ------------------------------ | ------- | ----- |
-| `frost-hare`    | Low hare, long hind legs, short ears   | 2.9   | crouch 0.5, bound 1.4, settle 1.0            | Always stompable               | Damages | 24    |
-| `icicle-bat`    | Hanging bat with a spiked ice crown    | 3.8   | hang 1.2, crack 0.4, drop 0.7, climb 1.5     | While hanging or climbing only | Damages | 22    |
-| `snow-burrower` | Flat mound that becomes a spike column | 3.6   | settled 1.6, rumble 0.5, erupt 1.0, sink 0.5 | While settled only             | Damages | 24    |
-| `rime-ram`      | Broad ram, low head, ice horns         | 4.2   | paw 0.9, charge 1.6, winded 1.7              | While winded only              | Damages | 30    |
-| `blizzard-wisp` | Swirl with a bright calm core          | 3.0   | calm 1.8, flare 1.2                          | While calm only                | Damages | 20    |
+| Kind            | Silhouette                                  | Cycle | Phases (s)                                   | Stomp window                   | Contact | Width |
+| --------------- | ------------------------------------------- | ----- | -------------------------------------------- | ------------------------------ | ------- | ----- |
+| `frost-hare`    | Long-eared hare, heavy haunches, pale chest | 2.9   | crouch 0.5, bound 1.4, retreat 1.0           | Always stompable               | Damages | 24    |
+| `icicle-bat`    | Hanging bat with a spiked ice crown         | 3.8   | hang 1.2, crack 0.4, drop 0.7, climb 1.5     | While hanging or climbing only | Damages | 22    |
+| `snow-burrower` | Flat mound that becomes a spike column      | 3.6   | settled 1.6, rumble 0.5, erupt 1.0, sink 0.5 | While settled only             | Damages | 24    |
+| `rime-ram`      | Broad ram, low head, ice horns              | 4.2   | paw 0.9, charge 1.6, winded 1.7              | While winded only              | Damages | 30    |
+| `blizzard-wisp` | Swirl with a bright calm core               | 3.0   | calm 1.8, flare 1.2                          | While calm only                | Damages | 20    |
 
 Placement order: the hare is the first contact in Powder Pass; the bat and burrower arrive in Icicle
 Hollow; the ram and wisp arrive in Whiteout Basin, once the gust and the ice are already taught.
@@ -43,7 +43,8 @@ individually jumpable and never overlap the open crown. Patrol reach 8 px.
 
 ## Reading the encounter without colour
 
-- The hare crouches visibly for half a second before it bounds; the bound is two arcs.
+- The hare crouches for half a second, bounds across the patrol in two arcs, then turns to trot back
+  to its takeoff point; the return is continuous at both phase and cycle boundaries.
 - The bat's crown cracks (a widening gap and a shiver) for 0.4 s before the drop.
 - The burrower's rumble shakes the mound and raises dust for half a second before the spike column.
 - The ram paws the ground with a lowered head during its whole wind-up; it is winded and low after

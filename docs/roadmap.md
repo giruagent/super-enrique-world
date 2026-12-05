@@ -173,3 +173,7 @@ Every existing catalog entry opens a detail view inside the Field guide with its
 ## 0.27.0 · The Nightbell Hotel
 
 World 9 follows Starfall Expanse with five routes at the matching World 8 widths, eleven clue conversations, hidden clue-gated staff exits, five deterministic hotel enemy kinds, two three-hit guardians, and the six-hit Night Manager. It reuses belt and lift simulation, the four existing powers, and the existing version-1 save. `docs/world-9-plan.md` defines the 31-decision scorecard target and authoring contract; `docs/world-9-progress.md` records replay, browser, PWA, and device evidence. Physical iPhone/iPad play remains a release gate.
+
+## 0.27.1 · Frost Hare continuity and art
+
+Frostfall Range's Frost Hare no longer parks at the end of its bound and jumps back across its full patrol range when the cycle wraps. It now has a deterministic one-second retreat to its takeoff point, keeps the original outbound timing and collision width, turns to face the retreat, and uses a clearer original Canvas hare silhouette. The regression test checks enemy-bound continuity at the crouch, bound, retreat, and cycle boundaries. All five snow-route validators, audits, and mandatory replays pass; physical iPhone/iPad play remains a release gate.

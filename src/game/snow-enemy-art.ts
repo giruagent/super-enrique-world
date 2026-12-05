@@ -61,11 +61,16 @@ export function drawSnowEnemy(
   const bounds = enemyBounds(enemy, time, 0);
   const phase = snowEnemyPhase(enemy, time);
   const facing =
-    enemy.kind === "rime-ram" &&
-    enemyBounds(enemy, time + 1 / 30).x - enemyBounds(enemy, time - 1 / 30).x <
-      0
-      ? -1
-      : 1;
+    enemy.kind === "frost-hare"
+      ? phase === "retreat"
+        ? -1
+        : 1
+      : enemy.kind === "rime-ram" &&
+          enemyBounds(enemy, time + 1 / 30).x -
+            enemyBounds(enemy, time - 1 / 30).x <
+            0
+        ? -1
+        : 1;
   ctx.save();
   ctx.translate(bounds.x, bounds.y);
   if (facing < 0) {
@@ -74,7 +79,7 @@ export function drawSnowEnemy(
   }
   switch (enemy.kind) {
     case "frost-hare":
-      drawFrostHare(ctx, phase, reducedMotion);
+      drawFrostHare(ctx, phase, time, reducedMotion);
       break;
     case "icicle-bat":
       drawIcicleBat(ctx, phase, time, reducedMotion);
@@ -92,44 +97,195 @@ export function drawSnowEnemy(
   ctx.restore();
 }
 
-function drawFrostHare(ctx: Ctx, phase: SnowPhase, reducedMotion: boolean) {
+function drawFrostHare(
+  ctx: Ctx,
+  phase: SnowPhase,
+  time: number,
+  reducedMotion: boolean,
+) {
   const crouch = phase === "crouch";
   const bound = phase === "bound";
-  const bodyY = crouch ? 9 : bound ? 7 : 8;
-  if (bound && !reducedMotion) {
-    oval(ctx, 1.5, 10, 1.5, 1.3, "#d6e5e999");
-    oval(ctx, 4, 12, 1.8, 1.1, "#b8ced799");
+  const retreat = phase === "retreat";
+  const stride = retreat && !reducedMotion ? Math.sin(time * 18) * 1.5 : 0;
+  const bodyY =
+    (crouch ? 9 : bound ? 6 : 8) +
+    (retreat && !reducedMotion ? Math.abs(Math.sin(time * 18)) * 0.35 : 0);
+  const outline = "#263d4b";
+
+  if ((bound || retreat) && !reducedMotion) {
+    oval(ctx, 1.5, bodyY + 4.1, 1.6, 0.8, "#d6e5e999");
+    oval(ctx, 4.1, bodyY + 5, 1.2, 0.6, "#b8ced799");
   }
-  oval(ctx, 5, 11.5, 4.5, 2, "#6e8793", "#263d4b", -0.15);
-  oval(ctx, 9, 12, 4, 1.5, "#8ca2ab", "#263d4b", 0.12);
+
+  if (bound || retreat) {
+    polygon(
+      ctx,
+      [
+        16,
+        bodyY - 1,
+        12.4,
+        bodyY - 2,
+        12,
+        bodyY - 4.5,
+        13.8,
+        bodyY - 4.1,
+        18,
+        bodyY - 0.4,
+      ],
+      "#738d98",
+      outline,
+    );
+    polygon(
+      ctx,
+      [
+        19,
+        bodyY - 1,
+        16.8,
+        bodyY - 2.2,
+        16.7,
+        bodyY - 4.5,
+        18.4,
+        bodyY - 4,
+        21.6,
+        bodyY - 0.1,
+      ],
+      "#829aa3",
+      outline,
+    );
+    polygon(
+      ctx,
+      [
+        13.1,
+        bodyY - 2.2,
+        12.8,
+        bodyY - 4.2,
+        13.8,
+        bodyY - 3.8,
+        16.7,
+        bodyY - 0.8,
+      ],
+      "#d9eff1",
+    );
+    polygon(
+      ctx,
+      [
+        17.5,
+        bodyY - 2.4,
+        17.4,
+        bodyY - 4.2,
+        18.4,
+        bodyY - 3.8,
+        20.1,
+        bodyY - 0.8,
+      ],
+      "#d9eff1",
+    );
+  } else {
+    polygon(
+      ctx,
+      [16, bodyY - 0.7, 15.4, bodyY - 5.5, 16.9, bodyY - 6, 18.4, bodyY - 0.3],
+      "#738d98",
+      outline,
+    );
+    polygon(
+      ctx,
+      [
+        19,
+        bodyY - 0.6,
+        19.4,
+        bodyY - 5.9,
+        21.4,
+        bodyY - 5.4,
+        22.1,
+        bodyY + 0.1,
+      ],
+      "#829aa3",
+      outline,
+    );
+    polygon(
+      ctx,
+      [16, bodyY - 1.4, 15.9, bodyY - 5, 16.7, bodyY - 5.5, 17.4, bodyY - 0.8],
+      "#d9eff1",
+    );
+    polygon(
+      ctx,
+      [19.8, bodyY - 1.2, 20.1, bodyY - 5.3, 21, bodyY - 5, 21.3, bodyY - 0.6],
+      "#d9eff1",
+    );
+  }
+
+  oval(ctx, 3.4, bodyY + 1.5, 2, 1.9, "#e4eef0", outline);
+  oval(ctx, 7.6, bodyY + 1.1, 4.2, 3, "#8299a3", undefined, bound ? -0.12 : 0);
   oval(
     ctx,
-    12,
+    13,
     bodyY,
-    bound ? 11 : 10,
-    crouch ? 3 : 4,
-    "#a7bac2",
-    "#263d4b",
+    bound ? 7.2 : 6.8,
+    bound ? 2.8 : 3.1,
+    "#a8bdc5",
+    outline,
     bound ? -0.1 : 0,
   );
-  oval(ctx, 19, bodyY + 1, 4, 3.2, "#bdcdd3", "#263d4b");
-  const earColor = crouch ? "#c8f2ff" : "#718995";
-  polygon(ctx, [17, bodyY - 1, 17.5, 4, 19, bodyY - 2], earColor, "#263d4b");
-  polygon(ctx, [20, bodyY - 1, 22, 4, 22, bodyY], earColor, "#263d4b");
-  ctx.fillStyle = "#132733";
-  ctx.fillRect(20, bodyY, 1, 1);
-  ctx.fillStyle = "#e7f3f5";
-  ctx.fillRect(20, bodyY, 0.5, 0.5);
+  oval(ctx, 14, bodyY + 1.45, 4.1, 1.15, "#dce8ea");
+  oval(ctx, 18.7, bodyY - 0.2, 3.2, 2.7, "#c5d5da", outline);
+  oval(ctx, 20.1, bodyY + 0.8, 1.8, 1.2, "#e7eff1");
+  polygon(
+    ctx,
+    [11, bodyY - 0.4, 12, bodyY - 1.2, 13, bodyY - 0.4, 12, bodyY + 0.4],
+    "#e2f4f4",
+  );
+
+  ctx.fillStyle = "#172c38";
+  ctx.fillRect(19.5, bodyY - 0.7, 1, 1);
+  ctx.fillStyle = "#f5fbfa";
+  ctx.fillRect(19.8, bodyY - 0.5, 0.35, 0.35);
+  polygon(
+    ctx,
+    [21.6, bodyY + 0.8, 23.4, bodyY + 1.2, 21.6, bodyY + 1.6],
+    "#d4a0ad",
+    outline,
+  );
   ctx.strokeStyle = "#405c6b";
-  ctx.lineWidth = 0.8;
+  ctx.lineWidth = 0.65;
+  ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(21, bodyY + 3);
-  ctx.lineTo(23, bodyY + 3.5);
-  ctx.moveTo(7, 12.5);
-  ctx.lineTo(4, 13.5);
-  ctx.moveTo(11, 12.5);
-  ctx.lineTo(9, 13.5);
+  ctx.moveTo(20.7, bodyY + 1.7);
+  ctx.lineTo(23.5, bodyY + 2.2);
+  ctx.moveTo(20.7, bodyY + 2);
+  ctx.lineTo(23, bodyY + 2.8);
+
+  if (bound) {
+    ctx.moveTo(8, bodyY + 2.1);
+    ctx.lineTo(5, bodyY + 4.7);
+    ctx.lineTo(2, bodyY + 5.2);
+    ctx.moveTo(16, bodyY + 1.8);
+    ctx.lineTo(19, bodyY + 3.8);
+    ctx.lineTo(21, bodyY + 4.1);
+  } else {
+    ctx.moveTo(7.5, bodyY + 2.2);
+    ctx.lineTo(6 + stride, 12.6);
+    ctx.lineTo(9 + stride, 13.4);
+    ctx.moveTo(9.4, bodyY + 2.1);
+    ctx.lineTo(11 - stride, 12.5);
+    ctx.lineTo(14 - stride, 13.3);
+    ctx.moveTo(16.3, bodyY + 1.8);
+    ctx.lineTo(17 + stride, 11.5);
+    ctx.lineTo(19 + stride, 12.7);
+    ctx.moveTo(17.8, bodyY + 1.7);
+    ctx.lineTo(19 - stride, 11.8);
+    ctx.lineTo(21 - stride, 12.8);
+  }
   ctx.stroke();
+
+  if (bound) {
+    oval(ctx, 2.8, bodyY + 5.2, 1.8, 0.8, "#647f8b", outline, -0.2);
+    oval(ctx, 21, bodyY + 4.1, 1.8, 0.8, "#647f8b", outline, 0.2);
+  } else {
+    oval(ctx, 7.5 + stride, 13, 2, 0.7, "#647f8b", outline, -0.08);
+    oval(ctx, 12.2 - stride, 13, 1.9, 0.7, "#647f8b", outline, 0.08);
+    oval(ctx, 18 + stride, 12.5, 1.5, 0.65, "#647f8b", outline, -0.05);
+    oval(ctx, 20 - stride, 12.7, 1.4, 0.6, "#647f8b", outline, 0.05);
+  }
 }
 
 function drawIcicleBat(
