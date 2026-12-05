@@ -10,6 +10,7 @@
   --right: max(16px, env(safe-area-inset-right));
   --top: max(12px, env(safe-area-inset-top));
   --bottom: max(14px, env(safe-area-inset-bottom));
+  --game-control-size: 64px;
 }
 * {
   box-sizing: border-box;
@@ -716,7 +717,8 @@ h2 {
   gap: 8px;
 }
 .touch-controls button {
-  width: clamp(56px, 13vw, 76px);
+  min-inline-size: var(--game-control-size);
+  min-block-size: var(--game-control-size);
   aspect-ratio: 1;
   border-radius: 42%;
   border: 1px solid #c4a9e281;
@@ -739,15 +741,14 @@ h2 {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 12px);
-  width: 68px;
-  min-width: 68px;
-  min-height: 56px;
-  aspect-ratio: auto;
+  min-inline-size: var(--game-control-size);
+  min-block-size: var(--game-control-size);
+  aspect-ratio: 1;
   border-radius: 16px;
   transform: translateX(-50%);
   background: #f3d996;
   color: #261c2d;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 .hotel-dialog {
   width: min(34rem, calc(100vw - 32px));
@@ -782,7 +783,7 @@ h2 {
   background: linear-gradient(145deg, #bafaf0, #71d9db);
   border-color: #e0fff6;
   color: #102736;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   box-shadow:
     inset 0 1px #ffffff9c,
     0 4px 0 #26546a;
@@ -809,6 +810,9 @@ h2 {
   white-space: nowrap;
 }
 @media (any-pointer: coarse) {
+  :root {
+    --game-control-size: clamp(64px, 15vw, 80px);
+  }
   .touch-controls {
     display: flex;
   }
@@ -952,7 +956,7 @@ h2 {
 
 @media (any-pointer: coarse) and (orientation: landscape) {
   #game-canvas {
-    height: calc(100% - var(--bottom) - clamp(56px, 13vw, 76px) - 8px);
+    height: calc(100% - var(--bottom) - var(--game-control-size) - 8px);
   }
 }
 
@@ -1017,7 +1021,7 @@ h2 {
 }
 @media (any-pointer: coarse) {
   .game-column[data-mode="playing"] .game-version {
-    bottom: calc(var(--bottom) + clamp(56px, 13vw, 76px) + 5px);
+    bottom: calc(var(--bottom) + var(--game-control-size) + 5px);
   }
 }
 
