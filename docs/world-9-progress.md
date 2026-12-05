@@ -1,8 +1,8 @@
 # World 9 · The Nightbell Hotel progress
 
-Status: The compact-route redesign is implemented and local verification is green on the feature branch. Independent review, PR CI, deployment, and production verification remain pending.
+Status: The compact-route redesign is merged and deployed as version 0.28.0. Pull request #32, its exact-head CI, the Pages deployment, and production verification are complete.
 
-## Verified in the current branch
+## Implementation and verification evidence
 
 - World 9 remains registered after The Broodmind in its five stable campaign slots. Existing route IDs, titles, clue IDs, stamp IDs, checkpoint IDs, guardian rules, sequential unlocks, and version-1 save compatibility are preserved.
 - The route widths are reduced to at most 75% of the Starfall counterparts: Grand Lobby 6,975; Service Stairwell 6,937; Gilded Ballroom 7,275; Quiet Wing 7,177; and Unlisted Thirteenth Floor 6,525.
@@ -15,10 +15,12 @@ Status: The compact-route redesign is implemented and local verification is gree
 - `npm ci` succeeded and reported zero vulnerabilities. `npm run check` passed typecheck, lint, formatting, and all 364 tests. `npm run build` produced version 0.28.0 for `/super-enrique-world/`.
 - `npm run test:pwa` passed worker-controlled offline reload and route-control checks in Chromium and WebKit. `npm run test:hotel-browser` passed desktop keyboard and iPhone 15 touch emulation, including dialogue, focus restoration, and responsive viewport checks.
 - An independent Codex review of the implementation diff found no actionable regressions; its reviewer-run test suite passed.
-- Local browser visual spot-checks covered the opening sections of all five routes. They are emulated browser observations, not a full first-time-player session or physical-device test.
+- Local browser visual spot-checks covered the opening sections of all five routes. A production smoke test also started Grand Lobby at version 0.28.0 and started the route from the offline shell; all five routes are covered by deterministic audits and replay tests.
 
-## Release status and remaining gates
+## Production release evidence
 
-- Commit and push the feature branch, open a PR, verify PR CI for the exact head SHA, merge, and wait for the configured Pages deployment.
-- Verify version `0.28.0`, the deployed route content and assets, service-worker cache, and offline reload at the production base path before calling the change live.
-- Emulated browser checks are not physical iPhone/iPad or first-time-player sessions; those remain explicitly unverified release follow-ups.
+- PR [#32](https://github.com/giruagent/super-enrique-world/pull/32) merged to `main` as `b16b9d7b2be51bc344d98f4caff2fdd0c7e1b66e`. PR CI run `47474901337` passed for feature head `cc8daf57c21881a87f3c70e0fabf6dcdd29b913a`.
+- GitHub Pages deployment run `47474987652` completed successfully for the exact merge commit. Production URL: <https://giruagent.github.io/super-enrique-world/>.
+- The live page displays `v0.28.0`; its service worker controls the page and uses cache `sew-shell-0.28.0`. All eight precached shell resources returned HTTP 200 with non-empty bodies.
+- With network emulation offline, the production page reloaded from the service-worker shell and the Grand Lobby route entered `playing` at `v0.28.0`.
+- No physical iPhone/iPad session or full first-time-player session was performed; these are optional follow-ups, not release blockers.
