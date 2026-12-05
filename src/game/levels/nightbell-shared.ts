@@ -42,13 +42,15 @@ export type HotelRouteSpec = {
   stampRatios?: readonly number[];
   stampYs?: readonly number[];
   checkpointRatios?: readonly number[];
+  powerRatio?: number;
+  powerY?: number;
   clueYs?: readonly number[];
   setpiecePlatforms?: Level["platforms"];
   enemies: Level["enemies"];
   guardian?: Level["enemies"][number];
   beltDirection: 1 | -1;
   beltRatios?: number[];
-  liftRatio?: number;
+  lifts?: NonNullable<Level["lifts"]>;
   power: NonNullable<Level["powerUps"]>[number]["kind"];
 };
 
@@ -97,13 +99,12 @@ export function buildHotelRoute(spec: HotelRouteSpec): Level {
       y: 248,
     }),
   );
-  const beltRatios = spec.beltRatios ?? [0.2];
-  const xLift = Math.round(spec.width * (spec.liftRatio ?? 0.4));
-  const ordinaryEnemies = spec.enemies.map((enemy) => ({ ...enemy, y: 201 }));
+  const beltRatios = spec.beltRatios ?? [0.2, 0.5, 0.8];
+  const ordinaryEnemies = spec.enemies.map((enemy) => ({ ...enemy }));
   platforms.push(
     ...ordinaryEnemies.map((enemy) => ({
       x: enemy.x - enemy.range - 40,
-      y: 201,
+      y: enemy.y,
       w: enemy.range * 2 + 80,
       h: 12,
     })),
@@ -135,7 +136,13 @@ export function buildHotelRoute(spec: HotelRouteSpec): Level {
     checkpoints,
     stamps,
     enemies,
-    powerUps: [{ kind: spec.power, x: Math.round(spec.width * 0.43), y: 180 }],
+    powerUps: [
+      {
+        kind: spec.power,
+        x: Math.round(spec.width * (spec.powerRatio ?? 0.43)),
+        y: spec.powerY ?? 180,
+      },
+    ],
     belts: beltRatios.map((ratio) => ({
       x: Math.round(spec.width * ratio),
       y: 242,
@@ -144,7 +151,7 @@ export function buildHotelRoute(spec: HotelRouteSpec): Level {
       direction: spec.beltDirection,
       speed: 36,
     })),
-    lifts: [{ x: xLift, y: 235, w: 76, h: 12, travelY: 55, period: 5.2 }],
+    lifts: spec.lifts ?? [],
     hotel: { clues },
     exit: { x: spec.width - 78, y: 190, w: 34, h: 58 },
   };

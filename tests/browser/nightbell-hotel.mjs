@@ -65,8 +65,15 @@ try {
     if (name === "desktop") {
       await playfield.focus();
       await page.keyboard.down("ArrowRight");
-      await page.waitForTimeout(3500);
-      await page.keyboard.up("ArrowRight");
+      try {
+        await page.waitForFunction(
+          () => !document.querySelector('[data-action="talk"]').hidden,
+          null,
+          { timeout: 5000 },
+        );
+      } finally {
+        await page.keyboard.up("ArrowRight");
+      }
       await page.keyboard.press("e");
     } else {
       const right = page.locator('[data-action="right"]');
@@ -86,15 +93,18 @@ try {
           },
         ],
       });
-      await page.waitForFunction(
-        () => !document.querySelector('[data-action="talk"]').hidden,
-        null,
-        { timeout: 5000 },
-      );
-      await cdp.send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-      });
+      try {
+        await page.waitForFunction(
+          () => !document.querySelector('[data-action="talk"]').hidden,
+          null,
+          { timeout: 5000 },
+        );
+      } finally {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+      }
       const talk = page.locator('[data-action="talk"]');
       await talk.waitFor({ state: "visible" });
       const size = await talk.evaluate((button) => {

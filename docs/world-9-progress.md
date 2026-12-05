@@ -1,22 +1,24 @@
 # World 9 · The Nightbell Hotel progress
 
-Status: implementation, deterministic route evidence, production PWA checks, and desktop/mobile browser emulation are verified. Physical-device and first-time-player release gates remain open.
+Status: The compact-route redesign is implemented and local verification is green on the feature branch. Independent review, PR CI, deployment, and production verification remain pending.
 
-## Verified
+## Verified in the current branch
 
-- World 9 is registered after Starfall Expanse and The Broodmind. The campaign has 45 routes; the five hotel titles, IDs, slots, and widths match `docs/world-9-plan.md` and World 8.
-- The 40 earlier route IDs and route order remain intact. Existing version-1 progress still unlocks the Grand Lobby after a saved Broodmind clear. Clue discoveries are attempt state only.
-- Focused model tests cover clue range, one-time recording, retry retention, fresh-attempt clearing, hidden-exit and guardian gates, deterministic enemy phases, wave stages, side deflection, and six distinct Night Manager hit cycles. All five ordinary enemies use supported upper shelves at `y=201`.
-- Canvas recording-context tests cover hotel backdrops, decks, NPC/exit drawings, every ordinary enemy and guardian phase. Supplied `public/character/` files are unchanged.
-- All five route `validate` and `audit` commands pass and report clue counts and all-clue exit gating. Each route's mandatory replay clears with zero retries, zero stamps, zero power-ups, and all clues. Each separate all-stamp replay collects all three stamps and clears with zero retries. The three guardian routes defeat their required boss; the Night Manager replay lands six hits. Right-only probes fail to clear every route with zero clues.
-- The Thirteenth Floor's third clue is on a permanent raised landing; its second stamp sits on an optional higher shelf after Jules, and the mandatory replay avoids it. Both finale replays defeat the Night Manager and clear through the revealed exit with zero retries.
-- `npm run check` passes all 359 tests, including typecheck, lint, and formatting. The production build passes for `/super-enrique-world/` at version 0.27.0.
-- `npm run test:hotel-browser` passes desktop keyboard and iPhone 15 touch emulation. It verifies the native clue dialog, Escape/Continue behavior, focus restoration, and responsive touch layout at 320×640, 390×844, 844×390, and 1024×768 without horizontal overflow.
-- `npm run test:pwa` passes worker-controlled offline reload and route-control checks in Chromium and WebKit.
-- No service-worker logic or runtime dependency was changed.
+- World 9 remains registered after The Broodmind in its five stable campaign slots. Existing route IDs, titles, clue IDs, stamp IDs, checkpoint IDs, guardian rules, sequential unlocks, and version-1 save compatibility are preserved.
+- The route widths are reduced to at most 75% of the Starfall counterparts: Grand Lobby 6,975; Service Stairwell 6,937; Gilded Ballroom 7,275; Quiet Wing 7,177; and Unlisted Thirteenth Floor 6,525.
+- Each route has at least 18 platforms, at least 10 elevated platforms, five supported ordinary hotel encounters across at least three kinds and two elevations, three belts, and two lifts. Ground decks are capped at 2,600 units; ordinary encounters and moving features span the shortened routes rather than clustering only at the start.
+- The final route keeps a continuous dry floor from x=2,800 to its exit. The Night Manager is positioned deeper into that floor at x=5,200; the belt and lift approach ends before the boss arena, which has no gap hazard, belt, or lift beneath the fight.
+- Focused `tests/hotel.test.ts` coverage verifies route widths, stable slots, layered terrain, enemy support and distribution, belt/lift distribution, distinct clue/surface profiles, clue gating, guardian rules, and the dry final arena.
+- The five main replays clear with all required clues, zero retries, zero stamps, and no power-ups. The separate all-stamp replays collect all three stamps and clear with zero retries; the final replay defeats the Night Manager with six hits. These results are exercised by the focused hotel and campaign replay tests.
+- The browser regression now waits for the visible Talk control instead of a fixed delay and releases emulated keyboard/touch input in `finally`, so proximity failures cannot leave movement held.
+- All 20 route CLI checks passed: five `validate`, five `audit`, five zero-stamp mandatory replays, and five all-stamp replays. Mandatory runs clear with all clues, zero retries, zero stamps, and no power-ups; all-stamp runs bank all three stamps and clear with zero retries. Guardian replays defeat the Bell Captain (three hits), Night Porter (three hits), and Night Manager (six hits).
+- `npm ci` succeeded and reported zero vulnerabilities. `npm run check` passed typecheck, lint, formatting, and all 364 tests. `npm run build` produced version 0.28.0 for `/super-enrique-world/`.
+- `npm run test:pwa` passed worker-controlled offline reload and route-control checks in Chromium and WebKit. `npm run test:hotel-browser` passed desktop keyboard and iPhone 15 touch emulation, including dialogue, focus restoration, and responsive viewport checks.
+- An independent Codex review of the implementation diff found no actionable regressions; its reviewer-run test suite passed.
+- Local browser visual spot-checks covered the opening sections of all five routes. They are emulated browser observations, not a full first-time-player session or physical-device test.
 
-## Environment limits and remaining gates
+## Release status and remaining gates
 
-- `npm ci` was attempted but the sandbox could not resolve `registry.npmjs.org` (`EAI_AGAIN`). The preinstalled dependencies supported the successful checks and build.
-- Emulated-browser checks are not substitutes for physical iPhone/iPad play, real Safari/Home Screen mode, or first-time-player usability sessions; those remain release gates.
-- The 31-beat scorecard is a planning proxy (World 8's 28 documented beats plus the three named cross-system beats); first-time player testing should confirm fairness and pacing.
+- Commit and push the feature branch, open a PR, verify PR CI for the exact head SHA, merge, and wait for the configured Pages deployment.
+- Verify version `0.28.0`, the deployed route content and assets, service-worker cache, and offline reload at the production base path before calling the change live.
+- Emulated browser checks are not physical iPhone/iPad or first-time-player sessions; those remain explicitly unverified release follow-ups.
