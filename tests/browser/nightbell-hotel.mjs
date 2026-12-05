@@ -60,6 +60,21 @@ try {
       .getByRole("button", { name: "World 9 · The Nightbell Hotel" })
       .click();
     await page.getByRole("button", { name: /The Grand Lobby/ }).click();
+    if (name === "touch portrait")
+      await page.setViewportSize({ width: 390, height: 844 });
+    const startTarget = await page.locator("#start-button").boundingBox();
+    const viewport = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      height: document.documentElement.clientHeight,
+    }));
+    assert.ok(startTarget, `${name} Start route target exists`);
+    assert.ok(
+      startTarget.x >= 0 &&
+        startTarget.y >= 0 &&
+        startTarget.x + startTarget.width <= viewport.width &&
+        startTarget.y + startTarget.height <= viewport.height,
+      `${name} Start route target is clipped: ${JSON.stringify({ startTarget, viewport })}`,
+    );
     await page.locator("#start-button").click();
     const playfield = page.locator("#playfield");
     if (name === "desktop") {

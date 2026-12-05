@@ -1316,6 +1316,15 @@ h2 {
   }
 }
 
+/* Keep the primary route action fully visible on tall phone screens. */
+@media (any-pointer: coarse) and (max-width: 680px) and (min-height: 760px) and (orientation: portrait) {
+  #menu-intro {
+    margin-block: 6px;
+    block-size: calc(0.86rem * 1.45 * 2);
+    -webkit-line-clamp: 2;
+  }
+}
+
 /* Small handsets: the menu must still fit one screen without scroll. */
 @media (max-height: 620px) and (orientation: portrait) {
   .screen {
