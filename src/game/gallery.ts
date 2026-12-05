@@ -129,6 +129,22 @@ const ENEMY_STORIES: Record<Enemy["kind"], string> = {
     "The gravity jelly pulses gently, keeping loose stones from wandering into the dark.",
   "alien-stalker":
     "The alien stalker traces the relay's path, curious about the signal that crosses worlds.",
+  "lost-luggage":
+    "A runaway case keeps rolling along the route it remembers from the lobby carousel.",
+  "linen-wisp":
+    "A folded sheet caught the night draft and learned to drift between laundry landings.",
+  "bell-cart":
+    "The brass bell cart rushes when the corridor is clear, then brakes for every guest.",
+  "keyhole-mimic":
+    "This old lock turns its key to warn passersby before showing its safe latch.",
+  "sleepwalker-guest":
+    "A sleepy guest wanders gently through the hotel, dreaming of the way home.",
+  "bell-captain":
+    "The Bell Captain keeps time for the ballroom, opening its crown after every measured chime.",
+  "night-porter":
+    "The Night Porter guards the quiet wing with a ring of keys and a patient routine.",
+  "night-manager":
+    "The Night Manager tends the unlisted floor, where each bell wave marks a chance to answer.",
   "frost-sentinel":
     "The Frost Sentinel guards the vault's last clear bell, waiting for a worthy answer.",
   "glacier-golem":

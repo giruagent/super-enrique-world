@@ -158,7 +158,7 @@ try {
   assert.equal(await page.locator(".gallery-card").count(), 6);
   if (new URL(url).searchParams.has("production")) {
     let lockedCard;
-    for (let pageNumber = 0; pageNumber < 11; pageNumber++) {
+    for (let pageNumber = 0; pageNumber < 13; pageNumber++) {
       lockedCard = page.locator('.gallery-card[data-unlocked="false"]').first();
       if (await lockedCard.count()) break;
       const next = page.locator("#gallery-next");

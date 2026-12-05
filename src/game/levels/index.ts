@@ -39,6 +39,11 @@ import { ASTEROID_RUN } from "./asteroid-run.ts";
 import { NEBULA_REEF } from "./nebula-reef.ts";
 import { ORBITAL_WRECK } from "./orbital-wreck.ts";
 import { THE_BROODMIND } from "./the-broodmind.ts";
+import { THE_GRAND_LOBBY } from "./nightbell-grand-lobby.ts";
+import { SERVICE_STAIRWELL } from "./nightbell-service-stairwell.ts";
+import { THE_GILDED_BALLROOM } from "./nightbell-gilded-ballroom.ts";
+import { THE_QUIET_WING } from "./nightbell-quiet-wing.ts";
+import { THE_UNLISTED_THIRTEENTH_FLOOR } from "./nightbell-thirteenth-floor.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -296,6 +301,11 @@ export const LEVELS: readonly Level[] = [
   NEBULA_REEF,
   ORBITAL_WRECK,
   THE_BROODMIND,
+  THE_GRAND_LOBBY,
+  SERVICE_STAIRWELL,
+  THE_GILDED_BALLROOM,
+  THE_QUIET_WING,
+  THE_UNLISTED_THIRTEENTH_FLOOR,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

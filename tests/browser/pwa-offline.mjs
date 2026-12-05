@@ -80,10 +80,10 @@ async function verifyGalleryPreviews(page) {
       page: document.getElementById("gallery-page-status").textContent,
     };
   });
-  assert.equal(result.ids.length, 65);
-  assert.equal(new Set(result.ids).size, 65);
+  assert.equal(result.ids.length, 73);
+  assert.equal(new Set(result.ids).size, 73);
   assert.deepEqual(result.issues, []);
-  assert.equal(result.page, "Page 11 of 11");
+  assert.equal(result.page, "Page 13 of 13");
   await page.locator("#gallery-close").click();
 }
 

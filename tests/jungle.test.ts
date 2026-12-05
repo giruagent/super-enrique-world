@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { WORLDS, worldForRoute } from "../src/game/worlds.ts";
 import {
-  LEVELS,
   getNextLevel,
   getUnlockPrerequisite,
   isLevelUnlocked,
@@ -65,7 +64,7 @@ test("Jade Canopy keeps five stable slots after the Saltwarden", () => {
     "Sunken Shrine",
     "The Strangler",
   ]);
-  assert.equal(LEVELS.at(-1)?.id, "the-broodmind");
+  assert.equal(getNextLevel("the-broodmind")?.id, "nightbell-grand-lobby");
   for (const id of routeIds) assert.equal(worldForRoute(id)?.id, "jade-canopy");
   assert.equal(getNextLevel("the-saltwarden")?.id, "rootfall-trail");
   assert.equal(getUnlockPrerequisite("rootfall-trail")?.id, "the-saltwarden");

@@ -1,6 +1,6 @@
 {
   "name": "super-enrique-world",
-  "version": "0.26.3",
+  "version": "0.27.0",
   "private": true,
   "description": "An original browser platformer starring Enrique.",
   "type": "module",
@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:field-guide": "npm run build && node tests/browser/field-guide-detail.mjs",
+    "test:hotel-browser": "npm run build && node tests/browser/nightbell-hotel.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

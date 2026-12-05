@@ -131,7 +131,7 @@
                     class="gallery-progress"
                     aria-live="polite"
                   >
-                    0 of 65 found
+                    0 of 73 found
                   </p>
                   <button
                     id="gallery-close"
@@ -345,6 +345,14 @@
               <button data-action="left" aria-label="Move left">←</button
               ><button data-action="right" aria-label="Move right">→</button>
             </div>
+            <button
+              data-action="talk"
+              class="talk-button"
+              aria-label="Talk to nearby hotel staff or guests"
+              hidden
+            >
+              TALK
+            </button>
             <button data-action="jump" class="jump-button" aria-label="Jump">
               JUMP
             </button>
@@ -357,9 +365,15 @@
               FIRE
             </button>
           </div>
+          <dialog id="hotel-dialog" class="hotel-dialog">
+            <h2 id="hotel-speaker"></h2>
+            <p id="hotel-clue-text"></p>
+            <button id="hotel-continue" type="button">Continue</button>
+          </dialog>
           <p id="live-status" class="live-status" role="status">
-            Arrows/A-D move; hold Space/Z to jump higher; press X to fire a
-            pulse charge. Touch: hold direction + Jump.
+            Arrows/A-D move; hold Space/Z to jump higher; press E near a hotel
+            guest or staff member to talk. Touch: hold direction + Jump and tap
+            Talk when it appears.
           </p>
         </div>
       </section>

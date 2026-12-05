@@ -1,8 +1,10 @@
 # Super Enrique World
 
-Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across five hillside workshop districts.
+Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across nine distinct worlds.
 
 See the [Field guide authoring checklist](docs/field-guide.md) when adding catalog entries, stories, illustrations, unlock mappings, or regression coverage.
+
+**Version 0.27.0** opens World 9, The Nightbell Hotel, with five routes following The Broodmind. Eleven clue conversations reveal each route's hidden staff exit; the new native dialog pauses play and supports keyboard and touch. Five original hotel scores, procedural Canvas scenery and encounters, and replay fixtures extend the campaign to 45 routes and 73 Field guide entries. See the [World 9 plan](docs/world-9-plan.md) and [progress evidence](docs/world-9-progress.md).
 
 **Version 0.26.3** adds an in-guide detail view for each of the 65 entries, with original stories, larger illustrations, bounded zoom and native scroll panning. Locked silhouettes keep their identifying text and story private, while card focus returns predictably from Back and Escape.
 
@@ -47,9 +49,9 @@ npm ci
 npm run dev
 ```
 
-Choose an open district on the campaign map and start the route. The header's **Guide** button opens the Field guide; entries unlock when the first route that features them becomes available. Clear The Tidekeeper to unlock Candy Market, then follow Cookie Ovens, Syrup Canals, Spun Sugar Tower, and The Moldmaster in order on the same map. Clear The Moldmaster to open Foamstep Beach, Driftwood Row, Tidepool Terrace, Saltglass Lighthouse, and The Saltwarden. All twenty routes are playable. Cleared districts can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Reach the signal exchange to clear the route. Progress stays on the current browser.
+Choose an open route on the campaign map and start play. The header's **Guide** button opens the Field guide; entries unlock when the first route that features them becomes available. The campaign contains 45 routes across nine worlds, with five slots per world. On Nightbell Hotel routes, approach each staff member or guest and press **E** or the visible **Talk** touch button to read their clue. The hidden staff exit appears after every route clue is found; the final route also requires defeating the Night Manager. Cleared routes can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Progress stays on the current browser.
 
-With `npm run dev`, all implemented routes and all 65 Field guide entries are available for testing without prerequisites or writing new clears. Unbuilt routes remain unavailable, and opening the map does not mark anything cleared. `npm run preview` serves the production build and uses normal route-based unlocking.
+With `npm run dev`, all 45 routes and all 73 Field guide entries are available for testing without prerequisites or writing new clears. Opening the map does not mark anything cleared. `npm run preview` serves the production build and uses normal route-based unlocking.
 
 Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 
