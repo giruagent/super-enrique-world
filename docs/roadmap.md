@@ -177,3 +177,7 @@ World 9 follows Starfall Expanse with five routes at the matching World 8 widths
 ## 0.27.1 · Frost Hare continuity and art
 
 Frostfall Range's Frost Hare no longer parks at the end of its bound and jumps back across its full patrol range when the cycle wraps. It now has a deterministic one-second retreat to its takeoff point, keeps the original outbound timing and collision width, turns to face the retreat, and uses a clearer original Canvas hare silhouette. The regression test checks enemy-bound continuity at the crouch, bound, retreat, and cycle boundaries. All five snow-route validators, audits, and mandatory replays pass; physical iPhone/iPad play remains a release gate.
+
+## 0.28.0 · Nightbell Hotel compact route pass
+
+All five Nightbell routes are at least 25% shorter than their Starfall counterparts while retaining their route slots, clue conversations, hidden exits, guardian rules, checkpoint and stamp IDs, and version-1 save compatibility. Route-specific short decks and upper shelves replace long empty runs; five supported hotel patrols, three belts, and two lifts per route spread movement and encounters across the walk. The Thirteenth Floor keeps a recoverable approach and a continuous dry Night Manager arena. Deterministic mandatory and all-stamp replays remain the acceptance gate; physical-device playtesting stays open.

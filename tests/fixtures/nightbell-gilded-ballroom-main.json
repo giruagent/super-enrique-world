@@ -1,147 +1,204 @@
 [
   {
-    "frames": 217,
-    "left": false,
+    "frames": 234,
     "right": true,
     "jump": false,
     "talk": false
   },
   {
     "frames": 1,
-    "left": false,
     "right": false,
     "jump": false,
     "talk": true
   },
   {
-    "frames": 566,
-    "left": false,
+    "frames": 3,
+    "right": false,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 123,
     "right": true,
     "jump": false,
     "talk": false
   },
   {
     "frames": 24,
-    "left": false,
     "right": true,
     "jump": true,
     "talk": false
   },
   {
-    "frames": 768,
-    "left": false,
+    "frames": 53,
     "right": true,
     "jump": false,
     "talk": false
   },
   {
     "frames": 24,
-    "left": false,
     "right": true,
     "jump": true,
     "talk": false
   },
   {
-    "frames": 475,
-    "left": false,
+    "frames": 28,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 220,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 368,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 370,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 199,
     "right": true,
     "jump": false,
     "talk": false
   },
   {
     "frames": 1,
-    "left": false,
     "right": false,
     "jump": false,
     "talk": true
   },
   {
-    "frames": 304,
-    "left": false,
-    "right": true,
-    "jump": false,
-    "talk": false
-  },
-  {
-    "frames": 24,
-    "left": false,
-    "right": true,
-    "jump": true,
-    "talk": false
-  },
-  {
-    "frames": 797,
-    "left": false,
-    "right": true,
-    "jump": false,
-    "talk": false
-  },
-  {
-    "frames": 24,
-    "left": false,
-    "right": true,
-    "jump": true,
-    "talk": false
-  },
-  {
-    "frames": 641,
-    "left": false,
-    "right": true,
-    "jump": false,
-    "talk": false
-  },
-  {
-    "frames": 28,
-    "left": false,
-    "right": false,
-    "jump": true,
-    "talk": false
-  },
-  {
-    "frames": 52,
-    "left": false,
-    "right": true,
-    "jump": false,
-    "talk": false
-  },
-  {
-    "frames": 28,
-    "left": false,
-    "right": true,
-    "jump": true,
-    "talk": false
-  },
-  {
-    "frames": 17,
-    "left": false,
-    "right": true,
-    "jump": false,
-    "talk": false
-  },
-  {
-    "frames": 525,
-    "left": false,
+    "frames": 3,
     "right": false,
     "jump": false,
     "talk": false
   },
   {
-    "frames": 60,
-    "left": false,
+    "frames": 179,
     "right": true,
     "jump": false,
     "talk": false
   },
   {
     "frames": 24,
-    "left": false,
     "right": true,
     "jump": true,
     "talk": false
   },
   {
-    "frames": 771,
-    "left": false,
+    "frames": 185,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 169,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 372,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 344,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 170,
+    "right": true,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 28,
+    "right": false,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 34,
+    "right": true,
+    "jump": true,
+    "talk": false
+  },
+  {
+    "frames": 536,
+    "right": false,
+    "jump": false,
+    "talk": false
+  },
+  {
+    "frames": 221,
     "right": true,
     "jump": false,
     "talk": false

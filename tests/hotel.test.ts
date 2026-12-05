@@ -254,38 +254,24 @@ test("Night Manager requires six open-crown hits, one in each cycle", () => {
   }
 });
 
-test("World 9 follows Starfall with five stable slots and exact widths", () => {
+test("World 9 keeps five stable slots at least 25 percent shorter", () => {
   const hotel = LEVELS.filter((route) => route.id.startsWith("nightbell-"));
+  const baselines = [
+    ["nightbell-grand-lobby", "The Grand Lobby", 9300, 6975],
+    ["nightbell-service-stairwell", "Service Stairwell", 9250, 6937],
+    ["nightbell-gilded-ballroom", "The Gilded Ballroom", 9700, 7275],
+    ["nightbell-quiet-wing", "The Quiet Wing", 9570, 7177],
+    ["nightbell-thirteenth-floor", "The Unlisted Thirteenth Floor", 8700, 6525],
+  ] as const;
   assert.deepEqual(
     hotel.map(({ id, title, width }) => [id, title, width]),
-    [
-      ["nightbell-grand-lobby", "The Grand Lobby", 9300],
-      ["nightbell-service-stairwell", "Service Stairwell", 9250],
-      ["nightbell-gilded-ballroom", "The Gilded Ballroom", 9700],
-      ["nightbell-quiet-wing", "The Quiet Wing", 9570],
-      ["nightbell-thirteenth-floor", "The Unlisted Thirteenth Floor", 8700],
-    ],
+    baselines.map(([id, title, , target]) => [id, title, target]),
   );
-  const authoredEnemies = hotel.flatMap((route) =>
-    route.enemies.filter((enemy) =>
-      HOTEL_ENEMY_KINDS.includes(
-        enemy.kind as (typeof HOTEL_ENEMY_KINDS)[number],
-      ),
-    ),
-  );
-  assert.deepEqual(
-    [...new Set(authoredEnemies.map((enemy) => enemy.kind))].sort(),
-    [...HOTEL_ENEMY_KINDS].sort(),
-  );
-  for (const route of hotel) {
-    for (const enemy of route.enemies.filter((item) =>
-      HOTEL_ENEMY_KINDS.includes(
-        item.kind as (typeof HOTEL_ENEMY_KINDS)[number],
-      ),
-    )) {
-      assert.equal(enemy.y, 201, `${enemy.kind} uses a reachable upper shelf`);
-      assert.ok(route.platforms.some((platform) => platform.y === enemy.y));
-    }
+  for (const [index, route] of hotel.entries()) {
+    assert.ok(
+      route.width <= baselines[index]![2] * 0.75,
+      `${route.id} is no more than 75% of its previous width`,
+    );
   }
   assert.equal(new Set(LEVELS.map((route) => route.id)).size, LEVELS.length);
   assert.deepEqual(
@@ -298,6 +284,91 @@ test("World 9 follows Starfall with five stable slots and exact widths", () => {
       "the-broodmind",
     ],
   );
+});
+
+test("Nightbell routes add layered platforms, enemy variety, and movement", () => {
+  const hotel = LEVELS.filter((route) => route.hotel);
+  const authoredEnemies = hotel.flatMap((route) =>
+    route.enemies.filter((enemy) =>
+      HOTEL_ENEMY_KINDS.includes(
+        enemy.kind as (typeof HOTEL_ENEMY_KINDS)[number],
+      ),
+    ),
+  );
+  assert.deepEqual(
+    [...new Set(authoredEnemies.map((enemy) => enemy.kind))].sort(),
+    [...HOTEL_ENEMY_KINDS].sort(),
+  );
+  for (const route of hotel) {
+    const ordinaryEnemies = route.enemies.filter((item) =>
+      HOTEL_ENEMY_KINDS.includes(
+        item.kind as (typeof HOTEL_ENEMY_KINDS)[number],
+      ),
+    );
+    const upperPlatforms = route.platforms.filter(
+      (platform) => platform.y < 248,
+    );
+    const longestGroundDeck = Math.max(
+      ...route.platforms
+        .filter((platform) => platform.y === 248 && platform.h >= 20)
+        .map((platform) => platform.w),
+    );
+
+    assert.ok(route.platforms.length >= 18, `${route.id} has layered terrain`);
+    assert.ok(upperPlatforms.length >= 10, `${route.id} has vertical routes`);
+    assert.ok(ordinaryEnemies.length >= 5, `${route.id} has active encounters`);
+    assert.ok(
+      new Set(ordinaryEnemies.map((enemy) => enemy.kind)).size >= 3,
+      `${route.id} varies its enemy roster`,
+    );
+    assert.ok(
+      new Set(ordinaryEnemies.map((enemy) => enemy.y)).size >= 2,
+      `${route.id} places encounters at multiple heights`,
+    );
+    assert.ok((route.belts?.length ?? 0) >= 3, `${route.id} has moving belts`);
+    assert.ok((route.lifts?.length ?? 0) >= 2, `${route.id} has moving lifts`);
+    assert.ok(
+      longestGroundDeck <= 2600,
+      `${route.id} avoids an oversized empty ground deck`,
+    );
+
+    for (const enemy of ordinaryEnemies) {
+      assert.ok(route.platforms.some((platform) => platform.y === enemy.y));
+    }
+  }
+});
+
+test("Nightbell encounters span the shortened routes", () => {
+  const hotel = LEVELS.filter((route) => route.hotel);
+  for (const route of hotel) {
+    const enemyXs = route.enemies
+      .filter((enemy) =>
+        HOTEL_ENEMY_KINDS.includes(
+          enemy.kind as (typeof HOTEL_ENEMY_KINDS)[number],
+        ),
+      )
+      .map((enemy) => enemy.x);
+    assert.ok(
+      Math.max(...enemyXs) >= route.width * 0.65,
+      `${route.id} keeps ordinary encounters active into its final third`,
+    );
+  }
+});
+
+test("Nightbell belts and lifts span the shortened routes", () => {
+  const hotel = LEVELS.filter((route) => route.hotel);
+  for (const route of hotel) {
+    const beltXs = route.belts!.map((belt) => belt.x);
+    const liftXs = route.lifts!.map((lift) => lift.x);
+    assert.ok(
+      Math.max(...beltXs) - Math.min(...beltXs) >= route.width * 0.4,
+      `${route.id} spaces moving belts across the route`,
+    );
+    assert.ok(
+      Math.max(...liftXs) - Math.min(...liftXs) >= route.width * 0.3,
+      `${route.id} spaces moving lifts across the route`,
+    );
+  }
 });
 
 test("hotel routes realize distinct clue and surface decision profiles", () => {
@@ -329,7 +400,7 @@ test("hotel routes realize distinct clue and surface decision profiles", () => {
   const lobby = routes.find((route) => route.id === "nightbell-grand-lobby")!;
   const lobbyBelt = lobby.belts!.find((belt) => belt.x / lobby.width > 0.5)!;
   assert.ok(
-    Math.abs(lobbyBelt.x - lobby.lifts![0]!.x) < 600,
+    Math.abs(lobbyBelt.x - lobby.lifts![1]!.x) < 600,
     "the lobby's belt-to-lift handoff is physically adjacent",
   );
 
@@ -353,7 +424,7 @@ test("hotel routes realize distinct clue and surface decision profiles", () => {
     "the final clue-and-lift section contains its optional stamp branch",
   );
   const lastClue = thirteenth.hotel!.clues[2]!;
-  assert.equal(lastClue.y, 215);
+  assert.equal(lastClue.y, 205);
   assert.ok(
     thirteenth.platforms.some(
       (platform) =>
@@ -371,17 +442,49 @@ test("hotel routes realize distinct clue and surface decision profiles", () => {
     thirteenth.stamps[1]!.y < lastClue.y - 40,
     "the optional stamp requires leaving the mandatory conversation deck",
   );
-  assert.ok(
-    thirteenth.platforms.some(
+  const arenaDecks = thirteenth.platforms
+    .filter(
       (platform) =>
-        platform.x === 3100 && platform.w === 5600 && platform.y === 248,
+        platform.y === 248 && platform.h >= 20 && platform.x >= 2800,
+    )
+    .sort((first, second) => first.x - second.x);
+  assert.equal(arenaDecks[0]?.x, 2800);
+  const lastArenaDeck = arenaDecks.at(-1)!;
+  assert.equal(lastArenaDeck.x + lastArenaDeck.w, thirteenth.width);
+  assert.ok(
+    arenaDecks.every(
+      (platform, index) =>
+        index === 0 ||
+        arenaDecks[index - 1]!.x + arenaDecks[index - 1]!.w === platform.x,
     ),
     "the Night Manager has a continuous dry arena floor",
   );
   assert.equal(
-    thirteenth.hazards!.some((hazard) => hazard.x + hazard.w > 3100),
+    thirteenth.hazards!.some((hazard) => hazard.x + hazard.w > 2800),
     false,
     "no gap hazard overlaps the final boss arena",
+  );
+  const manager = thirteenth.enemies.find(
+    (enemy) => enemy.kind === "night-manager",
+  )!;
+  const arenaStart = manager.x - 400;
+  assert.ok(
+    manager.x >= thirteenth.width * 0.75,
+    "the final boss sits deep enough into the shortened route for a safe approach",
+  );
+  assert.equal(
+    thirteenth.belts!.some(
+      (belt) => belt.x < manager.x + 120 && belt.x + belt.w > arenaStart,
+    ),
+    false,
+    "the final boss arena has no moving belt beneath it",
+  );
+  assert.equal(
+    thirteenth.lifts!.some(
+      (lift) => lift.x < manager.x + 120 && lift.x + lift.w > arenaStart,
+    ),
+    false,
+    "the final boss arena has no moving lift beneath it",
   );
 });
 
