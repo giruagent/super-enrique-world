@@ -4,6 +4,8 @@ Super Enrique World is an original browser platformer starring Enrique, a relay 
 
 See the [Field guide authoring checklist](docs/field-guide.md) when adding catalog entries, stories, illustrations, unlock mappings, or regression coverage.
 
+**Version 0.28.2** keeps the Start route button fully inside tall phone viewports by shortening the touch-menu intro on those layouts; it preserves the world note and route choices.
+
 **Version 0.28.1** enlarges primary gameplay touch targets to 64–80 CSS pixels, including Talk and Fire, and verifies simultaneous move/jump input, direction sliding, safe bounds, and phone/tablet-sized layouts. The held state remains visible while a control is pressed.
 
 **Version 0.28.0** refines The Nightbell Hotel by shortening all five routes by at least 25% while replacing empty stretches with layered platforms, five supported ordinary encounters, three moving belts, and two lifts per route. Stable route and stamp IDs, clue gates, guardian rules, checkpoints, and version-1 saves are preserved; the Thirteenth Floor still ends in a continuous dry arena. See the [World 9 plan](docs/world-9-plan.md) and [progress evidence](docs/world-9-progress.md).
