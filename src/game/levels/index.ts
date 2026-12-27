@@ -44,6 +44,7 @@ import { SERVICE_STAIRWELL } from "./nightbell-service-stairwell.ts";
 import { THE_GILDED_BALLROOM } from "./nightbell-gilded-ballroom.ts";
 import { THE_QUIET_WING } from "./nightbell-quiet-wing.ts";
 import { THE_UNLISTED_THIRTEENTH_FLOOR } from "./nightbell-thirteenth-floor.ts";
+import { LANTERNWHEEL_LEVELS } from "./lanternwheel.ts";
 
 const COUNTERWEIGHT_YARD: Level = {
   id: "counterweight-yard",
@@ -306,6 +307,7 @@ export const LEVELS: readonly Level[] = [
   THE_GILDED_BALLROOM,
   THE_QUIET_WING,
   THE_UNLISTED_THIRTEENTH_FLOOR,
+  ...LANTERNWHEEL_LEVELS,
 ];
 
 export function getNextLevel(levelId: string): Level | undefined {

@@ -145,6 +145,20 @@ const ENEMY_STORIES: Record<Enemy["kind"], string> = {
     "The Night Porter guards the quiet wing with a ring of keys and a patient routine.",
   "night-manager":
     "The Night Manager tends the unlisted floor, where each bell wave marks a chance to answer.",
+  drumroll:
+    "Drumroll used to lead the parade until the parade learned to follow its beat. It still makes one careful lap before settling for applause.",
+  "pennant-kite":
+    "A stray show pennant caught the warm air above the causeway. The little kite keeps circling until somebody brings the music back.",
+  "springheel-seal":
+    "Springheel practiced its bow so often that it became a hop. It waits for the floor to clear before trying again.",
+  "paper-moon-moth":
+    "Folded from a discarded moon backdrop, this moth drifted away during rehearsal. It follows the draft toward the brightest canvas.",
+  "velvet-strongbox":
+    "The Strongbox was built to hold the troupe's spare buttons, not its secrets. Its lid opens whenever the last rehearsal note lands just right.",
+  "brass-ring-marshal":
+    "The Ring Marshal keeps every act inside its painted circle. A cleanly crossed gust earns a chance to bow at the center.",
+  "lanternwheel-keeper":
+    "The Keeper turns the last lantern toward the road home. When its spokes fall into an open ring, the wheel can finally rest.",
   "frost-sentinel":
     "The Frost Sentinel guards the vault's last clear bell, waiting for a worthy answer.",
   "glacier-golem":

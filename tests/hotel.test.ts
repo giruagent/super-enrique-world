@@ -275,7 +275,7 @@ test("World 9 keeps five stable slots at least 25 percent shorter", () => {
   }
   assert.equal(new Set(LEVELS.map((route) => route.id)).size, LEVELS.length);
   assert.deepEqual(
-    LEVELS.slice(-10, -5).map((route) => route.id),
+    LEVELS.slice(-15, -10).map((route) => route.id),
     [
       "ion-ridge",
       "asteroid-run",

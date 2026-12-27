@@ -32,6 +32,9 @@ import {
   HOTEL_BOSS_CYCLE,
   HOTEL_GUARDIAN_CYCLE,
   hotelBossWaves,
+  circusBossWaves,
+  circusBossCycle,
+  circusStompGuarded,
   hotelEnemyStompGuarded,
   isHotelEnemy,
   isHotelGuardian,
@@ -380,6 +383,7 @@ export function stepRun(
       ...starGuardianWaves(enemy, time, bossHits),
       ...broodmindWaves(enemy, time, bossHits),
       ...hotelBossWaves(enemy, time, bossHits),
+      ...circusBossWaves(enemy, time, bossHits),
     ];
     for (const wave of waves) {
       if (
@@ -411,6 +415,7 @@ export function stepRun(
       contact === "stomp" &&
       ((enemy.kind === "shellbud" && !shellbudOpen(enemy, time)) ||
         (isHotelEnemy(enemy) && hotelEnemyStompGuarded(enemy, time)) ||
+        circusStompGuarded(enemy, time) ||
         candyStompGuarded(enemy, time) ||
         beachStompGuarded(enemy, time) ||
         jungleStompGuarded(enemy, time) ||
@@ -531,7 +536,10 @@ const BOSS_CYCLE_SECONDS: Partial<Record<Enemy["kind"], number>> = {
 };
 
 function bossCycleSeconds(enemy: Enemy) {
-  return BOSS_CYCLE_SECONDS[enemy.kind] ?? COLOSSUS_CYCLE;
+  return enemy.kind === "brass-ring-marshal" ||
+    enemy.kind === "lanternwheel-keeper"
+    ? circusBossCycle(enemy)
+    : (BOSS_CYCLE_SECONDS[enemy.kind] ?? COLOSSUS_CYCLE);
 }
 
 function lavaBurns(player: MotionState, level: Level, time: number) {

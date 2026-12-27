@@ -35,6 +35,11 @@ import serviceStairwellReplay from "./fixtures/nightbell-service-stairwell-main.
 import gildedBallroomReplay from "./fixtures/nightbell-gilded-ballroom-main.json" with { type: "json" };
 import quietWingReplay from "./fixtures/nightbell-quiet-wing-main.json" with { type: "json" };
 import thirteenthFloorReplay from "./fixtures/nightbell-thirteenth-floor-main.json" with { type: "json" };
+import circusCausewayReplay from "./fixtures/lanternwheel-calliope-causeway-main.json" with { type: "json" };
+import circusRiggingReplay from "./fixtures/lanternwheel-rigging-arcade-main.json" with { type: "json" };
+import circusMidwayReplay from "./fixtures/lanternwheel-mirror-midway-main.json" with { type: "json" };
+import circusBigTopReplay from "./fixtures/lanternwheel-painted-bigtop-main.json" with { type: "json" };
+import circusLastReplay from "./fixtures/lanternwheel-last-lantern-main.json" with { type: "json" };
 import { makeAttempt, stepRun } from "../src/game/run.ts";
 import {
   LEVELS,
@@ -98,6 +103,11 @@ test("campaign lists the planned districts and unlocks them in order", () => {
       "nightbell-gilded-ballroom",
       "nightbell-quiet-wing",
       "nightbell-thirteenth-floor",
+      "lanternwheel-calliope-causeway",
+      "lanternwheel-rigging-arcade",
+      "lanternwheel-mirror-midway",
+      "lanternwheel-painted-bigtop",
+      "lanternwheel-last-lantern",
     ],
   );
   assert.equal(isLevelUnlocked("dye-steps", []), true);
@@ -113,6 +123,10 @@ test("campaign lists the planned districts and unlocks them in order", () => {
   assert.equal(getNextLevel("storm-crown")?.id, "lantern-landing");
   assert.equal(getNextLevel("the-broodmind")?.id, "nightbell-grand-lobby");
   assert.equal(
+    getNextLevel("nightbell-thirteenth-floor")?.id,
+    "lanternwheel-calliope-causeway",
+  );
+  assert.equal(
     isLevelUnlocked("nightbell-grand-lobby", ["the-broodmind"]),
     true,
   );
@@ -126,7 +140,7 @@ test("campaign lists the planned districts and unlocks them in order", () => {
 });
 
 test("each route has valid geometry, relays, stamps, namespaced IDs, and its own palette", () => {
-  assert.equal(LEVELS.length, 45);
+  assert.equal(LEVELS.length, 50);
   for (const level of LEVELS) {
     assert.ok(level.title.trim());
     assert.ok(level.intro.trim());
@@ -232,6 +246,11 @@ test("every route has a deterministic no-stamp path to its exit", () => {
       "nightbell-gilded-ballroom": gildedBallroomReplay,
       "nightbell-quiet-wing": quietWingReplay,
       "nightbell-thirteenth-floor": thirteenthFloorReplay,
+      "lanternwheel-calliope-causeway": circusCausewayReplay,
+      "lanternwheel-rigging-arcade": circusRiggingReplay,
+      "lanternwheel-mirror-midway": circusMidwayReplay,
+      "lanternwheel-painted-bigtop": circusBigTopReplay,
+      "lanternwheel-last-lantern": circusLastReplay,
     };
     const fixture = replayFixtures[level.id];
     if (fixture) {
@@ -246,6 +265,7 @@ test("every route has a deterministic no-stamp path to its exit", () => {
             level,
             {
               ...idle,
+              left: segment.left ?? false,
               right: segment.right ?? false,
               jump: segment.jump ?? false,
               talkPressed: segment.talk ?? false,

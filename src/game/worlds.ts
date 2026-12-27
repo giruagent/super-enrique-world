@@ -161,6 +161,24 @@ export const WORLDS = [
       "The Unlisted Thirteenth Floor",
     ],
   },
+  {
+    id: "lanternwheel-circus",
+    title: "The Lanternwheel Circus",
+    routes: [
+      "lanternwheel-calliope-causeway",
+      "lanternwheel-rigging-arcade",
+      "lanternwheel-mirror-midway",
+      "lanternwheel-painted-bigtop",
+      "lanternwheel-last-lantern",
+    ],
+    titles: [
+      "Calliope Causeway",
+      "Rigging Arcade",
+      "Mirror Midway",
+      "Painted Big Top",
+      "The Last Lantern",
+    ],
+  },
 ] as const;
 export function worldForRoute(id: string) {
   return WORLDS.find((world) =>

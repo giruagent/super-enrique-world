@@ -1,5 +1,9 @@
 # Roadmap
 
+## World 10 · The Lanternwheel Circus (0.29.0)
+
+Implemented campaign content adds five authored route records after Nightbell, the seven original circus kind IDs, fifteen route stamp IDs, ten relay IDs, procedural Canvas scenery and silhouettes, and local synthesized route / guardian cues. The final route validator enforces a continuous permanent dry arena with all authored rewards before the Keeper. Current verification is recorded in [world-10-progress.md](world-10-progress.md); route replay, production preview, offline, and physical-device evidence remain gates until recorded there.
+
 Super Enrique World should feel like a crafted side-scrolling platformer on an iPhone or iPad. Keep the fast retries, expressive jumps, and optional exploration associated with 16-bit platformers. Build the world around Enrique, the workshop districts, and their original machinery, music, and artwork.
 
 ## Project review

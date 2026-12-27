@@ -20,7 +20,7 @@ const types = {
 };
 
 async function verifyGalleryPreviews(page) {
-  await page.locator("#gallery-button").click();
+  await page.locator("#gallery-button").click({ animations: "disabled" });
   const result = await page.evaluate(() => {
     const ids = [];
     const issues = [];
@@ -80,10 +80,10 @@ async function verifyGalleryPreviews(page) {
       page: document.getElementById("gallery-page-status").textContent,
     };
   });
-  assert.equal(result.ids.length, 73);
-  assert.equal(new Set(result.ids).size, 73);
+  assert.equal(result.ids.length, 80);
+  assert.equal(new Set(result.ids).size, 80);
   assert.deepEqual(result.issues, []);
-  assert.equal(result.page, "Page 13 of 13");
+  assert.equal(result.page, "Page 14 of 14");
   await page.locator("#gallery-close").click();
 }
 
@@ -121,6 +121,98 @@ async function verifyShortLandscapeGallery(page) {
   if (layout.touch) assert.ok(layout.targets.every((height) => height >= 44));
   await page.locator("#gallery-close").click();
   await page.setViewportSize(initialViewport);
+}
+
+async function verifyLanternwheelNavigation(page) {
+  await page.evaluate(() => {
+    const oldRoutes = Array.from(
+      document.querySelectorAll("#route-map .map-node"),
+      (node) => node.value,
+    ).filter((id) => !id.startsWith("lanternwheel-"));
+    globalThis.localStorage.setItem(
+      "super-enrique-world.progress.v1",
+      JSON.stringify({
+        version: 1,
+        cleared: [...oldRoutes, "lanternwheel-calliope-causeway"],
+        bankedStamps: [],
+      }),
+    );
+  });
+  await page.reload();
+  await page
+    .locator('[aria-label="World 10 · The Lanternwheel Circus"]')
+    .click();
+  const layout = await page.evaluate(() => {
+    const nav = document.querySelector(".world-nav");
+    const map = document.getElementById("route-map");
+    return {
+      worlds: nav.querySelectorAll("button").length,
+      routes: map.querySelectorAll(".map-node").length,
+      visibleRoutes: [...map.querySelectorAll(".map-node")].filter(
+        (node) => !node.hidden,
+      ).length,
+      mapTitle: document.getElementById("map-title").textContent,
+    };
+  });
+  assert.equal(layout.worlds, 10);
+  assert.equal(layout.routes, 50);
+  assert.equal(layout.visibleRoutes, 5);
+  assert.match(layout.mapTitle, /World 10 · The Lanternwheel Circus/);
+
+  const viewport = await page.evaluate(() => ({
+    width: innerWidth,
+    height: innerHeight,
+  }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  const compact = await page.evaluate(() => {
+    const nav = document.querySelector(".world-nav");
+    const startBounds = document
+      .getElementById("start-button")
+      .getBoundingClientRect();
+    const chips = [...nav.querySelectorAll("button")].map((button) => {
+      const bounds = button.getBoundingClientRect();
+      return [bounds.width, bounds.height];
+    });
+    return {
+      overflow: nav.scrollWidth > nav.clientWidth,
+      rows: new Set(
+        chips.map(
+          (_, index) => nav.children[index].getBoundingClientRect().top,
+        ),
+      ).size,
+      chips,
+      startButton: {
+        top: startBounds.top,
+        bottom: startBounds.bottom,
+        viewportHeight: innerHeight,
+      },
+    };
+  });
+  assert.equal(compact.overflow, false);
+  assert.equal(compact.rows, 2);
+  assert.ok(
+    compact.chips.every(([width, height]) => width >= 44 && height >= 44),
+  );
+  assert.ok(
+    compact.startButton.top >= 0 &&
+      compact.startButton.bottom <= compact.startButton.viewportHeight,
+    `Start route button must fit within the 320x640 viewport; got y=${compact.startButton.top}..${compact.startButton.bottom}`,
+  );
+  await page.setViewportSize(viewport);
+
+  await page
+    .locator('#route-map [value="lanternwheel-rigging-arcade"]')
+    .click();
+  await page.locator("#start-button").click();
+  await page.waitForFunction(
+    () => document.querySelector(".game-column").dataset.mode === "playing",
+  );
+  assert.equal(await page.locator("#hud").isVisible(), true);
+  await page.locator("#pause-button").click();
+  await page.locator("#leave-route-button").click();
+  await page.waitForFunction(
+    () => document.querySelector(".game-column").dataset.mode === "menu",
+  );
 }
 
 for (const [engine, options] of [
@@ -201,6 +293,7 @@ for (const [engine, options] of [
       await page.locator("#game-version").textContent(),
       `v${version}`,
     );
+    await verifyLanternwheelNavigation(page);
     await page.locator("#start-button").click();
     await page.waitForFunction(
       () => document.querySelector(".game-column").dataset.mode === "playing",

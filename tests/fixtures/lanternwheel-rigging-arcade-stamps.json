@@ -1,0 +1,42 @@
+[
+  {
+    "frames": 627,
+    "right": true
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 952,
+    "right": true
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 1055,
+    "right": true
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 592,
+    "right": true
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 1000,
+    "right": true
+  }
+]

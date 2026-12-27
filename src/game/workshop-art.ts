@@ -20,6 +20,7 @@ import {
   drawSentinelDrone,
   drawStarEnemy,
 } from "./star-enemy-art.ts";
+import { drawCircusEnemy } from "./circus-art.ts";
 import {
   colossusMotion,
   bossGuarded,
@@ -29,6 +30,7 @@ import {
   enemyBounds,
   isBeachEnemy,
   isCandyEnemy,
+  isCircusEnemy,
   isEmberEnemy,
   isJungleEnemy,
   isSnowEnemy,
@@ -194,6 +196,17 @@ export function drawEnemy(
   }
   if (isStarEnemy(enemy)) {
     drawStarEnemy(ctx, enemy, time, starStompGuarded(enemy, time));
+    return;
+  }
+  if (isCircusEnemy(enemy)) {
+    drawCircusEnemy(
+      ctx,
+      enemy,
+      enemyBounds(enemy, time, hits),
+      time,
+      hits,
+      reducedMotion,
+    );
     return;
   }
   if (enemy.kind === "strangler") {
