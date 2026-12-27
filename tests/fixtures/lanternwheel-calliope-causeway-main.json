@@ -1,0 +1,15 @@
+[
+  {
+    "frames": 3213,
+    "right": true
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 1000,
+    "right": true
+  }
+]

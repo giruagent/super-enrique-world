@@ -94,6 +94,8 @@ import {
   stranglerWaves,
   tidekeeperWave,
   hotelBossWaves,
+  circusBossWaves,
+  isCircusEnemy,
   isHotelEnemy,
   type Enemy,
   type PowerUp,
@@ -109,6 +111,13 @@ import {
   drawHotelNpc,
 } from "./hotel-art.ts";
 import { drawHotelEnemy, drawHotelWave } from "./hotel-enemy-art.ts";
+import {
+  drawCircusBackdrop,
+  drawCircusBelt,
+  drawCircusDeck,
+  drawCircusEnemy,
+  drawCircusWave,
+} from "./circus-art.ts";
 import { drawDyeDeck, drawDyeLoom } from "./dye-art.ts";
 import { makeAttempt, stepRun } from "./run.ts";
 import {
@@ -262,7 +271,9 @@ export function startGame() {
                     ? "World 8 · Starfall Expanse · Low gravity bends jumps, lasers cycle and meteor shadows warn of impact. The Broodmind holds the signal."
                     : id === "nightbell-hotel"
                       ? "World 9 · The Nightbell Hotel · Speak with staff and guests to reveal each unmarked exit. The Night Manager keeps the thirteenth floor."
-                      : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
+                      : id === "lanternwheel-circus"
+                        ? "World 10 · The Lanternwheel Circus · Read the pennants, ride the counterweights, and follow the warm drafts. The Keeper waits on dry ground."
+                        : "World 1 · Five routes. Storm Crown guards the crossing to Glasswater.";
     routeMap.dataset.world = id;
     startButton.disabled = worldForRoute(level.id)?.id !== id;
   }
@@ -488,7 +499,9 @@ export function startGame() {
       context.save();
       context.translate(offsetX, offsetY);
       context.scale(scale, scale);
-      drawEnemy(context, enemy, previewTime, 0, true);
+      if (isCircusEnemy(enemy))
+        drawCircusEnemy(context, enemy, bounds, previewTime, 0);
+      else drawEnemy(context, enemy, previewTime, 0, true);
       context.restore();
       return;
     }
@@ -1587,6 +1600,7 @@ export function startGame() {
     const ember = world === "ember-caldera";
     const star = world === "starfall-expanse";
     const hotel = world === "nightbell-hotel";
+    const circus = world === "lanternwheel-circus";
     for (
       let layer = 0;
       !garden &&
@@ -1597,6 +1611,7 @@ export function startGame() {
       !ember &&
       !star &&
       !hotel &&
+      !circus &&
       layer < 3;
       layer++
     ) {
@@ -1619,6 +1634,15 @@ export function startGame() {
         viewWidth,
         viewHeight,
         level.id,
+        prefersReducedMotion.matches ? 0 : elapsed,
+        prefersReducedMotion.matches,
+      );
+    else if (circus)
+      drawCircusBackdrop(
+        context,
+        decorCamera,
+        viewWidth,
+        viewHeight,
         prefersReducedMotion.matches ? 0 : elapsed,
         prefersReducedMotion.matches,
       );
@@ -1769,6 +1793,10 @@ export function startGame() {
         drawHotelDeck(context, platform);
         continue;
       }
+      if (circus) {
+        drawCircusDeck(context, platform);
+        continue;
+      }
       context.fillStyle = level.palette.platform;
       if (platform.rebound !== undefined) {
         context.beginPath();
@@ -1897,7 +1925,8 @@ export function startGame() {
     for (const lava of level.lavas ?? [])
       drawLavaField(context, lava, encounterTime);
     for (const belt of level.belts ?? []) {
-      if (hotel)
+      if (circus) drawCircusBelt(context, belt);
+      else if (hotel)
         drawHotelBelt(
           context,
           belt,
@@ -1978,7 +2007,15 @@ export function startGame() {
         enemy.x + enemy.range + 54 > cameraX &&
         enemy.x - enemy.range - 54 < cameraX + viewWidth
       )
-        if (hotel && isHotelEnemy(enemy))
+        if (circus && isCircusEnemy(enemy))
+          drawCircusEnemy(
+            context,
+            enemy,
+            enemyBounds(enemy, encounterTime, attempt.bossHits.get(enemy) ?? 0),
+            encounterTime,
+            attempt.bossHits.get(enemy) ?? 0,
+          );
+        else if (hotel && isHotelEnemy(enemy))
           drawHotelEnemy(
             context,
             enemy,
@@ -2050,6 +2087,11 @@ export function startGame() {
           attempt.time,
           attempt.bossHits.get(enemy) ?? 0,
         ),
+        ...circusBossWaves(
+          enemy,
+          attempt.time,
+          attempt.bossHits.get(enemy) ?? 0,
+        ),
       ];
       for (const wave of waves) {
         if (wave.x + wave.w < cameraX || wave.x > cameraX + viewWidth) continue;
@@ -2073,6 +2115,7 @@ export function startGame() {
           drawShockwave(context, wave);
         else if (hotel && enemy.kind === "night-manager")
           drawHotelWave(context, wave);
+        else if (circus) drawCircusWave(context, wave);
         else drawTidekeeperWave(context, wave);
       }
     }

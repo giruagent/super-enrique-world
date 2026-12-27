@@ -607,6 +607,44 @@ export function validateLevel(level: Level): string[] {
   ) {
     errors.push("Exit is outside level bounds.");
   }
+  if (level.id === "lanternwheel-last-lantern") {
+    const keeper = level.enemies.find(
+      (enemy) => enemy.kind === "lanternwheel-keeper",
+    );
+    const arenaStart = (keeper?.x ?? level.exit.x) - 100;
+    if (
+      !keeper ||
+      !level.platforms.some(
+        (platform) =>
+          platform.solid &&
+          platform.x <= arenaStart &&
+          platform.x + platform.w >= level.exit.x + level.exit.w,
+      )
+    )
+      errors.push(
+        "Lanternwheel Keeper needs one continuous permanent arena deck through the exit.",
+      );
+    if (
+      [
+        ...(level.belts ?? []),
+        ...(level.lifts ?? []),
+        ...(level.updrafts ?? []),
+      ].some(
+        (terrain) =>
+          terrain.x < level.exit.x + level.exit.w &&
+          terrain.x + terrain.w > arenaStart,
+      )
+    )
+      errors.push(
+        "Lanternwheel Keeper arena must stay dry and free of moving traversal terrain.",
+      );
+    if (
+      [...level.stamps, ...level.powerUps].some(
+        (pickup) => pickup.x >= arenaStart,
+      )
+    )
+      errors.push("Lanternwheel Keeper rewards must stay before the arena.");
+  }
   return [...errors, ...validateEncounters(level)];
 }
 

@@ -117,3 +117,7 @@ The five Starfall route melodies, bass progressions and tempi, plus the three gu
 | `src/game/audio.ts`           | Five original local Web Audio night-waltz arrangements and three guardian cues, synthesized from browser oscillators.   |
 
 All artwork and arrangements are authored in this repository. No external images, audio, fonts, runtime assets or dependencies were added. Supplied character assets are preserved byte-for-byte.
+
+## The Lanternwheel Circus (world 10, 0.29.0)
+
+`src/game/circus-art.ts` contains original Canvas scenery and route rendering for pennants, lanterns, the open-spoke wheel, pale-edged decks, parade rollers, and five enemy / two guardian silhouettes. `src/game/audio.ts` adds five original local Web Audio arrangements and separate original Brass Ring Marshal and Lanternwheel Keeper cues, synthesized with the existing oscillator workflow. No external art, font, sampled audio, image, or runtime dependency was added. Supplied character files remain byte-for-byte unchanged.

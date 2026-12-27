@@ -1,0 +1,3352 @@
+[
+  {
+    "frames": 622,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 945,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 24,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 494,
+    "right": true,
+    "jump": false
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 1,
+    "right": true
+  },
+  {
+    "frames": 288
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 46,
+    "left": true
+  },
+  {
+    "frames": 257
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 45,
+    "left": true
+  },
+  {
+    "frames": 204
+  },
+  {
+    "frames": 50,
+    "jump": true
+  },
+  {
+    "frames": 10
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 45,
+    "left": true
+  },
+  {
+    "frames": 198
+  },
+  {
+    "frames": 50,
+    "jump": true
+  },
+  {
+    "frames": 10
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 45,
+    "left": true
+  },
+  {
+    "frames": 198
+  },
+  {
+    "frames": 50,
+    "jump": true
+  },
+  {
+    "frames": 10
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 45,
+    "left": true
+  },
+  {
+    "frames": 198
+  },
+  {
+    "frames": 50,
+    "jump": true
+  },
+  {
+    "frames": 10
+  },
+  {
+    "frames": 45,
+    "right": true,
+    "jump": true
+  },
+  {
+    "frames": 45,
+    "left": true
+  }
+]

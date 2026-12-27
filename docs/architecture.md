@@ -9,7 +9,7 @@ The app is a static TypeScript/Vite PWA. A custom Canvas 2D renderer draws the 4
 | src/main.ts                  | App startup and production worker registration.                                                                         |
 | src/game/app.ts              | Data-driven Canvas renderer, responsive camera, keyboard and multi-pointer adapters, campaign scenes, and DOM feedback. |
 | src/game/model.ts            | Shared level types, bounds validation, movement, and progress rules.                                                    |
-| src/game/levels/index.ts     | 45-route campaign catalog and sequential unlock rules.                                                                  |
+| src/game/levels/index.ts     | 50-route campaign catalog and sequential unlock rules.                                                                  |
 | src/game/assets/enrique.ts   | Validates atlas rectangles and reads named animations from the unmodified map.                                          |
 | src/game/levels/dye-steps.ts | Authored Dye Steps geometry, patrols, props, and pickups.                                                               |
 | src/game/run.ts              | Fixed-step attempt state, retries, and events consumed by the browser UI.                                               |
@@ -43,7 +43,7 @@ Presentation effects are bounded by lifetime. The renderer discards expired effe
 
 ## Glasswater world (0.10.0–0.11.0)
 
-World IDs and five-slot route groups live in worlds.ts. Only published routes enter LEVELS, so unfinished routes cannot be played or written into a save. Existing version-1 progress is unchanged. The world map can preview each region, and selecting a playable route selects its world.
+World IDs and five-slot route groups live in worlds.ts. Only published routes enter LEVELS, so unfinished routes cannot be played or written into a save. Existing version-1 progress is unchanged. World 10's circus roster uses deterministic encounter helpers and original Canvas renderers; it adds no save fields or external runtime assets. The world map can preview each region, and selecting a playable route selects its world.
 
 terrain.ts evaluates deterministic ferry and lift positions and carries grounded riders before normal movement. They are one-way platforms with eased travel and endpoint rests. Airborne updrafts use route-authored bounds and lift strength, and remain subject to normal jump and sail input. The fixed-step run clock drives their position; pause and retry require no independent timer. Checkpoints remain on permanent terrain. Glasswater artwork and route-specific backdrops live in glasswater-art.ts. Route-specific local motifs are sequenced in audio.ts. The Tidekeeper's attack and crown vulnerability are simulation states in encounters.ts and run.ts; the browser adapter renders the wave and accessible boss meter.
 

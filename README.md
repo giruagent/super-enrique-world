@@ -1,6 +1,8 @@
 # Super Enrique World
 
-Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across nine distinct worlds.
+Super Enrique World is an original browser platformer starring Enrique, a relay technician restoring a night delivery signal across ten distinct worlds.
+
+**Version 0.29.0** opens World 10, The Lanternwheel Circus, with five routes, seven original enemy and guardian kinds, fifteen optional stamps, ten relays, five synthesized arrangements, and mandatory/all-stamp replay fixtures. Its final guardian has a continuous dry arena, and the compact 320×640 menu keeps the complete Start route button visible without scrolling. The campaign now has 50 routes and 80 Field guide entries. See the [World 10 plan](docs/world-10-plan.md) and [progress evidence](docs/world-10-progress.md).
 
 See the [Field guide authoring checklist](docs/field-guide.md) when adding catalog entries, stories, illustrations, unlock mappings, or regression coverage.
 
@@ -57,9 +59,9 @@ npm ci
 npm run dev
 ```
 
-Choose an open route on the campaign map and start play. The header's **Guide** button opens the Field guide; entries unlock when the first route that features them becomes available. The campaign contains 45 routes across nine worlds, with five slots per world. On Nightbell Hotel routes, approach each staff member or guest and press **E** or the visible **Talk** touch button to read their clue. The hidden staff exit appears after every route clue is found; the final route also requires defeating the Night Manager. Cleared routes can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Progress stays on the current browser.
+Choose an open route on the campaign map and start play. The header's **Guide** button opens the Field guide; entries unlock when the first route that features them becomes available. The campaign contains 50 routes across ten worlds, with five slots per world. On Nightbell Hotel routes, approach each staff member or guest and press **E** or the visible **Talk** touch button to read their clue. The hidden staff exit appears after every route clue is found; the final route also requires defeating the Night Manager. Cleared routes can be replayed. Use Left/Right or A/D to move, Space or Z to jump, X to fire a pulse charge, and Escape or P to pause. Touch controls support simultaneous movement, jumping, and firing. Slide between the two direction buttons without lifting your thumb. Hold Jump to rise higher, land on enemies to stomp, and touch a relay to set a checkpoint. Guardian supply caches grant a one-hit shield or two pulse charges; pulse shots automatically target a nearby guardian during its vulnerable phase. Retry restores loose stamps and encounters. Progress stays on the current browser.
 
-With `npm run dev`, all 45 routes and all 73 Field guide entries are available for testing without prerequisites or writing new clears. Opening the map does not mark anything cleared. `npm run preview` serves the production build and uses normal route-based unlocking.
+With `npm run dev`, all 50 routes and all 80 Field guide entries are available for testing without prerequisites or writing new clears. Opening the map does not mark anything cleared. `npm run preview` serves the production build and uses normal route-based unlocking.
 
 Sound starts when you start play, respects the Game sound toggle, and pauses with the route. On iPhone or iPad, use Full screen for a larger playfield in either orientation. The [PWA runbook](docs/pwa-deployment.md) covers Home Screen installation and offline play.
 
@@ -77,6 +79,18 @@ Sound starts when you start play, respects the Game sound toggle, and pauses wit
 See [the PWA and deployment runbook](docs/pwa-deployment.md) for path-prefixed preview, offline testing, worker updates, and GitHub Pages setup.
 
 The [roadmap](docs/roadmap.md) records the MVP review, next route and art milestones, and physical iPhone/iPad release gates.
+
+## World 10 · The Lanternwheel Circus
+
+| Slot | Route             | Focus                                                     |
+| ---- | ----------------- | --------------------------------------------------------- |
+| 10-1 | Calliope Causeway | Pennant-marked parade rollers and Drumroll / Pennant Kite |
+| 10-2 | Rigging Arcade    | Counterweighted lifts and Springheel Seal                 |
+| 10-3 | Mirror Midway     | Streamer-marked updrafts and Paper Moon Moth              |
+| 10-4 | Painted Big Top   | Familiar rigging, Velvet Strongbox, Brass Ring Marshal    |
+| 10-5 | The Last Lantern  | Route rehearsal and the dry-arena Lanternwheel Keeper     |
+
+The five routes each have three optional stamps and two relays. See the [World 10 plan](docs/world-10-plan.md) and [progress evidence](docs/world-10-progress.md).
 
 ## World 4 · Sunspray Coast
 

@@ -1,6 +1,6 @@
 # Game design
 
-Enrique carries the night delivery signal through nine distinct worlds, each with five route slots. World 9, The Nightbell Hotel, follows The Broodmind and uses midnight teal, oxblood carpet, aged brass, warm ivory lamps, and dark walnut. Its welcoming but uncanny corridors, guest rooms, service lifts, ballroom and clockwork roof carry an original synthesized night-waltz motif.
+Enrique carries the night delivery signal through ten distinct worlds, each with five route slots. World 10, The Lanternwheel Circus, follows The Nightbell Hotel and uses deep indigo, vermilion, warm cream, faded turquoise, and lantern gold. Its handmade wagons, striped canvas, calliope pipes, counterweights and open-spoke wheel use original procedural Canvas art and local synthesized arrangements. Belts, lifts, and updrafts reuse existing traversal behavior.
 
 ## Campaign
 

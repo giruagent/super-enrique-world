@@ -56,6 +56,13 @@ export const HOTEL_ENEMY_KINDS = [
   "keyhole-mimic",
   "sleepwalker-guest",
 ] as const;
+export const CIRCUS_ENEMY_KINDS = [
+  "drumroll",
+  "pennant-kite",
+  "springheel-seal",
+  "paper-moon-moth",
+  "velvet-strongbox",
+] as const;
 export const ENEMY_KINDS = [
   "reedling",
   "moth",
@@ -72,6 +79,7 @@ export const ENEMY_KINDS = [
   ...EMBER_ENEMY_KINDS,
   ...STAR_ENEMY_KINDS,
   ...HOTEL_ENEMY_KINDS,
+  ...CIRCUS_ENEMY_KINDS,
   "frost-sentinel",
   "glacier-golem",
   "rimewarden",
@@ -84,6 +92,8 @@ export const ENEMY_KINDS = [
   "bell-captain",
   "night-porter",
   "night-manager",
+  "brass-ring-marshal",
+  "lanternwheel-keeper",
   "furnace",
   "sentinel",
   "colossus",
@@ -134,6 +144,8 @@ export const BOSS_NAMES = {
   "bell-captain": "The Bell Captain",
   "night-porter": "The Night Porter",
   "night-manager": "The Night Manager",
+  "brass-ring-marshal": "The Brass Ring Marshal",
+  "lanternwheel-keeper": "The Lanternwheel Keeper",
 } as const;
 
 export function bossName(enemy: Enemy) {
@@ -155,7 +167,9 @@ export function bossName(enemy: Enemy) {
     enemy.kind === "broodmind" ||
     enemy.kind === "bell-captain" ||
     enemy.kind === "night-porter" ||
-    enemy.kind === "night-manager"
+    enemy.kind === "night-manager" ||
+    enemy.kind === "brass-ring-marshal" ||
+    enemy.kind === "lanternwheel-keeper"
     ? BOSS_NAMES[enemy.kind]
     : undefined;
 }
@@ -169,7 +183,8 @@ export function bossHealth(enemy: Enemy) {
     enemy.kind === "rimewarden" ||
     enemy.kind === "emberwright" ||
     enemy.kind === "broodmind" ||
-    enemy.kind === "night-manager"
+    enemy.kind === "night-manager" ||
+    enemy.kind === "lanternwheel-keeper"
     ? 6
     : 3;
 }
@@ -254,7 +269,76 @@ export function isHotelGuardian(enemy: Enemy) {
   return (
     enemy.kind === "bell-captain" ||
     enemy.kind === "night-porter" ||
-    enemy.kind === "night-manager"
+    enemy.kind === "night-manager" ||
+    enemy.kind === "brass-ring-marshal" ||
+    enemy.kind === "lanternwheel-keeper"
+  );
+}
+
+export function isCircusEnemy(enemy: Enemy) {
+  return (
+    (CIRCUS_ENEMY_KINDS as readonly string[]).includes(enemy.kind) ||
+    enemy.kind === "brass-ring-marshal" ||
+    enemy.kind === "lanternwheel-keeper"
+  );
+}
+export function circusEnemyPhase(enemy: Enemy, time: number) {
+  if (enemy.kind !== "velvet-strongbox") return "patrol";
+  const phase = cycleTime(time, 3.6);
+  return phase < 0.75 ? "latch-warning" : phase < 2.4 ? "guarded" : "open";
+}
+export function circusStompGuarded(enemy: Enemy, time: number) {
+  return (
+    enemy.kind === "velvet-strongbox" &&
+    circusEnemyPhase(enemy, time) !== "open"
+  );
+}
+export function circusBossCycle(enemy: Enemy) {
+  return enemy.kind === "brass-ring-marshal" ? 5.2 : 5.8;
+}
+export function circusBossPhase(enemy: Enemy, time: number) {
+  const phase = cycleTime(time, circusBossCycle(enemy));
+  const openStart = enemy.kind === "brass-ring-marshal" ? 2.2 : 2.65;
+  const openEnd = enemy.kind === "brass-ring-marshal" ? 4.6 : 4.25;
+  return phase < 1.25
+    ? "warning"
+    : phase < openStart
+      ? "gust"
+      : phase < openEnd
+        ? "open"
+        : "recover";
+}
+export function circusBossWaves(enemy: Enemy, time: number, hits = 0) {
+  if (
+    enemy.kind !== "brass-ring-marshal" &&
+    enemy.kind !== "lanternwheel-keeper"
+  )
+    return [];
+  const period = circusBossCycle(enemy),
+    cycle = Math.floor(time / period),
+    phase = time - cycle * period;
+  const start = 1.25,
+    duration = 0.6;
+  const starts =
+    enemy.kind === "lanternwheel-keeper" && hits >= 2
+      ? [start, start + 1.25]
+      : [start];
+  return starts.flatMap((at) =>
+    phase >= at && phase < at + duration
+      ? [
+          {
+            x:
+              enemy.x +
+              (cycle % 2 ? -1 : 1) * (40 + ((phase - at) / duration) * 230) -
+              22,
+            y: enemy.y - 10,
+            w: 44,
+            h: 9,
+            direction: 1 as const,
+            cycle,
+          },
+        ]
+      : [],
   );
 }
 export function colossusMotion(time: number) {
@@ -271,6 +355,11 @@ export function moldmasterStage(hits = 0) {
 }
 
 export function bossPhase(enemy: Enemy, time: number, hits = 0) {
+  if (
+    enemy.kind === "brass-ring-marshal" ||
+    enemy.kind === "lanternwheel-keeper"
+  )
+    return circusBossPhase(enemy, time);
   if (enemy.kind === "bell-captain" || enemy.kind === "night-porter") {
     const phase = time % HOTEL_GUARDIAN_CYCLE;
     return phase < 0.9
@@ -1500,6 +1589,8 @@ export function isFlyingEnemy(enemy: Enemy) {
     enemy.kind === "wafer-glider" ||
     enemy.kind === "gull-diver" ||
     enemy.kind === "jelly-drifter" ||
+    enemy.kind === "pennant-kite" ||
+    enemy.kind === "paper-moon-moth" ||
     enemy.kind === "spore-moth" ||
     enemy.kind === "icicle-bat" ||
     enemy.kind === "blizzard-wisp" ||

@@ -204,14 +204,14 @@ test("every world uses the same three-row route-map path", () => {
   );
 });
 
-test("the world selector is a compact chip row, not six text tabs", () => {
+test("the world selector keeps ten 44px chips in two compact rows", () => {
   const nav = ruleFor(".world-nav");
   const chip = ruleFor(".world-nav button");
 
   assert.match(nav, /display:\s*grid/);
   assert.match(
     nav,
-    /grid-template-columns:\s*repeat\(6,\s*minmax\(44px,\s*1fr\)\)/,
+    /grid-template-columns:\s*repeat\(5,\s*minmax\(44px,\s*1fr\)\)/,
   );
   assert.match(chip, /min-height:\s*44px/);
   assert.match(chip, /min-width:\s*0/);
